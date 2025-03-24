@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Private constructor to prevent instantiation
@@ -27,20 +28,54 @@ class AppTheme {
       elevation: 8,
       selectedIconTheme: const IconThemeData(size: 28),
       unselectedIconTheme: const IconThemeData(size: 24),
-      selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-      unselectedLabelStyle: const TextStyle(fontSize: 12),
+      selectedLabelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500),
+      unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,
       selectedItemColor: Colors.blue,
       unselectedItemColor: Colors.grey.shade600,
     ),
-    textTheme: const TextTheme(
-      displayLarge: TextStyle(
+    textTheme: TextTheme(
+      // Headlines and titles using Playfair Display
+      displayLarge: GoogleFonts.playfairDisplay(
         fontSize: 32,
         fontWeight: FontWeight.bold,
       ),
-      bodyLarge: TextStyle(
+      displayMedium: GoogleFonts.playfairDisplay(
+        fontSize: 28,
+        fontWeight: FontWeight.bold,
+      ),
+      displaySmall: GoogleFonts.playfairDisplay(
+        fontSize: 24,
+        fontWeight: FontWeight.bold,
+      ),
+      
+      // Subtitles and medium emphasis using Poppins
+      headlineLarge: GoogleFonts.poppins(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+      ),
+      headlineMedium: GoogleFonts.poppins(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+      titleLarge: GoogleFonts.poppins(
         fontSize: 18,
+        fontWeight: FontWeight.w600,
+      ),
+      
+      // Body text using Poppins
+      bodyLarge: GoogleFonts.poppins(
+        fontSize: 18,
+        fontWeight: FontWeight.normal,
+      ),
+      bodyMedium: GoogleFonts.poppins(
+        fontSize: 16,
+        fontWeight: FontWeight.normal,
+      ),
+      bodySmall: GoogleFonts.poppins(
+        fontSize: 14,
+        fontWeight: FontWeight.normal,
       ),
     ),
   );
