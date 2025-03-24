@@ -1,6 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+// Extension to add custom text styles to TextTheme
+extension CustomTextTheme on TextTheme {
+  // Base Amalfi Coast style
+  TextStyle get displayAmalfi => amalfiCoast();
+  
+  // Customizable Amalfi Coast method that accepts parameters
+  TextStyle amalfiCoast({
+    double fontSize = 36,
+    FontWeight fontWeight = FontWeight.w400,
+    double letterSpacing = 0.5,
+    Color? color,
+    TextDecoration? decoration,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: 'AmalfiCoast',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      color: color,
+      decoration: decoration,
+      height: height,
+    );
+  }
+}
+
 class AppTheme {
   // Private constructor to prevent instantiation
   AppTheme._();
