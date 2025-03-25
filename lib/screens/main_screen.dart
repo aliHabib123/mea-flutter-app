@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/home_screen.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 
 class MainScreen extends StatefulWidget {
@@ -36,11 +38,19 @@ class _MainScreenState extends State<MainScreen> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         selectedItemColor: Theme.of(context).colorScheme.primary,
-        unselectedItemColor: Colors.grey,
+        unselectedItemColor: Colors.black,
+        selectedLabelStyle: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.normal,
+        ),
+        unselectedLabelStyle: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.normal,
+        ),
         items: [
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarHome(
-              color: Colors.grey,
+              color: Colors.black,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarHome(
@@ -51,29 +61,29 @@ class _MainScreenState extends State<MainScreen> {
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarExplore(
-              color: Colors.grey,
+              color: AppTheme.meaRed,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarExplore(
-              color: Theme.of(context).colorScheme.primary,
+              color: AppTheme.meaRed,
               isActive: true,
             ),
             label: 'Explore',
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarOffers(
-              color: Colors.grey,
+              color: Colors.black,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarOffers(
               color: Theme.of(context).colorScheme.primary,
               isActive: true,
             ),
-            label: 'Offers',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarServices(
-              color: Colors.grey,
+              color: Colors.black,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarServices(
@@ -84,7 +94,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarSettings(
-              color: Colors.grey,
+              color: Colors.black,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarSettings(

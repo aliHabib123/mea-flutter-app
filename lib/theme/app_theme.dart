@@ -30,6 +30,9 @@ extension CustomTextTheme on TextTheme {
 class AppTheme {
   // Private constructor to prevent instantiation
   AppTheme._();
+  
+  // Brand colors
+  static const Color meaRed = Color(0xFFC21539);
 
   // App theme
   static final ThemeData theme = ThemeData(
