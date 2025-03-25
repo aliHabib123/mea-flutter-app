@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/screens/home_screen.dart';
+import 'package:mea_mobile/utils/app_icons.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -10,7 +11,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
-  
+
   // List of screens to display
   final List<Widget> _screens = [
     const HomeScreen(),
@@ -36,31 +37,37 @@ class _MainScreenState extends State<MainScreen> {
         onTap: _onItemTapped,
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
             activeIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             activeIcon: Icon(Icons.explore),
             label: 'Explore',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.notifications_outlined),
             activeIcon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: AppIcons.bottomBarServices(
+              color: Colors.grey,
+              isActive: false,
+            ),
+            activeIcon: AppIcons.bottomBarServices(
+              color: Theme.of(context).colorScheme.primary,
+              isActive: true,
+            ),
+            label: 'Services',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
             activeIcon: Icon(Icons.settings),
-            label: 'Settings',
+            label: 'Account',
           ),
         ],
       ),
@@ -71,11 +78,8 @@ class _MainScreenState extends State<MainScreen> {
 // A placeholder screen for tabs that aren't implemented yet
 class PlaceholderScreen extends StatelessWidget {
   final String title;
-  
-  const PlaceholderScreen({
-    super.key,
-    required this.title,
-  });
+
+  const PlaceholderScreen({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -99,10 +103,7 @@ class PlaceholderScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.displaySmall,
             ),
             const SizedBox(height: 8),
-            Text(
-              'Coming Soon',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+            Text('Coming Soon', style: Theme.of(context).textTheme.bodyLarge),
           ],
         ),
       ),
