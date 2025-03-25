@@ -72,11 +72,11 @@ class _MainScreenState extends State<MainScreen> {
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarOffers(
-              color: Colors.black,
+              color: AppTheme.meaYellow,
               isActive: false,
             ),
             activeIcon: AppIcons.bottomBarOffers(
-              color: Theme.of(context).colorScheme.primary,
+              color: AppTheme.meaYellow,
               isActive: true,
             ),
             label: '',

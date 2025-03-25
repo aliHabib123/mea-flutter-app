@@ -33,6 +33,7 @@ class AppTheme {
   
   // Brand colors
   static const Color meaRed = Color(0xFFC21539);
+  static const Color meaYellow = Color(0xFFFECC04);
 
   // App theme
   static final ThemeData theme = ThemeData(

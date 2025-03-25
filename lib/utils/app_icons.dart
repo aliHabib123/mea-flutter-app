@@ -96,8 +96,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    // Using services icon as placeholder until a dedicated offers icon is added
-    return svg('services', size: size, color: color, isBottomBar: true);
+    return svg('offers', size: size, color: color, isBottomBar: true);
   }
 
   static Widget bottomBarSettings({
