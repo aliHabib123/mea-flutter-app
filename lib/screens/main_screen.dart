@@ -16,9 +16,9 @@ class _MainScreenState extends State<MainScreen> {
   final List<Widget> _screens = [
     const HomeScreen(),
     const PlaceholderScreen(title: 'Explore'),
-    const PlaceholderScreen(title: 'Notifications'),
-    const PlaceholderScreen(title: 'Profile'),
-    const PlaceholderScreen(title: 'Settings'),
+    const PlaceholderScreen(title: 'Offers'),
+    const PlaceholderScreen(title: 'Services'),
+    const PlaceholderScreen(title: 'Account'),
   ];
 
   void _onItemTapped(int index) {
@@ -38,20 +38,38 @@ class _MainScreenState extends State<MainScreen> {
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Colors.grey,
         items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
+          BottomNavigationBarItem(
+            icon: AppIcons.bottomBarHome(
+              color: Colors.grey,
+              isActive: false,
+            ),
+            activeIcon: AppIcons.bottomBarHome(
+              color: Theme.of(context).colorScheme.primary,
+              isActive: true,
+            ),
             label: 'Home',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
-            activeIcon: Icon(Icons.explore),
+          BottomNavigationBarItem(
+            icon: AppIcons.bottomBarExplore(
+              color: Colors.grey,
+              isActive: false,
+            ),
+            activeIcon: AppIcons.bottomBarExplore(
+              color: Theme.of(context).colorScheme.primary,
+              isActive: true,
+            ),
             label: 'Explore',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.notifications_outlined),
-            activeIcon: Icon(Icons.notifications),
-            label: 'Notifications',
+          BottomNavigationBarItem(
+            icon: AppIcons.bottomBarOffers(
+              color: Colors.grey,
+              isActive: false,
+            ),
+            activeIcon: AppIcons.bottomBarOffers(
+              color: Theme.of(context).colorScheme.primary,
+              isActive: true,
+            ),
+            label: 'Offers',
           ),
           BottomNavigationBarItem(
             icon: AppIcons.bottomBarServices(
@@ -64,9 +82,15 @@ class _MainScreenState extends State<MainScreen> {
             ),
             label: 'Services',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
-            activeIcon: Icon(Icons.settings),
+          BottomNavigationBarItem(
+            icon: AppIcons.bottomBarSettings(
+              color: Colors.grey,
+              isActive: false,
+            ),
+            activeIcon: AppIcons.bottomBarSettings(
+              color: Theme.of(context).colorScheme.primary,
+              isActive: true,
+            ),
             label: 'Account',
           ),
         ],

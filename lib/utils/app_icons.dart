@@ -81,4 +81,31 @@ class AppIcons {
   }) {
     return svg('explore', size: size, color: color, isBottomBar: true);
   }
+
+  static Widget bottomBarHome({
+    double size = 24.0,
+    Color? color,
+    bool isActive = false,
+  }) {
+    // Using services icon as placeholder until a dedicated home icon is added
+    return svg('services', size: size, color: color, isBottomBar: true);
+  }
+
+  static Widget bottomBarOffers({
+    double size = 24.0,
+    Color? color,
+    bool isActive = false,
+  }) {
+    // Using services icon as placeholder until a dedicated offers icon is added
+    return svg('services', size: size, color: color, isBottomBar: true);
+  }
+
+  static Widget bottomBarSettings({
+    double size = 24.0,
+    Color? color,
+    bool isActive = false,
+  }) {
+    // Using services icon as placeholder until a dedicated settings/account icon is added
+    return svg('services', size: size, color: color, isBottomBar: true);
+  }
 }
