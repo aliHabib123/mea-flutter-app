@@ -33,77 +33,205 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _screens[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed, // Required for more than 3 items
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        unselectedItemColor: Colors.black,
-        selectedLabelStyle: GoogleFonts.poppins(
-          fontSize: 14,
-          fontWeight: FontWeight.normal,
+      bottomNavigationBar: SizedBox(
+        height: 90, // Taller container to accommodate the protruding button
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Bottom part with white background (actual navigation bar)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                height: 70, // Standard navigation bar height
+                decoration: BoxDecoration(
+                  color: AppTheme.meaGrey,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                // Main navigation items
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 8.0,
+                    left: 16.0,
+                    right: 16.0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      // Home
+                      Expanded(
+                        flex: 4,
+                        child: GestureDetector(
+                          onTap: () => _onItemTapped(0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AppIcons.bottomBarHome(
+                                color:
+                                    _selectedIndex == 0
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Colors.black,
+                                isActive: _selectedIndex == 0,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'HOME',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.normal,
+                                  color:
+                                      _selectedIndex == 0
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Explore
+                      Expanded(
+                        flex: 4,
+                        child: GestureDetector(
+                          onTap: () => _onItemTapped(1),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AppIcons.bottomBarExplore(
+                                color: AppTheme.meaRed,
+                                isActive: _selectedIndex == 1,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'EXPLORE',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.normal,
+                                  color:
+                                      _selectedIndex == 1
+                                          ? AppTheme.meaRed
+                                          : Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Empty space for the center button
+                      Expanded(flex: 5, child: Container()),
+                      // Services
+                      Expanded(
+                        flex: 4,
+                        child: GestureDetector(
+                          onTap: () => _onItemTapped(3),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AppIcons.bottomBarServices(
+                                color:
+                                    _selectedIndex == 3
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Colors.black,
+                                isActive: _selectedIndex == 3,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'SERVICES',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.normal,
+                                  color:
+                                      _selectedIndex == 3
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Account
+                      Expanded(
+                        flex: 4,
+                        child: GestureDetector(
+                          onTap: () => _onItemTapped(4),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AppIcons.bottomBarSettings(
+                                color:
+                                    _selectedIndex == 4
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Colors.black,
+                                isActive: _selectedIndex == 4,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'ACCOUNT',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.normal,
+                                  color:
+                                      _selectedIndex == 4
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Center button (Offers)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -30,
+              child: GestureDetector(
+                onTap: () => _onItemTapped(2),
+                child: Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: AppTheme.meaRed,
+                    shape: BoxShape.circle,
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //     color: Colors.black.withOpacity(0.2),
+                    //     blurRadius: 10,
+                    //     offset: const Offset(0, 4),
+                    //   ),
+                    // ],
+                  ),
+                  child: Center(
+                    child: AppIcons.bottomBarOffers(
+                      color: AppTheme.meaYellow,
+                      size: 50,
+                      isActive: _selectedIndex == 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        unselectedLabelStyle: GoogleFonts.poppins(
-          fontSize: 14,
-          fontWeight: FontWeight.normal,
-        ),
-        items: [
-          BottomNavigationBarItem(
-            icon: AppIcons.bottomBarHome(
-              color: Colors.black,
-              isActive: false,
-            ),
-            activeIcon: AppIcons.bottomBarHome(
-              color: Theme.of(context).colorScheme.primary,
-              isActive: true,
-            ),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcons.bottomBarExplore(
-              color: AppTheme.meaRed,
-              isActive: false,
-            ),
-            activeIcon: AppIcons.bottomBarExplore(
-              color: AppTheme.meaRed,
-              isActive: true,
-            ),
-            label: 'Explore',
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcons.bottomBarOffers(
-              color: AppTheme.meaYellow,
-              isActive: false,
-            ),
-            activeIcon: AppIcons.bottomBarOffers(
-              color: AppTheme.meaYellow,
-              isActive: true,
-            ),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcons.bottomBarServices(
-              color: Colors.black,
-              isActive: false,
-            ),
-            activeIcon: AppIcons.bottomBarServices(
-              color: Theme.of(context).colorScheme.primary,
-              isActive: true,
-            ),
-            label: 'Services',
-          ),
-          BottomNavigationBarItem(
-            icon: AppIcons.bottomBarSettings(
-              color: Colors.black,
-              isActive: false,
-            ),
-            activeIcon: AppIcons.bottomBarSettings(
-              color: Theme.of(context).colorScheme.primary,
-              isActive: true,
-            ),
-            label: 'Account',
-          ),
-        ],
       ),
     );
   }
