@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/screens/home_screen.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
+import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 
 class MainScreen extends StatefulWidget {
   final bool showBottomBar;
+  final bool showTopBar;
+  final String screenTitle;
+  final List<Widget>? topBarActions;
+  final VoidCallback? onBackPressed;
   
   const MainScreen({
     super.key,
     this.showBottomBar = true,
+    this.showTopBar = true,
+    this.screenTitle = '',
+    this.topBarActions,
+    this.onBackPressed,
   });
 
   @override
@@ -35,6 +44,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: widget.showTopBar ? _buildTopNavigationBar() : null,
       body: _screens[_selectedIndex],
       bottomNavigationBar: widget.showBottomBar ? _buildBottomNavigationBar() : null,
     );
@@ -44,6 +54,14 @@ class _MainScreenState extends State<MainScreen> {
     return MEABottomNavigationBar(
       selectedIndex: _selectedIndex,
       onItemTapped: _onItemTapped,
+    );
+  }
+  
+  PreferredSizeWidget _buildTopNavigationBar() {
+    return MEATopNavigationBar(
+      title: widget.screenTitle,
+      actions: widget.topBarActions,
+      onBackPressed: widget.onBackPressed,
     );
   }
 }
