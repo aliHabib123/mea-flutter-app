@@ -135,10 +135,34 @@ class _SignInScreenState extends State<SignInScreen> {
                                             vertical: 16,
                                             horizontal: 16,
                                           ),
+                                      errorStyle: const TextStyle(
+                                        height: 0, 
+                                        fontSize: 0, 
+                                        color: Colors.transparent
+                                      ),
+                                      focusedErrorBorder:
+                                          const OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Colors.red,
+                                              width: 1.0,
+                                            ),
+                                            borderRadius: BorderRadius.all(
+                                              Radius.circular(0),
+                                            ),
+                                          ),
+                                      errorBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Colors.red,
+                                          width: 1.0,
+                                        ),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(0),
+                                        ),
+                                      ),
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter your email or username';
+                                        return ''; // Empty string to trigger error without any space
                                       }
                                       return null;
                                     },
@@ -196,10 +220,34 @@ class _SignInScreenState extends State<SignInScreen> {
                                             vertical: 16,
                                             horizontal: 16,
                                           ),
+                                      errorStyle: const TextStyle(
+                                        height: 0, 
+                                        fontSize: 0, 
+                                        color: Colors.transparent
+                                      ),
+                                      focusedErrorBorder:
+                                          const OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Colors.red,
+                                              width: 1.0,
+                                            ),
+                                            borderRadius: BorderRadius.all(
+                                              Radius.circular(0),
+                                            ),
+                                          ),
+                                      errorBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Colors.red,
+                                          width: 1.0,
+                                        ),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(0),
+                                        ),
+                                      ),
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter your password';
+                                        return ''; // Empty string to trigger error without any space
                                       }
                                       return null;
                                     },
