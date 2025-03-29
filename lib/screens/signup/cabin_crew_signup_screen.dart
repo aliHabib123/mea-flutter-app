@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
+import 'package:mea_mobile/widgets/custom_dropdown.dart';
 
 class CabinCrewSignUpScreen extends StatefulWidget {
   const CabinCrewSignUpScreen({super.key});
@@ -48,6 +49,24 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  // Validate all dropdowns
+  void _validateDropdowns() {
+    setState(() {
+      if (_titleController.text.isEmpty) {
+        _hasError['title'] = true;
+      }
+      if (_selectedBloodType == null) {
+        _hasError['bloodType'] = true;
+      }
+      if (_selectedGender == null) {
+        _hasError['gender'] = true;
+      }
+      if (_profilePicturePath == null) {
+        _hasError['profilePicture'] = true;
+      }
+    });
   }
 
   @override
@@ -210,174 +229,55 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Title dropdown
                                     Expanded(
-                                      child: Container(
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withAlpha(128),
-                                          border:
-                                              _hasError['title'] == true
-                                                  ? Border.all(
-                                                    color: Colors.red,
-                                                    width: 1.0,
-                                                  )
-                                                  : null,
-                                        ),
-                                        child: DropdownButtonFormField<String>(
-                                          value:
-                                              _titleController.text.isEmpty
-                                                  ? null
-                                                  : _titleController.text,
-                                          decoration: InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 16,
-                                                ),
-                                            errorStyle: const TextStyle(
-                                              height: 0,
-                                              fontSize: 0,
-                                              color: Colors.transparent,
-                                            ),
-                                            errorBorder: InputBorder.none,
-                                            focusedErrorBorder:
-                                                InputBorder.none,
-                                          ),
-                                          dropdownColor: Colors.black87,
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Colors.white,
-                                          ),
-                                          hint: Text(
-                                            '*Title',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              color: Colors.white70,
-                                            ),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.arrow_drop_down,
-                                            color: Colors.white,
-                                          ),
-                                          isExpanded: true,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              _titleController.text =
-                                                  value ?? '';
-                                              _hasError['title'] = false;
-                                            });
-                                          },
-                                          validator: (value) {
-                                            if (value == null ||
-                                                value.isEmpty) {
-                                              setState(() {
-                                                _hasError['title'] = true;
-                                              });
-                                              return '';
-                                            }
-                                            return null;
-                                          },
-                                          items:
-                                              [
-                                                'Mr.',
-                                                'Mrs.',
-                                                'Ms.',
-                                                'Dr.',
-                                                'Prof.',
-                                              ].map<DropdownMenuItem<String>>((
-                                                String value,
-                                              ) {
-                                                return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(value),
-                                                );
-                                              }).toList(),
-                                        ),
+                                      child: CustomDropdown<String>(
+                                        hint: '*Title',
+                                        value: _titleController.text.isEmpty
+                                            ? null
+                                            : _titleController.text,
+                                        items: [
+                                          'Mr.',
+                                          'Mrs.',
+                                          'Ms.',
+                                          'Dr.',
+                                          'Prof.'
+                                        ],
+                                        hasError: _hasError['title'] == true,
+                                        isRequired: true,
+                                        itemAsString: (item) => item,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _titleController.text = value;
+                                            _hasError['title'] = false;
+                                          });
+                                        },
                                       ),
                                     ),
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: Container(
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withAlpha(128),
-                                          border:
-                                              _hasError['bloodType'] == true
-                                                  ? Border.all(
-                                                    color: Colors.red,
-                                                    width: 1.0,
-                                                  )
-                                                  : null,
-                                        ),
-                                        child: DropdownButtonFormField<String>(
-                                          value: _selectedBloodType,
-                                          decoration: InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 16,
-                                                ),
-                                            errorStyle: const TextStyle(
-                                              height: 0,
-                                              fontSize: 0,
-                                              color: Colors.transparent,
-                                            ),
-                                            errorBorder: InputBorder.none,
-                                            focusedErrorBorder:
-                                                InputBorder.none,
-                                          ),
-                                          dropdownColor: Colors.black87,
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Colors.white,
-                                          ),
-                                          hint: Text(
-                                            '*Blood Type',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              color: Colors.white70,
-                                            ),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.arrow_drop_down,
-                                            color: Colors.white,
-                                          ),
-                                          isExpanded: true,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              _selectedBloodType = value;
-                                              _hasError['bloodType'] = false;
-                                            });
-                                          },
-                                          validator: (value) {
-                                            if (value == null ||
-                                                value.isEmpty) {
-                                              setState(() {
-                                                _hasError['bloodType'] = true;
-                                              });
-                                              return '';
-                                            }
-                                            return null;
-                                          },
-                                          items:
-                                              [
-                                                'A+',
-                                                'A-',
-                                                'B+',
-                                                'B-',
-                                                'AB+',
-                                                'AB-',
-                                                'O+',
-                                                'O-',
-                                              ].map<DropdownMenuItem<String>>((
-                                                String value,
-                                              ) {
-                                                return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(value),
-                                                );
-                                              }).toList(),
-                                        ),
+                                      child: CustomDropdown<String>(
+                                        hint: '*Blood Type',
+                                        value: _selectedBloodType,
+                                        items: [
+                                          'A+',
+                                          'A-',
+                                          'B+',
+                                          'B-',
+                                          'AB+',
+                                          'AB-',
+                                          'O+',
+                                          'O-'
+                                        ],
+                                        hasError:
+                                            _hasError['bloodType'] == true,
+                                        isRequired: true,
+                                        itemAsString: (item) => item,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _selectedBloodType = value;
+                                            _hasError['bloodType'] = false;
+                                          });
+                                        },
                                       ),
                                     ),
                                   ],
@@ -390,82 +290,19 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Gender dropdown
                                     Expanded(
-                                      child: Container(
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withAlpha(128),
-                                          border:
-                                              _hasError['gender'] == true
-                                                  ? Border.all(
-                                                    color: Colors.red,
-                                                    width: 1.0,
-                                                  )
-                                                  : null,
-                                        ),
-                                        child: DropdownButtonFormField<String>(
-                                          value: _selectedGender,
-                                          decoration: InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 16,
-                                                ),
-                                            errorStyle: const TextStyle(
-                                              height: 0,
-                                              fontSize: 0,
-                                              color: Colors.transparent,
-                                            ),
-                                            errorBorder: InputBorder.none,
-                                            focusedErrorBorder:
-                                                InputBorder.none,
-                                          ),
-                                          dropdownColor: Colors.black87,
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Colors.white,
-                                          ),
-                                          hint: Text(
-                                            '*Gender',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              color: Colors.white70,
-                                            ),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.arrow_drop_down,
-                                            color: Colors.white,
-                                          ),
-                                          isExpanded: true,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              _selectedGender = value;
-                                              _hasError['gender'] = false;
-                                            });
-                                          },
-                                          validator: (value) {
-                                            if (value == null ||
-                                                value.isEmpty) {
-                                              setState(() {
-                                                _hasError['gender'] = true;
-                                              });
-                                              return '';
-                                            }
-                                            return null;
-                                          },
-                                          items:
-                                              [
-                                                'Male',
-                                                'Female',
-                                                'Other',
-                                              ].map<DropdownMenuItem<String>>((
-                                                String value,
-                                              ) {
-                                                return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(value),
-                                                );
-                                              }).toList(),
-                                        ),
+                                      child: CustomDropdown<String>(
+                                        hint: '*Gender',
+                                        value: _selectedGender,
+                                        items: ['Male', 'Female', 'Other'],
+                                        hasError: _hasError['gender'] == true,
+                                        isRequired: true,
+                                        itemAsString: (item) => item,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _selectedGender = value;
+                                            _hasError['gender'] = false;
+                                          });
+                                        },
                                       ),
                                     ),
                                   ],
@@ -554,7 +391,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   height: 50,
                                   child: ElevatedButton(
                                     onPressed: () {
-                                      if (_formKey.currentState!.validate()) {
+                                      _validateDropdowns();
+                                      if (_formKey.currentState!.validate() &&
+                                          !_hasError.containsValue(true)) {
                                         // Handle registration
                                         ScaffoldMessenger.of(
                                           context,
