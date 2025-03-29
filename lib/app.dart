@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/config/app_config.dart';
-import 'package:mea_mobile/screens/main_screen.dart';
+import 'package:mea_mobile/screens/landing_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 class App extends StatelessWidget {
@@ -12,7 +12,7 @@ class App extends StatelessWidget {
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
-      home: const MainScreen(),
+      home: const LandingScreen(),
     );
   }
 }
