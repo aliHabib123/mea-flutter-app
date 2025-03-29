@@ -19,53 +19,54 @@ class SignUpTypeScreen extends StatelessWidget {
           ),
         ),
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(100),
-          ),
+          decoration: BoxDecoration(color: Colors.black.withAlpha(100)),
           child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 40),
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 40),
 
-                  // Title
-                  Text(
-                    'Sign Up',
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  // Subtitle with underline
-                  Column(
-                    children: [
-                      Text(
-                        'Sign up to get started',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          color: Colors.white,
-                        ),
-                      ),
-                      Container(
-                        width: 100,
-                        height: 1,
+                    // Title
+                    Text(
+                      'Sign Up',
+                      style: GoogleFonts.playfairDisplay(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
                         color: Colors.white,
-                        margin: const EdgeInsets.only(top: 4),
                       ),
-                    ],
-                  ),
+                    ),
 
-                  const SizedBox(height: 40),
+                    const SizedBox(height: 5),
 
-                  // User type options
-                  Expanded(
-                    child: GridView.count(
+                    // Subtitle with underline
+                    Column(
+                      children: [
+                        Text(
+                          'Sign up to get started',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Container(
+                          width: 100,
+                          height: 1,
+                          color: Colors.white,
+                          margin: const EdgeInsets.only(top: 4),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    // User type options
+                    GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       crossAxisCount: 2,
                       crossAxisSpacing: 20,
                       mainAxisSpacing: 20,
@@ -79,7 +80,8 @@ class SignUpTypeScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const CabinCrewSignUpScreen(),
+                                builder:
+                                    (context) => const CabinCrewSignUpScreen(),
                               ),
                             );
                           },
@@ -93,9 +95,7 @@ class SignUpTypeScreen extends StatelessWidget {
                           () {
                             // Will be implemented later
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Coming soon'),
-                              ),
+                              const SnackBar(content: Text('Coming soon')),
                             );
                           },
                         ),
@@ -108,9 +108,7 @@ class SignUpTypeScreen extends StatelessWidget {
                           () {
                             // Will be implemented later
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Coming soon'),
-                              ),
+                              const SnackBar(content: Text('Coming soon')),
                             );
                           },
                         ),
@@ -123,9 +121,7 @@ class SignUpTypeScreen extends StatelessWidget {
                           () {
                             // Will be implemented later
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Coming soon'),
-                              ),
+                              const SnackBar(content: Text('Coming soon')),
                             );
                           },
                         ),
@@ -138,9 +134,7 @@ class SignUpTypeScreen extends StatelessWidget {
                           () {
                             // Will be implemented later
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Coming soon'),
-                              ),
+                              const SnackBar(content: Text('Coming soon')),
                             );
                           },
                         ),
@@ -153,16 +147,14 @@ class SignUpTypeScreen extends StatelessWidget {
                           () {
                             // Will be implemented later
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Coming soon'),
-                              ),
+                              const SnackBar(content: Text('Coming soon')),
                             );
                           },
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -180,26 +172,21 @@ class SignUpTypeScreen extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-        ),
+        decoration: BoxDecoration(color: Colors.transparent),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Icon in a circle
             Container(
-              width: 70,
-              height: 70,
+              width: 110,
+              height: 110,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 1),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(15.0),
-                child: Image.asset(
-                  iconPath,
-                  color: Colors.white,
-                ),
+                padding: const EdgeInsets.all(20.0),
+                child: Image.asset(iconPath, color: Colors.white),
               ),
             ),
             const SizedBox(height: 10),
