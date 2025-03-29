@@ -17,6 +17,8 @@ class _SignInScreenState extends State<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _emailHasError = false;
+  bool _passwordHasError = false;
 
   @override
   void dispose() {
@@ -39,7 +41,7 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.black.withAlpha(77),
+            color: Colors.black.withAlpha(100),
           ), // 30% opacity
           child: SafeArea(
             child: Column(
@@ -62,6 +64,8 @@ class _SignInScreenState extends State<SignInScreen> {
                               height: 200,
                             ),
                           ),
+
+                          const SizedBox(height: 20),
 
                           // Title
                           Text(
@@ -104,10 +108,14 @@ class _SignInScreenState extends State<SignInScreen> {
                                 // Email/Username field
                                 Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withAlpha(
-                                      128,
-                                    ), // 50% opacity
-                                    //borderRadius: BorderRadius.circular(8),
+                                    color: Colors.black.withAlpha(128),
+                                    border:
+                                        _emailHasError
+                                            ? Border.all(
+                                              color: Colors.red,
+                                              width: 1.0,
+                                            )
+                                            : null,
                                   ),
                                   child: TextFormField(
                                     controller: _emailController,
@@ -136,35 +144,32 @@ class _SignInScreenState extends State<SignInScreen> {
                                             horizontal: 16,
                                           ),
                                       errorStyle: const TextStyle(
-                                        height: 0, 
-                                        fontSize: 0, 
-                                        color: Colors.transparent
+                                        height: 0,
+                                        fontSize: 0,
+                                        color: Colors.transparent,
                                       ),
-                                      focusedErrorBorder:
-                                          const OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Colors.red,
-                                              width: 1.0,
-                                            ),
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(0),
-                                            ),
-                                          ),
-                                      errorBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: Colors.red,
-                                          width: 1.0,
-                                        ),
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(0),
-                                        ),
-                                      ),
+                                      // Remove all error borders from the TextField itself
+                                      errorBorder: InputBorder.none,
+                                      focusedErrorBorder: InputBorder.none,
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return ''; // Empty string to trigger error without any space
+                                        setState(() {
+                                          _emailHasError = true;
+                                        });
+                                        return '';
                                       }
+                                      setState(() {
+                                        _emailHasError = false;
+                                      });
                                       return null;
+                                    },
+                                    onChanged: (value) {
+                                      if (_emailHasError) {
+                                        setState(() {
+                                          _emailHasError = false;
+                                        });
+                                      }
                                     },
                                   ),
                                 ),
@@ -174,10 +179,14 @@ class _SignInScreenState extends State<SignInScreen> {
                                 // Password field
                                 Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withAlpha(
-                                      128,
-                                    ), // 50% opacity
-                                    //borderRadius: BorderRadius.circular(8),
+                                    color: Colors.black.withAlpha(128),
+                                    border:
+                                        _passwordHasError
+                                            ? Border.all(
+                                              color: Colors.red,
+                                              width: 1.0,
+                                            )
+                                            : null,
                                   ),
                                   child: TextFormField(
                                     controller: _passwordController,
@@ -221,35 +230,32 @@ class _SignInScreenState extends State<SignInScreen> {
                                             horizontal: 16,
                                           ),
                                       errorStyle: const TextStyle(
-                                        height: 0, 
-                                        fontSize: 0, 
-                                        color: Colors.transparent
+                                        height: 0,
+                                        fontSize: 0,
+                                        color: Colors.transparent,
                                       ),
-                                      focusedErrorBorder:
-                                          const OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Colors.red,
-                                              width: 1.0,
-                                            ),
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(0),
-                                            ),
-                                          ),
-                                      errorBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: Colors.red,
-                                          width: 1.0,
-                                        ),
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(0),
-                                        ),
-                                      ),
+                                      // Remove all error borders from the TextField itself
+                                      errorBorder: InputBorder.none,
+                                      focusedErrorBorder: InputBorder.none,
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return ''; // Empty string to trigger error without any space
+                                        setState(() {
+                                          _passwordHasError = true;
+                                        });
+                                        return '';
                                       }
+                                      setState(() {
+                                        _passwordHasError = false;
+                                      });
                                       return null;
+                                    },
+                                    onChanged: (value) {
+                                      if (_passwordHasError) {
+                                        setState(() {
+                                          _passwordHasError = false;
+                                        });
+                                      }
                                     },
                                   ),
                                 ),
