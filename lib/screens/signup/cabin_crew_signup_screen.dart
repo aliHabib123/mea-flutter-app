@@ -12,7 +12,7 @@ class CabinCrewSignUpScreen extends StatefulWidget {
 
 class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   // Form controllers
   final _staffNoController = TextEditingController();
   final _fullNameController = TextEditingController();
@@ -24,14 +24,14 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
+
   // Error state tracking
   final Map<String, bool> _hasError = {};
-  
+
   // Dropdown values
   String? _selectedBloodType;
   String? _selectedGender;
-  
+
   // Profile picture
   String? _profilePicturePath;
 
@@ -63,9 +63,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
           ),
         ),
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(100),
-          ),
+          decoration: BoxDecoration(color: Colors.black.withAlpha(100)),
           child: SafeArea(
             child: Column(
               children: [
@@ -131,61 +129,72 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Profile Picture
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          _buildLabel('Profile Picture', true),
-                                          const SizedBox(height: 5),
-                                          Container(
-                                            height: 50,
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withAlpha(128),
-                                              border: _hasError['profilePicture'] == true
-                                                  ? Border.all(color: Colors.red, width: 1.0)
+                                      child: Container(
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withAlpha(128),
+                                          border:
+                                              _hasError['profilePicture'] ==
+                                                      true
+                                                  ? Border.all(
+                                                    color: Colors.red,
+                                                    width: 1.0,
+                                                  )
                                                   : null,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                                                    child: Text(
-                                                      _profilePicturePath ?? 'No file chosen',
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 14,
-                                                        color: Colors.white70,
-                                                      ),
-                                                      overflow: TextOverflow.ellipsis,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
                                                     ),
+                                                child: Text(
+                                                  _profilePicturePath ??
+                                                      '*Profile Picture',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 14,
+                                                    color: Colors.white70,
                                                   ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
-                                                TextButton(
-                                                  onPressed: () {
-                                                    // Handle image selection
-                                                    setState(() {
-                                                      _profilePicturePath = 'image_selected.jpg';
-                                                      _hasError['profilePicture'] = false;
-                                                    });
-                                                  },
-                                                  style: TextButton.styleFrom(
-                                                    backgroundColor: Colors.transparent,
-                                                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                  ),
-                                                  child: const Text(
-                                                    'Choose Image',
-                                                    style: TextStyle(color: Colors.white),
-                                                  ),
-                                                ),
-                                              ],
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                            TextButton(
+                                              onPressed: () {
+                                                // Handle image selection
+                                                setState(() {
+                                                  _profilePicturePath =
+                                                      'image_selected.jpg';
+                                                  _hasError['profilePicture'] =
+                                                      false;
+                                                });
+                                              },
+                                              style: TextButton.styleFrom(
+                                                backgroundColor:
+                                                    Colors.transparent,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                    ),
+                                              ),
+                                              child: const Text(
+                                                'Choose Image',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Full Name
                                 _buildTextField(
@@ -194,247 +203,284 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   isRequired: true,
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Row: Title and Blood Type
                                 Row(
                                   children: [
                                     // Title dropdown
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          _buildLabel('Title', true),
-                                          const SizedBox(height: 5),
-                                          Container(
-                                            height: 50,
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withAlpha(128),
-                                              border: _hasError['title'] == true
-                                                  ? Border.all(color: Colors.red, width: 1.0)
+                                      child: Container(
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withAlpha(128),
+                                          border:
+                                              _hasError['title'] == true
+                                                  ? Border.all(
+                                                    color: Colors.red,
+                                                    width: 1.0,
+                                                  )
                                                   : null,
-                                            ),
-                                            child: DropdownButtonFormField<String>(
-                                              value: _titleController.text.isEmpty ? null : _titleController.text,
-                                              decoration: InputDecoration(
-                                                border: InputBorder.none,
-                                                contentPadding: const EdgeInsets.symmetric(
+                                        ),
+                                        child: DropdownButtonFormField<String>(
+                                          value:
+                                              _titleController.text.isEmpty
+                                                  ? null
+                                                  : _titleController.text,
+                                          decoration: InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
                                                   horizontal: 16,
                                                 ),
-                                                errorStyle: const TextStyle(
-                                                  height: 0,
-                                                  fontSize: 0,
-                                                  color: Colors.transparent,
-                                                ),
-                                                errorBorder: InputBorder.none,
-                                                focusedErrorBorder: InputBorder.none,
-                                              ),
-                                              dropdownColor: Colors.black87,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 14,
-                                                color: Colors.white,
-                                              ),
-                                              hint: Text(
-                                                'Select Title',
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 14,
-                                                  color: Colors.white70,
-                                                ),
-                                              ),
-                                              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                                              isExpanded: true,
-                                              onChanged: (value) {
-                                                setState(() {
-                                                  _titleController.text = value ?? '';
-                                                  _hasError['title'] = false;
-                                                });
-                                              },
-                                              validator: (value) {
-                                                if (value == null || value.isEmpty) {
-                                                  setState(() {
-                                                    _hasError['title'] = true;
-                                                  });
-                                                  return '';
-                                                }
-                                                return null;
-                                              },
-                                              items: ['Mr.', 'Mrs.', 'Ms.', 'Dr.', 'Prof.']
-                                                  .map<DropdownMenuItem<String>>((String value) {
+                                            errorStyle: const TextStyle(
+                                              height: 0,
+                                              fontSize: 0,
+                                              color: Colors.transparent,
+                                            ),
+                                            errorBorder: InputBorder.none,
+                                            focusedErrorBorder:
+                                                InputBorder.none,
+                                          ),
+                                          dropdownColor: Colors.black87,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: Colors.white,
+                                          ),
+                                          hint: Text(
+                                            '*Title',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.white,
+                                          ),
+                                          isExpanded: true,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _titleController.text =
+                                                  value ?? '';
+                                              _hasError['title'] = false;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null ||
+                                                value.isEmpty) {
+                                              setState(() {
+                                                _hasError['title'] = true;
+                                              });
+                                              return '';
+                                            }
+                                            return null;
+                                          },
+                                          items:
+                                              [
+                                                'Mr.',
+                                                'Mrs.',
+                                                'Ms.',
+                                                'Dr.',
+                                                'Prof.',
+                                              ].map<DropdownMenuItem<String>>((
+                                                String value,
+                                              ) {
                                                 return DropdownMenuItem<String>(
                                                   value: value,
                                                   child: Text(value),
                                                 );
                                               }).toList(),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          _buildLabel('Blood Type', true),
-                                          const SizedBox(height: 5),
-                                          Container(
-                                            height: 50,
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withAlpha(128),
-                                              border: _hasError['bloodType'] == true
-                                                  ? Border.all(color: Colors.red, width: 1.0)
+                                      child: Container(
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withAlpha(128),
+                                          border:
+                                              _hasError['bloodType'] == true
+                                                  ? Border.all(
+                                                    color: Colors.red,
+                                                    width: 1.0,
+                                                  )
                                                   : null,
-                                            ),
-                                            child: DropdownButtonFormField<String>(
-                                              value: _selectedBloodType,
-                                              decoration: InputDecoration(
-                                                border: InputBorder.none,
-                                                contentPadding: const EdgeInsets.symmetric(
+                                        ),
+                                        child: DropdownButtonFormField<String>(
+                                          value: _selectedBloodType,
+                                          decoration: InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
                                                   horizontal: 16,
                                                 ),
-                                                errorStyle: const TextStyle(
-                                                  height: 0,
-                                                  fontSize: 0,
-                                                  color: Colors.transparent,
-                                                ),
-                                                errorBorder: InputBorder.none,
-                                                focusedErrorBorder: InputBorder.none,
-                                              ),
-                                              dropdownColor: Colors.black87,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 14,
-                                                color: Colors.white,
-                                              ),
-                                              hint: Text(
-                                                'Select Blood Type',
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 14,
-                                                  color: Colors.white70,
-                                                ),
-                                              ),
-                                              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                                              isExpanded: true,
-                                              onChanged: (value) {
-                                                setState(() {
-                                                  _selectedBloodType = value;
-                                                  _hasError['bloodType'] = false;
-                                                });
-                                              },
-                                              validator: (value) {
-                                                if (value == null || value.isEmpty) {
-                                                  setState(() {
-                                                    _hasError['bloodType'] = true;
-                                                  });
-                                                  return '';
-                                                }
-                                                return null;
-                                              },
-                                              items: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                                                  .map<DropdownMenuItem<String>>((String value) {
+                                            errorStyle: const TextStyle(
+                                              height: 0,
+                                              fontSize: 0,
+                                              color: Colors.transparent,
+                                            ),
+                                            errorBorder: InputBorder.none,
+                                            focusedErrorBorder:
+                                                InputBorder.none,
+                                          ),
+                                          dropdownColor: Colors.black87,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: Colors.white,
+                                          ),
+                                          hint: Text(
+                                            '*Blood Type',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.white,
+                                          ),
+                                          isExpanded: true,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _selectedBloodType = value;
+                                              _hasError['bloodType'] = false;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null ||
+                                                value.isEmpty) {
+                                              setState(() {
+                                                _hasError['bloodType'] = true;
+                                              });
+                                              return '';
+                                            }
+                                            return null;
+                                          },
+                                          items:
+                                              [
+                                                'A+',
+                                                'A-',
+                                                'B+',
+                                                'B-',
+                                                'AB+',
+                                                'AB-',
+                                                'O+',
+                                                'O-',
+                                              ].map<DropdownMenuItem<String>>((
+                                                String value,
+                                              ) {
                                                 return DropdownMenuItem<String>(
                                                   value: value,
                                                   child: Text(value),
                                                 );
                                               }).toList(),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Row: Gender
                                 Row(
                                   children: [
                                     // Gender dropdown
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          _buildLabel('Gender', true),
-                                          const SizedBox(height: 5),
-                                          Container(
-                                            height: 50,
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withAlpha(128),
-                                              border: _hasError['gender'] == true
-                                                  ? Border.all(color: Colors.red, width: 1.0)
+                                      child: Container(
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withAlpha(128),
+                                          border:
+                                              _hasError['gender'] == true
+                                                  ? Border.all(
+                                                    color: Colors.red,
+                                                    width: 1.0,
+                                                  )
                                                   : null,
-                                            ),
-                                            child: DropdownButtonFormField<String>(
-                                              value: _selectedGender,
-                                              decoration: InputDecoration(
-                                                border: InputBorder.none,
-                                                contentPadding: const EdgeInsets.symmetric(
+                                        ),
+                                        child: DropdownButtonFormField<String>(
+                                          value: _selectedGender,
+                                          decoration: InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
                                                   horizontal: 16,
                                                 ),
-                                                errorStyle: const TextStyle(
-                                                  height: 0,
-                                                  fontSize: 0,
-                                                  color: Colors.transparent,
-                                                ),
-                                                errorBorder: InputBorder.none,
-                                                focusedErrorBorder: InputBorder.none,
-                                              ),
-                                              dropdownColor: Colors.black87,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 14,
-                                                color: Colors.white,
-                                              ),
-                                              hint: Text(
-                                                'Select Gender',
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 14,
-                                                  color: Colors.white70,
-                                                ),
-                                              ),
-                                              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                                              isExpanded: true,
-                                              onChanged: (value) {
-                                                setState(() {
-                                                  _selectedGender = value;
-                                                  _hasError['gender'] = false;
-                                                });
-                                              },
-                                              validator: (value) {
-                                                if (value == null || value.isEmpty) {
-                                                  setState(() {
-                                                    _hasError['gender'] = true;
-                                                  });
-                                                  return '';
-                                                }
-                                                return null;
-                                              },
-                                              items: ['Male', 'Female', 'Other']
-                                                  .map<DropdownMenuItem<String>>((String value) {
+                                            errorStyle: const TextStyle(
+                                              height: 0,
+                                              fontSize: 0,
+                                              color: Colors.transparent,
+                                            ),
+                                            errorBorder: InputBorder.none,
+                                            focusedErrorBorder:
+                                                InputBorder.none,
+                                          ),
+                                          dropdownColor: Colors.black87,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: Colors.white,
+                                          ),
+                                          hint: Text(
+                                            '*Gender',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.arrow_drop_down,
+                                            color: Colors.white,
+                                          ),
+                                          isExpanded: true,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _selectedGender = value;
+                                              _hasError['gender'] = false;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null ||
+                                                value.isEmpty) {
+                                              setState(() {
+                                                _hasError['gender'] = true;
+                                              });
+                                              return '';
+                                            }
+                                            return null;
+                                          },
+                                          items:
+                                              [
+                                                'Male',
+                                                'Female',
+                                                'Other',
+                                              ].map<DropdownMenuItem<String>>((
+                                                String value,
+                                              ) {
                                                 return DropdownMenuItem<String>(
                                                   value: value,
                                                   child: Text(value),
                                                 );
                                               }).toList(),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Address
                                 _buildTextField(
                                   controller: _addressController,
                                   label: 'Address',
                                   isRequired: true,
-                                  maxLines: 2,
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Row: Email and Mobile
                                 Row(
@@ -445,7 +491,8 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         controller: _emailController,
                                         label: 'Email Address',
                                         isRequired: true,
-                                        keyboardType: TextInputType.emailAddress,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
                                       ),
                                     ),
                                     const SizedBox(width: 10),
@@ -461,7 +508,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   ],
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Signature
                                 _buildTextField(
@@ -470,7 +517,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   isRequired: true,
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Username
                                 _buildTextField(
@@ -479,7 +526,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   isRequired: true,
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Password
                                 _buildTextField(
@@ -489,7 +536,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   isPassword: true,
                                 ),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 8),
 
                                 // Confirm Password
                                 _buildTextField(
@@ -509,9 +556,13 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     onPressed: () {
                                       if (_formKey.currentState!.validate()) {
                                         // Handle registration
-                                        ScaffoldMessenger.of(context).showSnackBar(
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
                                           const SnackBar(
-                                            content: Text('Registration successful'),
+                                            content: Text(
+                                              'Registration successful',
+                                            ),
                                           ),
                                         );
                                       }
@@ -551,20 +602,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     );
   }
 
-  Widget _buildLabel(String text, bool isRequired) {
-    return Row(
-      children: [
-        Text(
-          isRequired ? '*$text' : text,
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: Colors.white,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
@@ -574,64 +611,57 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     int maxLines = 1,
   }) {
     final fieldKey = label.toLowerCase().replaceAll(' ', '_');
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildLabel(label, isRequired),
-        const SizedBox(height: 5),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.black.withAlpha(128),
-            border: _hasError[fieldKey] == true
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withAlpha(128),
+        border:
+            _hasError[fieldKey] == true
                 ? Border.all(color: Colors.red, width: 1.0)
                 : null,
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: isPassword,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 12,
+            horizontal: 16,
           ),
-          child: TextFormField(
-            controller: controller,
-            obscureText: isPassword,
-            keyboardType: keyboardType,
-            maxLines: maxLines,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.white,
-            ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 16,
-                horizontal: 16,
-              ),
-              errorStyle: const TextStyle(
-                height: 0,
-                fontSize: 0,
-                color: Colors.transparent,
-              ),
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-            ),
-            validator: (value) {
-              if (isRequired && (value == null || value.isEmpty)) {
-                setState(() {
-                  _hasError[fieldKey] = true;
-                });
-                return '';
-              }
-              setState(() {
-                _hasError[fieldKey] = false;
-              });
-              return null;
-            },
-            onChanged: (value) {
-              if (_hasError[fieldKey] == true) {
-                setState(() {
-                  _hasError[fieldKey] = false;
-                });
-              }
-            },
+          hintText: isRequired ? '*$label' : label,
+          hintStyle: GoogleFonts.poppins(fontSize: 14, color: Colors.white70),
+          errorStyle: const TextStyle(
+            height: 0,
+            fontSize: 0,
+            color: Colors.transparent,
           ),
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
         ),
-      ],
+        validator: (value) {
+          if (isRequired && (value == null || value.isEmpty)) {
+            setState(() {
+              _hasError[fieldKey] = true;
+            });
+            return '';
+          }
+          setState(() {
+            _hasError[fieldKey] = false;
+          });
+          return null;
+        },
+        onChanged: (value) {
+          if (_hasError[fieldKey] == true) {
+            setState(() {
+              _hasError[fieldKey] = false;
+            });
+          }
+        },
+      ),
     );
   }
 }
