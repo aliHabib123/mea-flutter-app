@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/config/app_config.dart';
+import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/landing_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
@@ -13,6 +14,7 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
       home: const LandingScreen(),
+      //home: const SignInScreen(),
     );
   }
 }

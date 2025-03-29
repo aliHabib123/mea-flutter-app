@@ -64,6 +64,8 @@ class AppIcons {
   static const String services = 'services';
   static const String settings = 'settings';
   static const String logo = 'logo.png';
+  static const String envelope = 'envelope.png';
+  static const String lock = 'lock.png';
 
   /// Bottom bar icons
   static Widget bottomBarServices({

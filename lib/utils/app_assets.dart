@@ -7,6 +7,7 @@ class AppAssets {
   // Images
   static const String logo = 'assets/images/logo.png';
   static const String landingBackground = 'assets/images/screen1.png';
+  static const String signinBackground = 'assets/images/screen2.jpg';
   
   // You can add more asset categories here as needed
   // For example:
