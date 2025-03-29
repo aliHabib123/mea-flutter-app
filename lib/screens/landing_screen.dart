@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/signin_screen.dart';
+import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 
@@ -65,6 +66,12 @@ class LandingScreen extends StatelessWidget {
                       ElevatedButton(
                         onPressed: () {
                           // Navigate to account creation
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignUpTypeScreen(),
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.meaBlue,

@@ -9,6 +9,10 @@ class AppAssets {
   static const String landingBackground = 'assets/images/screen1.png';
   static const String signinBackground = 'assets/images/screen2.jpg';
   
+  // Icons
+  static const String cabinCrewIcon = 'assets/icons/cabin-crew.png';
+  static const String pilotIcon = 'assets/icons/pilot.png';
+  
   // You can add more asset categories here as needed
   // For example:
   // static const String profilePlaceholder = 'assets/images/profile_placeholder.png';

@@ -4,6 +4,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 import 'package:flutter/gestures.dart';
+import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -346,6 +347,12 @@ class _SignInScreenState extends State<SignInScreen> {
                               TapGestureRecognizer()
                                 ..onTap = () {
                                   // Navigate to sign up screen
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const SignUpTypeScreen(),
+                                    ),
+                                  );
                                 },
                         ),
                       ],
