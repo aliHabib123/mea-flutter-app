@@ -9,7 +9,7 @@ class CustomDropdown<T> extends StatefulWidget {
   final List<T> items;
   final bool isRequired;
   final bool hasError;
-  final Function(T) onChanged;
+  final Function(T?) onChanged;
   final String Function(T) itemAsString;
 
   const CustomDropdown({
@@ -38,9 +38,10 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
         height: 40,
         decoration: BoxDecoration(
           color: Colors.black.withAlpha(128),
-          border: widget.hasError
-              ? Border.all(color: Colors.red, width: 1.0)
-              : null,
+          border:
+              widget.hasError
+                  ? Border.all(color: Colors.red, width: 1.0)
+                  : null,
         ),
         child: Row(
           children: [
@@ -48,7 +49,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  widget.value != null 
+                  widget.value != null
                       ? widget.itemAsString(widget.value as T)
                       : widget.hint,
                   style: GoogleFonts.poppins(
@@ -59,13 +60,34 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Image.asset(
-                AppAssets.dropdownArrowIcon,
-                width: 12,
-                height: 12,
-                color: Colors.white,
+            // Clear button (X) - only shown when a value is selected
+            if (widget.value != null)
+              InkWell(
+                onTap: () {
+                  // Pass null to the onChanged callback to clear the value
+                  widget.onChanged(null);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  child: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                ),
+              ),
+            InkWell(
+              onTap: () {
+                _showDropdownModal(context);
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Image.asset(
+                  AppAssets.dropdownArrowIcon,
+                  width: 12,
+                  height: 12,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -82,13 +104,12 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
       builder: (context) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.7,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: const BorderRadius.only(
+            borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
             ),
-            border: Border.all(color: AppTheme.meaRed, width: 1.0),
           ),
           child: Column(
             children: [
@@ -102,7 +123,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              
+
               // Title and close button
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -125,7 +146,10 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                         decoration: BoxDecoration(
                           color: Colors.transparent,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppTheme.meaRed, width: 1.0),
+                          border: Border.all(
+                            color: AppTheme.meaRed,
+                            width: 1.0,
+                          ),
                         ),
                         child: Icon(
                           Icons.close,
@@ -137,13 +161,10 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   ],
                 ),
               ),
-              
+
               // Divider
-              Container(
-                height: 1,
-                color: Colors.black.withOpacity(0.1),
-              ),
-              
+              Container(height: 1, color: Colors.black.withOpacity(0.1)),
+
               // Items list
               Expanded(
                 child: ListView.builder(
@@ -151,7 +172,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   itemBuilder: (context, index) {
                     final item = widget.items[index];
                     final isSelected = widget.value == item;
-                    
+
                     return InkWell(
                       onTap: () {
                         widget.onChanged(item);
@@ -178,8 +199,14 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                               widget.itemAsString(item),
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
-                                color: isSelected ? AppTheme.meaRed : Colors.black87,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                color:
+                                    isSelected
+                                        ? AppTheme.meaRed
+                                        : Colors.black87,
+                                fontWeight:
+                                    isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                               ),
                             ),
                             if (isSelected)
@@ -195,8 +222,6 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   },
                 ),
               ),
-              
-
             ],
           ),
         );

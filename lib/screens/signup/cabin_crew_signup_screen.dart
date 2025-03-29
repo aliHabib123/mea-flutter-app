@@ -246,8 +246,8 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         itemAsString: (item) => item,
                                         onChanged: (value) {
                                           setState(() {
-                                            _titleController.text = value;
-                                            _hasError['title'] = false;
+                                            _titleController.text = value ?? '';
+                                            _hasError['title'] = value == null;
                                           });
                                         },
                                       ),
@@ -275,7 +275,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedBloodType = value;
-                                            _hasError['bloodType'] = false;
+                                            _hasError['bloodType'] = value == null;
                                           });
                                         },
                                       ),
@@ -300,7 +300,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedGender = value;
-                                            _hasError['gender'] = false;
+                                            _hasError['gender'] = value == null;
                                           });
                                         },
                                       ),
