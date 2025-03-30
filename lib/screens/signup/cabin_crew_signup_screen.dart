@@ -153,78 +153,66 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Profile Picture
                                     Expanded(
-                                      child: Container(
-                                        height: 50, // Match other input heights
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withAlpha(128),
-                                          border:
-                                              _hasError['profilePicture'] ==
-                                                      true
-                                                  ? Border.all(
-                                                    color: Colors.red,
-                                                    width: 1.0,
-                                                  )
-                                                  : null,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            if (_profilePictureFile !=
-                                                null) ...[
-                                              // Show selected image preview
-                                              Container(
-                                                width: 40,
-                                                height: 40,
-                                                margin: const EdgeInsets.only(
-                                                  left: 5,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  image: DecorationImage(
-                                                    image: FileImage(
-                                                      _profilePictureFile!,
+                                      child: InkWell(
+                                        onTap: _pickImage,
+                                        child: Container(
+                                          height:
+                                              50, // Match other input heights
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withAlpha(128),
+                                            border:
+                                                _hasError['profilePicture'] ==
+                                                        true
+                                                    ? Border.all(
+                                                      color: Colors.red,
+                                                      width: 1.0,
+                                                    )
+                                                    : null,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              if (_profilePictureFile !=
+                                                  null) ...[
+                                                // Show selected image preview
+                                                Container(
+                                                  width: 40,
+                                                  height: 40,
+                                                  margin: const EdgeInsets.only(
+                                                    left: 5,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    image: DecorationImage(
+                                                      image: FileImage(
+                                                        _profilePictureFile!,
+                                                      ),
+                                                      fit: BoxFit.cover,
                                                     ),
-                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                              ],
+                                              Expanded(
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                      ),
+                                                  child: Text(
+                                                    _profilePictureFile != null
+                                                        ? 'Change'
+                                                        : '*Profile Picture',
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 14,
+                                                      color: Colors.white70,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
                                               ),
-                                              const SizedBox(width: 8),
                                             ],
-                                            Expanded(
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 16,
-                                                    ),
-                                                child: Text(
-                                                  _profilePicturePath ??
-                                                      '*Profile Picture',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 14,
-                                                    color: Colors.white70,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ),
-                                            TextButton(
-                                              onPressed: _pickImage,
-                                              style: TextButton.styleFrom(
-                                                backgroundColor:
-                                                    Colors.transparent,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                    ),
-                                              ),
-                                              child: const Text(
-                                                'Choose Image',
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
                                       ),
                                     ),
