@@ -37,7 +37,8 @@ class _SignInScreenState extends State<SignInScreen> {
         decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage(AppAssets.signinBackground),
-            fit: BoxFit.cover,
+            fit: BoxFit.none,
+            alignment: Alignment.topCenter,
           ),
         ),
         child: Container(
@@ -350,7 +351,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const SignUpTypeScreen(),
+                                      builder:
+                                          (context) => const SignUpTypeScreen(),
                                     ),
                                   );
                                 },

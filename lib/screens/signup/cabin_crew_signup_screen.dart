@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class CabinCrewSignUpScreen extends StatefulWidget {
   const CabinCrewSignUpScreen({super.key});
@@ -34,6 +36,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   String? _selectedGender;
 
   // Profile picture
+  File? _profilePictureFile;
   String? _profilePicturePath;
 
   @override
@@ -77,8 +80,10 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(AppAssets.signinBackground),
-            fit: BoxFit.cover,
+            image: AssetImage(AppAssets.signupBackground),
+            fit: BoxFit.none,
+            alignment: Alignment.topCenter,
+            scale: 2.2,
           ),
         ),
         child: Container(
@@ -149,7 +154,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     // Profile Picture
                                     Expanded(
                                       child: Container(
-                                        height: 40,
+                                        height: 50, // Match other input heights
                                         decoration: BoxDecoration(
                                           color: Colors.black.withAlpha(128),
                                           border:
@@ -163,6 +168,27 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         ),
                                         child: Row(
                                           children: [
+                                            if (_profilePictureFile !=
+                                                null) ...[
+                                              // Show selected image preview
+                                              Container(
+                                                width: 40,
+                                                height: 40,
+                                                margin: const EdgeInsets.only(
+                                                  left: 5,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  image: DecorationImage(
+                                                    image: FileImage(
+                                                      _profilePictureFile!,
+                                                    ),
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                            ],
                                             Expanded(
                                               child: Padding(
                                                 padding:
@@ -182,15 +208,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                               ),
                                             ),
                                             TextButton(
-                                              onPressed: () {
-                                                // Handle image selection
-                                                setState(() {
-                                                  _profilePicturePath =
-                                                      'image_selected.jpg';
-                                                  _hasError['profilePicture'] =
-                                                      false;
-                                                });
-                                              },
+                                              onPressed: _pickImage,
                                               style: TextButton.styleFrom(
                                                 backgroundColor:
                                                     Colors.transparent,
@@ -231,15 +249,16 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     Expanded(
                                       child: CustomDropdown<String>(
                                         hint: '*Title',
-                                        value: _titleController.text.isEmpty
-                                            ? null
-                                            : _titleController.text,
+                                        value:
+                                            _titleController.text.isEmpty
+                                                ? null
+                                                : _titleController.text,
                                         items: [
                                           'Mr.',
                                           'Mrs.',
                                           'Ms.',
                                           'Dr.',
-                                          'Prof.'
+                                          'Prof.',
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
@@ -266,7 +285,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                           'AB+',
                                           'AB-',
                                           'O+',
-                                          'O-'
+                                          'O-',
                                         ],
                                         hasError:
                                             _hasError['bloodType'] == true,
@@ -275,7 +294,8 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedBloodType = value;
-                                            _hasError['bloodType'] = value == null;
+                                            _hasError['bloodType'] =
+                                                value == null;
                                           });
                                         },
                                       ),
@@ -439,6 +459,27 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         ),
       ),
     );
+  }
+
+  // Image picker function
+  Future<void> _pickImage() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+      if (image != null) {
+        setState(() {
+          _profilePictureFile = File(image.path);
+          _profilePicturePath = image.name;
+          _hasError['profilePicture'] = false;
+        });
+      }
+    } catch (e) {
+      // Handle any errors
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+    }
   }
 
   Widget _buildTextField({
