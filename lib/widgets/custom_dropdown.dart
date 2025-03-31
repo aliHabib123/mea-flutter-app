@@ -13,7 +13,7 @@ class CustomDropdown<T> extends StatefulWidget {
   final String Function(T) itemAsString;
 
   const CustomDropdown({
-    Key? key,
+    super.key,
     required this.hint,
     required this.value,
     required this.items,
@@ -21,7 +21,7 @@ class CustomDropdown<T> extends StatefulWidget {
     required this.itemAsString,
     this.isRequired = false,
     this.hasError = false,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomDropdown<T>> createState() => _CustomDropdownState<T>();
@@ -69,11 +69,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                 },
                 child: Container(
                   padding: const EdgeInsets.all(8),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 16,
-                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 16),
                 ),
               ),
             InkWell(
@@ -119,7 +115,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withAlpha(51),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -163,7 +159,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
               ),
 
               // Divider
-              Container(height: 1, color: Colors.black.withOpacity(0.1)),
+              Container(height: 1, color: Colors.black.withAlpha(25)),
 
               // Items list
               Expanded(
@@ -187,7 +183,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                           color: Colors.transparent,
                           border: Border(
                             bottom: BorderSide(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black.withAlpha(25),
                               width: 1,
                             ),
                           ),

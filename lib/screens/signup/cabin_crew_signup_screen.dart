@@ -4,7 +4,9 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:signature/signature.dart';
 import 'dart:io';
+import 'dart:typed_data';
 
 class CabinCrewSignUpScreen extends StatefulWidget {
   const CabinCrewSignUpScreen({super.key});
@@ -23,10 +25,16 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final _addressController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
-  final _signatureController = TextEditingController();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  // Signature controller
+  final SignatureController _signatureController = SignatureController(
+    penStrokeWidth: 2,
+    penColor: Colors.black,
+    exportBackgroundColor: Colors.white,
+  );
 
   // Error state tracking
   final Map<String, bool> _hasError = {};
@@ -38,6 +46,10 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   // Profile picture
   File? _profilePictureFile;
   String? _profilePicturePath;
+
+  // Signature
+  Uint8List? _signatureImage;
+  bool _hasSignature = false;
 
   @override
   void dispose() {
@@ -68,6 +80,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       }
       if (_profilePicturePath == null) {
         _hasError['profilePicture'] = true;
+      }
+      if (!_hasSignature) {
+        _hasError['signature'] = true;
       }
     });
   }
@@ -356,10 +371,64 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Signature
-                                _buildTextField(
-                                  controller: _signatureController,
-                                  label: 'Signature',
-                                  isRequired: true,
+                                InkWell(
+                                  onTap: _showSignaturePad,
+                                  child: Container(
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withAlpha(128),
+                                      border:
+                                          _hasError['signature'] == true
+                                              ? Border.all(
+                                                color: Colors.red,
+                                                width: 1.0,
+                                              )
+                                              : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        if (_signatureImage != null) ...[
+                                          // Show signature preview
+                                          Container(
+                                            width: 80,
+                                            height: 40,
+                                            margin: const EdgeInsets.only(
+                                              left: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withAlpha(
+                                                180,
+                                              ),
+                                              image: DecorationImage(
+                                                image: MemoryImage(
+                                                  _signatureImage!,
+                                                ),
+                                                fit: BoxFit.contain,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                            ),
+                                            child: Text(
+                                              _hasSignature
+                                                  ? 'Change'
+                                                  : '*Signature',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                color: Colors.white70,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
 
                                 const SizedBox(height: 8),
@@ -468,6 +537,98 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
     }
+  }
+
+  // Show signature pad dialog
+  Future<void> _showSignaturePad() async {
+    _signatureController.clear();
+
+    await showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            titlePadding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+            ),
+            title: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Draw Your Signature',
+                    style: GoogleFonts.poppins(color: Colors.black, fontSize: 18),
+                    textAlign: TextAlign.left,
+                  ),
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    child: Icon(
+                      Icons.close,
+                      color: AppTheme.meaRed,
+                      size: 24,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            contentPadding: EdgeInsets.all(0),
+            content: Container(
+              width: MediaQuery.of(context).size.width * 0.95,
+              height: 250,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.zero,
+              ),
+              child: Signature(
+                controller: _signatureController,
+                backgroundColor: Colors.white,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  _signatureController.clear();
+                },
+                child: Text(
+                  'Clear',
+                  style: GoogleFonts.poppins(color: Colors.black),
+                ),
+              ),
+
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.meaRed,
+                ),
+                onPressed: () async {
+                  if (_signatureController.isNotEmpty) {
+                    final signature = await _signatureController.toPngBytes();
+                    if (signature != null) {
+                      setState(() {
+                        _signatureImage = signature;
+                        _hasSignature = true;
+                        _hasError['signature'] = false;
+                      });
+                    }
+                    Navigator.pop(context);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please draw your signature'),
+                      ),
+                    );
+                  }
+                },
+                child: Text(
+                  'Save',
+                  style: GoogleFonts.poppins(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+    );
   }
 
   Widget _buildTextField({

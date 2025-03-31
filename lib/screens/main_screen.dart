@@ -9,7 +9,7 @@ class MainScreen extends StatefulWidget {
   final String screenTitle;
   final List<Widget>? topBarActions;
   final VoidCallback? onBackPressed;
-  
+
   const MainScreen({
     super.key,
     this.showBottomBar = true,
@@ -46,17 +46,18 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       appBar: widget.showTopBar ? _buildTopNavigationBar() : null,
       body: _screens[_selectedIndex],
-      bottomNavigationBar: widget.showBottomBar ? _buildBottomNavigationBar() : null,
+      bottomNavigationBar:
+          widget.showBottomBar ? _buildBottomNavigationBar() : null,
     );
   }
-  
+
   Widget _buildBottomNavigationBar() {
     return MEABottomNavigationBar(
       selectedIndex: _selectedIndex,
       onItemTapped: _onItemTapped,
     );
   }
-  
+
   PreferredSizeWidget _buildTopNavigationBar() {
     return MEATopNavigationBar(
       title: widget.screenTitle,
@@ -86,7 +87,7 @@ class PlaceholderScreen extends StatelessWidget {
             Icon(
               Icons.construction,
               size: 80,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.primary.withAlpha(128),
             ),
             const SizedBox(height: 16),
             Text(

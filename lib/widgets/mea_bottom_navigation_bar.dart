@@ -31,7 +31,7 @@ class MEABottomNavigationBar extends StatelessWidget {
                 color: AppTheme.meaGrey,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withAlpha(25),
                     blurRadius: 10,
                     offset: const Offset(0, -2),
                   ),
@@ -70,9 +70,7 @@ class MEABottomNavigationBar extends StatelessWidget {
                                 fontWeight: FontWeight.normal,
                                 color:
                                     selectedIndex == 0
-                                        ? Theme.of(
-                                          context,
-                                        ).colorScheme.primary
+                                        ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
                             ),
@@ -133,9 +131,7 @@ class MEABottomNavigationBar extends StatelessWidget {
                                 fontWeight: FontWeight.normal,
                                 color:
                                     selectedIndex == 3
-                                        ? Theme.of(
-                                          context,
-                                        ).colorScheme.primary
+                                        ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
                             ),
@@ -166,9 +162,7 @@ class MEABottomNavigationBar extends StatelessWidget {
                                 fontWeight: FontWeight.normal,
                                 color:
                                     selectedIndex == 4
-                                        ? Theme.of(
-                                          context,
-                                        ).colorScheme.primary
+                                        ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
                             ),

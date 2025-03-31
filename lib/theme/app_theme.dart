@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 extension CustomTextTheme on TextTheme {
   // Base Amalfi Coast style
   TextStyle get displayAmalfi => amalfiCoast();
-  
+
   // Customizable Amalfi Coast method that accepts parameters
   TextStyle amalfiCoast({
     double fontSize = 36,
@@ -30,16 +30,16 @@ extension CustomTextTheme on TextTheme {
 class AppTheme {
   // Private constructor to prevent instantiation
   AppTheme._();
-  
+
   // Brand colors
   static const Color meaRed = Color(0xFFC21539);
   static const Color meaYellow = Color(0xFFFECC04);
   static const Color meaGrey = Color(0xFFEAEAEA);
   static const Color meaGreen = Color(0xFF2BA83D);
   static const Color meaBlue = Color(0xFF233767);
-  
+
   // Opacity variants
-  static final Color meaRedOpacity75 = meaRed.withOpacity(0.75);
+  static final Color meaRedOpacity75 = meaRed.withAlpha(191);
 
   // App theme
   static final ThemeData theme = ThemeData(
@@ -48,23 +48,21 @@ class AppTheme {
       seedColor: Colors.blue,
       brightness: Brightness.light,
     ),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      elevation: 0,
-    ),
+    appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       elevation: 8,
       selectedIconTheme: const IconThemeData(size: 28),
       unselectedIconTheme: const IconThemeData(size: 24),
-      selectedLabelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500),
+      selectedLabelStyle: GoogleFonts.poppins(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
       unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,
@@ -85,7 +83,7 @@ class AppTheme {
         fontSize: 24,
         fontWeight: FontWeight.bold,
       ),
-      
+
       // Subtitles and medium emphasis using Poppins
       headlineLarge: GoogleFonts.poppins(
         fontSize: 22,
@@ -99,7 +97,7 @@ class AppTheme {
         fontSize: 18,
         fontWeight: FontWeight.w600,
       ),
-      
+
       // Body text using Poppins
       bodyLarge: GoogleFonts.poppins(
         fontSize: 18,
