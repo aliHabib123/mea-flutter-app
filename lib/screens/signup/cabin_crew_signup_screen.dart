@@ -3,8 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
+import 'package:mea_mobile/widgets/loading_dialog.dart';
+import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -16,7 +20,10 @@ class CabinCrewSignUpScreen extends StatefulWidget {
 }
 
 class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
+  // Validation errors from API
+  Map<String, List<String>>? _validationErrors;
   final _formKey = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
 
   // Form controllers
   final _staffNoController = TextEditingController();
@@ -63,28 +70,51 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     _usernameController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   // Validate all dropdowns
-  void _validateDropdowns() {
+  bool _validateDropdowns() {
+    bool isValid = true;
     setState(() {
       if (_titleController.text.isEmpty) {
         _hasError['title'] = true;
+        isValid = false;
+      } else {
+        _hasError['title'] = false;
       }
+      
       if (_selectedBloodType == null) {
         _hasError['bloodType'] = true;
+        isValid = false;
+      } else {
+        _hasError['bloodType'] = false;
       }
+      
       if (_selectedGender == null) {
         _hasError['gender'] = true;
+        isValid = false;
+      } else {
+        _hasError['gender'] = false;
       }
+      
       if (_profilePicturePath == null) {
         _hasError['profilePicture'] = true;
+        isValid = false;
+      } else {
+        _hasError['profilePicture'] = false;
       }
+      
       if (!_hasSignature) {
         _hasError['signature'] = true;
+        isValid = false;
+      } else {
+        _hasError['signature'] = false;
       }
     });
+    
+    return isValid;
   }
 
   @override
@@ -109,6 +139,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                 // Main scrollable content
                 Expanded(
                   child: SingleChildScrollView(
+                    controller: _scrollController,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24.0),
                       child: Column(
@@ -443,46 +474,74 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Password
-                                _buildTextField(
+                                _buildPasswordField(
                                   controller: _passwordController,
                                   label: 'Password',
                                   isRequired: true,
-                                  isPassword: true,
+                                  confirmPasswordController: null,
+                                ),
+                                
+                                // Password requirements hint
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4, left: 8),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'Password must be at least 6 characters',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        color: Colors.white70,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                    ),
+                                  ),
                                 ),
 
                                 const SizedBox(height: 8),
 
                                 // Confirm Password
-                                _buildTextField(
+                                _buildPasswordField(
                                   controller: _confirmPasswordController,
                                   label: 'Confirm Password',
                                   isRequired: true,
-                                  isPassword: true,
+                                  confirmPasswordController: _passwordController,
+                                ),
+                                
+                                // Confirm password hint
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4, left: 8),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'Must match the password above',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        color: Colors.white70,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                    ),
+                                  ),
                                 ),
 
                                 const SizedBox(height: 30),
 
+                                // Display validation errors if any
+                                if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                                  ValidationErrorDisplay(
+                                    errors: _validationErrors!,
+                                    onDismiss: () {
+                                      setState(() {
+                                        _validationErrors = null;
+                                      });
+                                    },
+                                  ),
+                                
                                 // Register Button
                                 SizedBox(
                                   width: double.infinity,
                                   height: 50,
                                   child: ElevatedButton(
-                                    onPressed: () {
-                                      _validateDropdowns();
-                                      if (_formKey.currentState!.validate() &&
-                                          !_hasError.containsValue(true)) {
-                                        // Handle registration
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              'Registration successful',
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    },
+                                    onPressed: _submitForm,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppTheme.meaRed,
                                       shape: RoundedRectangleBorder(
@@ -516,6 +575,128 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         ),
       ),
     );
+  }
+
+  // Form submission method
+  Future<void> _submitForm() async {
+    setState(() {
+      // Reset all error states
+      _hasError.clear();
+      _validationErrors = null;
+    });
+
+    // Validate form fields
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    // Validate dropdowns
+    if (!_validateDropdowns()) {
+      return;
+    }
+
+    // Show loading dialog with animation
+    LoadingDialog.show(
+      context,
+      message: 'Processing your registration...',
+    );
+
+    try {
+      // Convert profile picture to Uint8List
+      final Uint8List profilePictureBytes = await _profilePictureFile!.readAsBytes();
+      
+      // Register user using auth service
+      final authService = AuthService();
+      await authService.registerCabinCrew(
+        name: _fullNameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+        passwordConfirmation: _confirmPasswordController.text,
+        staffNumber: _staffNoController.text,
+        username: _usernameController.text,
+        mobile: _mobileController.text,
+        address: _addressController.text,
+        profilePicture: profilePictureBytes,
+        signature: _signatureImage,
+      );
+
+      // Close loading dialog
+      LoadingDialog.hide(context);
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registration successful!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Navigate to home screen and remove all previous routes
+      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+    } catch (e) {
+      // Close loading dialog
+      LoadingDialog.hide(context);
+
+      if (e is ApiException) {
+        // Handle validation errors
+        if (e.isValidationError) {
+          final errors = e.validationErrors;
+          
+          // For debugging
+          print('Validation errors: $errors');
+          
+          // Update UI with validation errors
+          setState(() {
+            _validationErrors = errors;
+            
+            // Mark fields with errors
+            if (errors.containsKey('email')) {
+              _hasError['email'] = true;
+            }
+            if (errors.containsKey('username')) {
+              _hasError['username'] = true;
+            }
+            if (errors.containsKey('staff_number')) {
+              _hasError['staffNo'] = true;
+            }
+            if (errors.containsKey('mobile')) {
+              _hasError['mobile'] = true;
+            }
+            if (errors.containsKey('password')) {
+              _hasError['password'] = true;
+              _hasError['confirmPassword'] = true;
+            }
+            
+            // Scroll to the top of the form to show validation errors
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (_scrollController.hasClients) {
+                _scrollController.animateTo(
+                  0,
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOut,
+                );
+              }
+            });
+          });
+        } else {
+          // Show general API error
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.message),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } else {
+        // Show unexpected error
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('An unexpected error occurred. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   // Image picker function
@@ -688,6 +869,89 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             setState(() {
               _hasError[fieldKey] = false;
             });
+          }
+        },
+      ),
+    );
+  }
+  
+  // Special field for password with additional validation
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required String label,
+    required bool isRequired,
+    TextEditingController? confirmPasswordController,
+  }) {
+    final fieldKey = label.toLowerCase().replaceAll(' ', '_');
+    final isConfirmPassword = confirmPasswordController != null;
+    
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withAlpha(128),
+        border: _hasError[fieldKey] == true
+            ? Border.all(color: Colors.red, width: 1.0)
+            : null,
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: true,
+        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 12,
+            horizontal: 16,
+          ),
+          hintText: isRequired ? '*$label' : label,
+          hintStyle: GoogleFonts.poppins(fontSize: 14, color: Colors.white70),
+          errorStyle: const TextStyle(
+            height: 0,
+            fontSize: 0,
+            color: Colors.transparent,
+          ),
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+        ),
+        validator: (value) {
+          if (isRequired && (value == null || value.isEmpty)) {
+            setState(() {
+              _hasError[fieldKey] = true;
+            });
+            return '';
+          }
+          
+          // Password length validation
+          if (!isConfirmPassword && value != null && value.length < 6) {
+            setState(() {
+              _hasError[fieldKey] = true;
+            });
+            return '';
+          }
+          
+          // Password confirmation validation
+          if (isConfirmPassword && 
+              value != confirmPasswordController.text) {
+            setState(() {
+              _hasError[fieldKey] = true;
+            });
+            return '';
+          }
+          
+          setState(() {
+            _hasError[fieldKey] = false;
+          });
+          return null;
+        },
+        onChanged: (value) {
+          if (_hasError[fieldKey] == true) {
+            setState(() {
+              _hasError[fieldKey] = false;
+            });
+          }
+          
+          // If this is the main password and it changed, also validate the confirm password
+          if (!isConfirmPassword && _confirmPasswordController.text.isNotEmpty) {
+            _formKey.currentState?.validate();
           }
         },
       ),

@@ -5,6 +5,10 @@ import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/widgets/loading_dialog.dart';
+import 'package:mea_mobile/widgets/error_message.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -17,9 +21,62 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _authService = AuthService();
+  
   bool _obscurePassword = true;
   bool _emailHasError = false;
   bool _passwordHasError = false;
+  String? _errorMessage;
+
+  // Login method
+  Future<void> _login() async {
+    // Reset error message
+    setState(() {
+      _errorMessage = null;
+    });
+    
+    // Show loading dialog
+    LoadingDialog.show(context);
+    
+    try {
+      // Call login API
+      await _authService.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      // Navigate to home screen on success
+      if (mounted) {
+        Navigator.of(context).pushReplacementNamed('/home');
+      }
+    } catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      // Handle API errors
+      setState(() {
+        if (e is ApiException) {
+          _errorMessage = e.message;
+          
+          // Handle validation errors
+          if (e.isValidationError) {
+            final errors = e.validationErrors;
+            if (errors.containsKey('email')) {
+              _emailHasError = true;
+            }
+            if (errors.containsKey('password')) {
+              _passwordHasError = true;
+            }
+          }
+        } else {
+          _errorMessage = 'An unexpected error occurred. Please try again.';
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -264,6 +321,17 @@ class _SignInScreenState extends State<SignInScreen> {
 
                                 const SizedBox(height: 24),
 
+                                // Error message if login fails
+                                if (_errorMessage != null)
+                                  ErrorMessage(
+                                    message: _errorMessage!,
+                                    onDismiss: () {
+                                      setState(() {
+                                        _errorMessage = null;
+                                      });
+                                    },
+                                  ),
+                                
                                 // Sign In button
                                 SizedBox(
                                   width: double.infinity,
@@ -271,7 +339,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   child: ElevatedButton(
                                     onPressed: () {
                                       if (_formKey.currentState!.validate()) {
-                                        // Handle sign in logic
+                                        _login();
                                       }
                                     },
                                     style: ElevatedButton.styleFrom(
