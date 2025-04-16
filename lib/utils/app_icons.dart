@@ -73,7 +73,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    return svg('services', size: size, color: color, isBottomBar: true);
+    return svg('services', size: 26.0, color: color, isBottomBar: true);
   }
 
   static Widget bottomBarExplore({
@@ -81,7 +81,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    return svg('explore', size: size, color: color, isBottomBar: true);
+    return svg('explore', size: 26.0, color: color, isBottomBar: true);
   }
 
   static Widget bottomBarHome({
@@ -89,7 +89,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    return Icon(Icons.home_outlined, size: size, color: color);
+    return Icon(Icons.home_outlined, size: 32.0, color: color);
   }
 
   static Widget bottomBarOffers({
@@ -97,7 +97,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    return svg('offers', size: size, color: color, isBottomBar: true);
+    return svg('offers', size: 32.0, color: color, isBottomBar: true);
   }
 
   static Widget bottomBarSettings({
@@ -106,6 +106,6 @@ class AppIcons {
     bool isActive = false,
   }) {
     // Using services icon as placeholder until a dedicated settings/account icon is added
-    return svg('services', size: size, color: color, isBottomBar: true);
+    return svg('services', size: 32.0, color: color, isBottomBar: true);
   }
 }

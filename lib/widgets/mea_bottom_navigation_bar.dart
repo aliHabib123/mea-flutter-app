@@ -121,7 +121,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 70, // Standard navigation bar height
+              height: 80, // Increased navigation bar height
               decoration: BoxDecoration(
                 color: AppTheme.meaGrey,
                 boxShadow: [
@@ -135,12 +135,14 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
               // Main navigation items
               child: Padding(
                 padding: const EdgeInsets.only(
-                  bottom: 12.0,
                   left: 16.0,
                   right: 16.0,
                   top: 8.0,
                 ),
-                child: Row(
+                child: Column(
+                  children: [
+                    // Main navigation row
+                    Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     // Home
@@ -158,7 +160,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                                       : Colors.black,
                               isActive: widget.selectedIndex == 0,
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 0),
                             Text(
                               'HOME',
                               style: GoogleFonts.poppins(
@@ -260,6 +262,10 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                         ),
                       ),
                     ),
+                    ],
+                    ),
+                    // Small spacer at bottom
+                    const SizedBox(height: 4),
                   ],
                 ),
               ),
