@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 
 /// A full-width drawer that opens when the burger menu icon is tapped.
 ///
@@ -45,63 +44,7 @@ class MEADrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildDrawerHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-      decoration: BoxDecoration(
-        color: AppTheme.meaRed,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // User info if logged in
-          user != null
-              ? Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, color: AppTheme.meaRed),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    user!.name,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              )
-              : Text(
-                'Menu',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-
-          // Close button
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.white, size: 28),
-            onPressed: onClose ?? () => Navigator.of(context).pop(),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            iconSize: 28,
-          ),
-        ],
-      ),
-    );
-  }
+  // Drawer header method removed to eliminate unused method warning
 
   List<Widget> _buildMenuItems(BuildContext context) {
     // Add a small padding at the top

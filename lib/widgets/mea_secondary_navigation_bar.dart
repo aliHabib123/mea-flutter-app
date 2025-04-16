@@ -3,23 +3,23 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 /// A secondary navigation bar that appears below the main top navigation bar.
-/// 
+///
 /// This bar contains a search field and a burger menu icon that opens a drawer.
 /// On the home screen, the search field is always open. On internal pages,
 /// it shows a title and a search icon that can be tapped to open the search field.
 class MEASecondaryNavigationBar extends StatefulWidget {
   /// The title to display on internal pages. If null, the search field will be shown.
   final String? title;
-  
+
   /// Whether this is being displayed on the home screen.
   final bool isHomeScreen;
-  
+
   /// Callback when the burger menu is tapped.
   final VoidCallback onMenuTap;
-  
+
   /// Callback when the search field is submitted.
   final Function(String)? onSearch;
-  
+
   /// Custom icon widget to use for the menu button.
   /// If provided, this will be used instead of the default menu icon.
   final Widget? menuIcon;
@@ -34,7 +34,8 @@ class MEASecondaryNavigationBar extends StatefulWidget {
   });
 
   @override
-  State<MEASecondaryNavigationBar> createState() => _MEASecondaryNavigationBarState();
+  State<MEASecondaryNavigationBar> createState() =>
+      _MEASecondaryNavigationBarState();
 }
 
 class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
@@ -72,7 +73,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 52,
+      height: 56,
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -84,46 +85,50 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
         child: Row(
           children: [
             // Left side - Search or Title
             Expanded(
-              child: _isSearching || widget.isHomeScreen
-                  ? _buildSearchField()
-                  : _buildTitle(),
+              child:
+                  _isSearching || widget.isHomeScreen
+                      ? _buildSearchField()
+                      : _buildTitle(),
             ),
             // Right side - Search icon or Menu icon
             _isSearching && !widget.isHomeScreen
                 ? IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: _toggleSearch,
-                    color: AppTheme.meaRed,
-                  )
+                  icon: const Icon(Icons.close),
+                  onPressed: _toggleSearch,
+                  color: AppTheme.meaRed,
+                )
                 : !_isSearching && !widget.isHomeScreen
-                    ? IconButton(
-                        icon: const Icon(Icons.search),
-                        onPressed: _toggleSearch,
-                        color: AppTheme.meaRed,
-                      )
-                    : const SizedBox(width: 8),
+                ? IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: _toggleSearch,
+                  color: AppTheme.meaRed,
+                )
+                : const SizedBox(width: 8),
             // Menu icon (animated or static)
             widget.menuIcon != null
                 ? Container(
-                    alignment: Alignment.center,
-                    child: IconButton(
-                      icon: widget.menuIcon!,
-                      onPressed: widget.onMenuTap,
-                      padding: EdgeInsets.zero,
-                    ),
-                  )
-                : IconButton(
+                  alignment: Alignment.center,
+                  child: IconButton(
+                    icon: widget.menuIcon!,
+                    onPressed: widget.onMenuTap,
+                    padding: EdgeInsets.zero,
+                  ),
+                )
+                : Container(
+                  alignment: Alignment.center,
+                  child: IconButton(
                     icon: const Icon(Icons.menu, size: 28),
                     onPressed: widget.onMenuTap,
                     color: AppTheme.meaRed,
                     iconSize: 32,
                     padding: EdgeInsets.zero,
                   ),
+                ),
           ],
         ),
       ),

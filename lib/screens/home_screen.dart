@@ -79,11 +79,14 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _logout() async {
+    // Store the context before any async operations
+    final currentContext = context;
+    
     final shouldLogout =
         await showDialog<bool>(
-          context: context,
+          context: currentContext,
           builder:
-              (context) => AlertDialog(
+              (dialogContext) => AlertDialog(
                 title: Text(
                   'Logout',
                   style: GoogleFonts.playfairDisplay(
@@ -96,14 +99,14 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
                     child: Text(
                       'Cancel',
                       style: GoogleFonts.poppins(color: Colors.grey.shade700),
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(true),
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaRed,
                       foregroundColor: Colors.white,
@@ -115,66 +118,68 @@ class _HomeScreenState extends State<HomeScreen>
         ) ??
         false;
 
-    if (!shouldLogout) return;
+    if (!shouldLogout || !mounted) return;
 
     // Show loading indicator
     setState(() {
       _isLoading = true;
     });
-
+    
     // Show a loading overlay
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return const Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: Center(
-            child: SizedBox(
-              width: 50,
-              height: 50,
-              child: CircularProgressIndicator(color: AppTheme.meaRed),
+    if (mounted) {
+      showDialog(
+        context: currentContext,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return const Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Center(
+              child: SizedBox(
+                width: 50,
+                height: 50,
+                child: CircularProgressIndicator(color: AppTheme.meaRed),
+              ),
             ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
+    }
 
     try {
       // Logout from the server and clear local storage
       await _authService.logout();
 
+      // After async operation, check if widget is still mounted
+      if (!mounted) return;
+      
       // Show success message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Successfully logged out'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Logged out successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
     } catch (e) {
-      // Show error message if logout fails
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Logout error: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      // Close the loading dialog
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-
-      // Navigate back to landing screen
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/');
-      }
+      // After async operation, check if widget is still mounted
+      if (!mounted) return;
+      
+      // Close loading dialog in case of error
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error logging out: $e')),
+      );
+      return; // Exit early on error
     }
+    
+    // After async operation, check if widget is still mounted
+    if (!mounted) return;
+    
+    // Close loading dialog
+    Navigator.of(context).pop();
+
+    // Navigate back to landing screen
+    Navigator.of(context).pushReplacementNamed('/');
   }
 
   @override
@@ -325,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen>
               borderRadius: BorderRadius.circular(8),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
