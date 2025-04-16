@@ -89,8 +89,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    // Using services icon as placeholder until a dedicated home icon is added
-    return svg('services', size: size, color: color, isBottomBar: true);
+    return Icon(Icons.home_outlined, size: size, color: color);
   }
 
   static Widget bottomBarOffers({

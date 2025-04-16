@@ -1,9 +1,12 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 
-class MEABottomNavigationBar extends StatelessWidget {
+class MEABottomNavigationBar extends StatefulWidget {
   final int selectedIndex;
   final Function(int) onItemTapped;
 
@@ -12,6 +15,98 @@ class MEABottomNavigationBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onItemTapped,
   });
+
+  @override
+  State<MEABottomNavigationBar> createState() => _MEABottomNavigationBarState();
+}
+
+class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
+  String? _localProfilePicturePath;
+  UserModel? _user;
+  final AuthService _authService = AuthService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    // Load profile picture path
+    final path = await _authService.getProfilePicturePath();
+    if (path != null && mounted) {
+      setState(() {
+        _localProfilePicturePath = path;
+      });
+    }
+
+    // Load user data
+    final user = await _authService.getCurrentUser();
+    if (user != null && mounted) {
+      setState(() {
+        _user = user;
+      });
+    }
+  }
+
+  Widget _buildProfileIcon() {
+    // First try to use local profile picture if available
+    if (_localProfilePicturePath != null) {
+      final file = File(_localProfilePicturePath!);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.file(
+          file,
+          width: 24,
+          height: 24,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              Icons.person,
+              color:
+                  widget.selectedIndex == 4
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.black,
+              size: 24,
+            );
+          },
+        ),
+      );
+    }
+
+    // If no local picture, try to use the URL from user model
+    if (_user?.profilePictureUrl != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.network(
+          _user!.profilePictureUrl!,
+          width: 24,
+          height: 24,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              Icons.person,
+              color:
+                  widget.selectedIndex == 4
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.black,
+              size: 24,
+            );
+          },
+        ),
+      );
+    }
+
+    // Fallback to icon
+    return Icon(
+      Icons.person,
+      color:
+          widget.selectedIndex == 4
+              ? Theme.of(context).colorScheme.primary
+              : Colors.black,
+      size: 24,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +135,10 @@ class MEABottomNavigationBar extends StatelessWidget {
               // Main navigation items
               child: Padding(
                 padding: const EdgeInsets.only(
-                  bottom: 8.0,
+                  bottom: 12.0,
                   left: 16.0,
                   right: 16.0,
+                  top: 8.0,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -51,25 +147,25 @@ class MEABottomNavigationBar extends StatelessWidget {
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
-                        onTap: () => onItemTapped(0),
+                        onTap: () => widget.onItemTapped(0),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             AppIcons.bottomBarHome(
                               color:
-                                  selectedIndex == 0
+                                  widget.selectedIndex == 0
                                       ? Theme.of(context).colorScheme.primary
                                       : Colors.black,
-                              isActive: selectedIndex == 0,
+                              isActive: widget.selectedIndex == 0,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 8),
                             Text(
                               'HOME',
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.normal,
                                 color:
-                                    selectedIndex == 0
+                                    widget.selectedIndex == 0
                                         ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
@@ -82,22 +178,22 @@ class MEABottomNavigationBar extends StatelessWidget {
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
-                        onTap: () => onItemTapped(1),
+                        onTap: () => widget.onItemTapped(1),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             AppIcons.bottomBarExplore(
                               color: AppTheme.meaRed,
-                              isActive: selectedIndex == 1,
+                              isActive: widget.selectedIndex == 1,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 8),
                             Text(
                               'EXPLORE',
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.normal,
                                 color:
-                                    selectedIndex == 1
+                                    widget.selectedIndex == 1
                                         ? AppTheme.meaRed
                                         : Colors.black,
                               ),
@@ -112,25 +208,25 @@ class MEABottomNavigationBar extends StatelessWidget {
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
-                        onTap: () => onItemTapped(3),
+                        onTap: () => widget.onItemTapped(3),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             AppIcons.bottomBarServices(
                               color:
-                                  selectedIndex == 3
+                                  widget.selectedIndex == 3
                                       ? Theme.of(context).colorScheme.primary
                                       : Colors.black,
-                              isActive: selectedIndex == 3,
+                              isActive: widget.selectedIndex == 3,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 8),
                             Text(
                               'SERVICES',
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.normal,
                                 color:
-                                    selectedIndex == 3
+                                    widget.selectedIndex == 3
                                         ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
@@ -143,25 +239,19 @@ class MEABottomNavigationBar extends StatelessWidget {
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
-                        onTap: () => onItemTapped(4),
+                        onTap: () => widget.onItemTapped(4),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            AppIcons.bottomBarSettings(
-                              color:
-                                  selectedIndex == 4
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Colors.black,
-                              isActive: selectedIndex == 4,
-                            ),
-                            const SizedBox(height: 4),
+                            _buildProfileIcon(),
+                            const SizedBox(height: 8),
                             Text(
                               'ACCOUNT',
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.normal,
                                 color:
-                                    selectedIndex == 4
+                                    widget.selectedIndex == 4
                                         ? Theme.of(context).colorScheme.primary
                                         : Colors.black,
                               ),
@@ -181,7 +271,7 @@ class MEABottomNavigationBar extends StatelessWidget {
             right: 0,
             top: -30,
             child: GestureDetector(
-              onTap: () => onItemTapped(2),
+              onTap: () => widget.onItemTapped(2),
               child: Container(
                 width: 90,
                 height: 90,
@@ -193,7 +283,7 @@ class MEABottomNavigationBar extends StatelessWidget {
                   child: AppIcons.bottomBarOffers(
                     color: AppTheme.meaYellow,
                     size: 50,
-                    isActive: selectedIndex == 2,
+                    isActive: widget.selectedIndex == 2,
                   ),
                 ),
               ),
