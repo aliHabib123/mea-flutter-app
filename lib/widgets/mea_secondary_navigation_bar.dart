@@ -139,30 +139,34 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
     return Container(
       height: 35,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade300),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.black, width: 1.0),
       ),
       child: Row(
         children: [
           const SizedBox(width: 12),
-          Icon(Icons.search, color: Colors.grey.shade600, size: 20),
+          Icon(Icons.search, color: AppTheme.meaGreen, size: 24),
           const SizedBox(width: 8),
           Expanded(
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'SEARCH IN HERE',
-                hintStyle: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: Colors.grey.shade600,
+            child: Center(
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'SEARCH IN HERE',
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                  isDense: true,
+                  isCollapsed: true,
                 ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                isDense: true,
+                textAlignVertical: TextAlignVertical.center,
+                style: GoogleFonts.poppins(fontSize: 14),
+                onSubmitted: _handleSearch,
               ),
-              style: GoogleFonts.poppins(fontSize: 14),
-              onSubmitted: _handleSearch,
             ),
           ),
         ],

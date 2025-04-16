@@ -9,7 +9,7 @@ import 'package:mea_mobile/utils/app_assets.dart';
 class MEATopNavigationBar extends StatefulWidget
     implements PreferredSizeWidget {
   @override
-  Size get preferredSize => const Size.fromHeight(100);
+  Size get preferredSize => const Size.fromHeight(80);
 
   final String title;
   final VoidCallback? onBackPressed;
