@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/api/api_constants.dart';
@@ -13,6 +16,7 @@ class AuthService {
   // Keys for SharedPreferences
   static const String _tokenKey = 'auth_token';
   static const String _userKey = 'user_data';
+  static const String _profilePictureKey = 'profile_picture_path';
   
   // Singleton pattern
   static final AuthService _instance = AuthService._internal();
@@ -44,6 +48,56 @@ class AuthService {
   Future<void> _saveUser(UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
+    
+    // If user has a profile picture URL, download and save it locally
+    if (user.profilePictureUrl != null && user.profilePictureUrl!.isNotEmpty) {
+      await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
+    }
+  }
+  
+  /// Download and save profile picture locally
+  Future<void> _downloadAndSaveProfilePicture(String url) async {
+    try {
+      // Download image from URL
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        // Get app directory for storing files
+        final appDir = await getApplicationDocumentsDirectory();
+        final fileName = 'profile_picture.jpg';
+        final filePath = '${appDir.path}/$fileName';
+        
+        // Save image to file
+        final file = File(filePath);
+        await file.writeAsBytes(response.bodyBytes);
+        
+        // Save file path to SharedPreferences
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_profilePictureKey, filePath);
+        
+        debugPrint('Profile picture saved locally at: $filePath');
+      }
+    } catch (e) {
+      debugPrint('Error downloading profile picture: $e');
+    }
+  }
+  
+  /// Get locally saved profile picture path
+  Future<String?> getProfilePicturePath() async {
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString(_profilePictureKey);
+    
+    // Verify file exists
+    if (path != null) {
+      final file = File(path);
+      if (await file.exists()) {
+        return path;
+      } else {
+        // Clear invalid path
+        await prefs.remove(_profilePictureKey);
+        return null;
+      }
+    }
+    return null;
   }
   
   /// Get current user data
@@ -60,6 +114,16 @@ class AuthService {
   Future<void> _clearUser() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);
+    
+    // Delete profile picture file and clear path
+    final profilePicturePath = await getProfilePicturePath();
+    if (profilePicturePath != null) {
+      final file = File(profilePicturePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+      await prefs.remove(_profilePictureKey);
+    }
   }
   
   /// Check if user is logged in

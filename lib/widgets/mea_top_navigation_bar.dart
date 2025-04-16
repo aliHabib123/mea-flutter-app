@@ -1,11 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 
-class MEATopNavigationBar extends StatelessWidget
+class MEATopNavigationBar extends StatefulWidget
     implements PreferredSizeWidget {
+  @override
+  Size get preferredSize => const Size.fromHeight(100);
+
   final String title;
   final VoidCallback? onBackPressed;
   final List<Widget>? actions;
@@ -32,19 +37,73 @@ class MEATopNavigationBar extends StatelessWidget
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(80);
+  State<MEATopNavigationBar> createState() => _MEATopNavigationBarState();
+}
+
+class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
+  String? _localProfilePicturePath;
+  final AuthService _authService = AuthService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfilePicture();
+  }
+
+  Future<void> _loadProfilePicture() async {
+    final path = await _authService.getProfilePicturePath();
+    if (path != null && mounted) {
+      setState(() {
+        _localProfilePicturePath = path;
+      });
+    }
+  }
+
+  Widget _buildProfilePicture() {
+    // First try to use local profile picture if available
+    if (_localProfilePicturePath != null) {
+      final file = File(_localProfilePicturePath!);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: Image.file(
+          file,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
+          },
+        ),
+      );
+    }
+
+    // If no local picture, try to use the URL from user model
+    if (widget.user?.profilePictureUrl != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: Image.network(
+          widget.user!.profilePictureUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
+          },
+        ),
+      );
+    }
+
+    // Fallback to icon
+    return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
+  }
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.white,
-      elevation: elevation,
+      backgroundColor: const Color(0xFFEAEAEA),
+      elevation: widget.elevation,
       automaticallyImplyLeading: false,
       toolbarHeight: 80,
       flexibleSpace: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFFEAEAEA),
           border: Border(
             bottom: BorderSide(color: Colors.grey.shade300, width: 1),
           ),
@@ -53,13 +112,8 @@ class MEATopNavigationBar extends StatelessWidget
           child: Row(
             children: [
               // Logo on the left
-              if (showLogo)
-                Image.asset(
-                  AppAssets.logo,
-                  width: 90,
-                  // height: 90,
-                  // fit: BoxFit.contain,
-                ),
+              if (widget.showLogo)
+                Image.asset(AppAssets.logo, width: 100, height: 100),
               const SizedBox(width: 8),
 
               // Welcome text and user name
@@ -71,15 +125,15 @@ class MEATopNavigationBar extends StatelessWidget
                     Text(
                       'Welcome Back,',
                       style: GoogleFonts.poppins(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
                       ),
                     ),
                     Text(
-                      (user?.name ?? 'FULL NAME').toUpperCase(),
+                      (widget.user?.name ?? 'FULL NAME').toUpperCase(),
                       style: GoogleFonts.poppins(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.normal,
                         color: Colors.black54,
                       ),
@@ -89,21 +143,21 @@ class MEATopNavigationBar extends StatelessWidget
               ),
 
               // Notification bell with badge
-              if (showNotification)
+              if (widget.showNotification)
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
                     IconButton(
                       icon: Image.asset(
                         AppAssets.notificationsIcon,
-                        width: 28,
-                        height: 28,
+                        width: 26,
+                        height: 26,
                       ),
                       onPressed: () {
                         // Handle notification tap
                       },
                     ),
-                    if (notificationCount > 0)
+                    if (widget.notificationCount > 0)
                       Positioned(
                         left: 0,
                         top: 8,
@@ -114,9 +168,9 @@ class MEATopNavigationBar extends StatelessWidget
                             shape: BoxShape.circle,
                           ),
                           child: Text(
-                            notificationCount > 99
+                            widget.notificationCount > 99
                                 ? '99+'
-                                : notificationCount.toString(),
+                                : widget.notificationCount.toString(),
                             style: GoogleFonts.poppins(
                               fontSize: 10,
                               color: Colors.white,
@@ -129,17 +183,21 @@ class MEATopNavigationBar extends StatelessWidget
                 ),
 
               // Profile picture
-              if (showProfilePicture)
+              if (widget.showProfilePicture)
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 50,
+                  height: 50,
                   margin: const EdgeInsets.only(left: 8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppTheme.meaRed.withOpacity(0.1),
+                    color:
+                        _localProfilePicturePath == null &&
+                                widget.user?.profilePictureUrl == null
+                            ? AppTheme.meaRed.withOpacity(0.1)
+                            : null,
                     border: Border.all(color: Colors.grey.shade300, width: 1),
                   ),
-                  child: Icon(Icons.person, color: AppTheme.meaRed, size: 24),
+                  child: _buildProfilePicture(),
                 ),
             ],
           ),

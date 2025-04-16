@@ -10,6 +10,8 @@ class UserModel {
   final String userType;
   final List<String> roles;
   final List<String> permissions;
+  final String? profilePicture;
+  final String? profilePictureUrl;
   
   UserModel({
     required this.id,
@@ -22,6 +24,8 @@ class UserModel {
     required this.userType,
     required this.roles,
     required this.permissions,
+    this.profilePicture,
+    this.profilePictureUrl,
   });
   
   /// Create a user model from JSON
@@ -64,9 +68,11 @@ class UserModel {
       staffNumber: json['staff_number'],
       address: json['address'],
       mobile: json['mobile'],
-      userType: json['user_type'] ?? 'regular',
+      userType: json['user_type'] ?? json['user_type_id']?.toString() ?? 'unknown',
       roles: roles,
       permissions: permissions,
+      profilePicture: json['profile_picture'],
+      profilePictureUrl: json['profile_picture_url'],
     );
   }
   
