@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
+import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,6 +17,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final AuthService _authService = AuthService();
   UserModel? _user;
   bool _isLoading = true;
+  int _selectedIndex = 0;
 
   @override
   void initState() {
@@ -30,8 +33,18 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+    
+    // If user taps the profile icon (usually index 3 or 4), show logout option
+    if (index == 3) {
+      _logout();
+    }
+  }
+
   Future<void> _logout() async {
-    // Show a confirmation dialog
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -131,26 +144,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'MEA Portal',
-          style: GoogleFonts.playfairDisplay(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppTheme.meaRed,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: _logout,
-            tooltip: 'Logout',
-          ),
-        ],
+      appBar: MEATopNavigationBar(
+        user: _user,
+        showLogo: true,
+        showNotification: true,
+        showProfilePicture: true,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppTheme.meaRed))
           : _buildUserContent(),
+      bottomNavigationBar: MEABottomNavigationBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
+      ),
     );
   }
 

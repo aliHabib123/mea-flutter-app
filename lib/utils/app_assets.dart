@@ -15,6 +15,7 @@ class AppAssets {
   static const String pilotIcon = 'assets/icons/pilot.png';
   static const String dropdownArrowIcon =
       'assets/icons/dropdown-arrow-down.png';
+  static const String notificationsIcon = 'assets/icons/notifications.png';
 
   // You can add more asset categories here as needed
   // For example:
