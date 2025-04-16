@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+
+/// A secondary navigation bar that appears below the main top navigation bar.
+/// 
+/// This bar contains a search field and a burger menu icon that opens a drawer.
+/// On the home screen, the search field is always open. On internal pages,
+/// it shows a title and a search icon that can be tapped to open the search field.
+class MEASecondaryNavigationBar extends StatefulWidget {
+  /// The title to display on internal pages. If null, the search field will be shown.
+  final String? title;
+  
+  /// Whether this is being displayed on the home screen.
+  final bool isHomeScreen;
+  
+  /// Callback when the burger menu is tapped.
+  final VoidCallback onMenuTap;
+  
+  /// Callback when the search field is submitted.
+  final Function(String)? onSearch;
+  
+  /// Custom icon widget to use for the menu button.
+  /// If provided, this will be used instead of the default menu icon.
+  final Widget? menuIcon;
+
+  const MEASecondaryNavigationBar({
+    super.key,
+    this.title,
+    this.isHomeScreen = false,
+    required this.onMenuTap,
+    this.onSearch,
+    this.menuIcon,
+  });
+
+  @override
+  State<MEASecondaryNavigationBar> createState() => _MEASecondaryNavigationBarState();
+}
+
+class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
+  bool _isSearching = false;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // If on home screen, search is always visible
+    _isSearching = widget.isHomeScreen;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _isSearching = !_isSearching;
+      if (!_isSearching) {
+        _searchController.clear();
+      }
+    });
+  }
+
+  void _handleSearch(String value) {
+    if (widget.onSearch != null) {
+      widget.onSearch!(value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 2,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+        child: Row(
+          children: [
+            // Left side - Search or Title
+            Expanded(
+              child: _isSearching || widget.isHomeScreen
+                  ? _buildSearchField()
+                  : _buildTitle(),
+            ),
+            // Right side - Search icon or Menu icon
+            _isSearching && !widget.isHomeScreen
+                ? IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: _toggleSearch,
+                    color: AppTheme.meaRed,
+                  )
+                : !_isSearching && !widget.isHomeScreen
+                    ? IconButton(
+                        icon: const Icon(Icons.search),
+                        onPressed: _toggleSearch,
+                        color: AppTheme.meaRed,
+                      )
+                    : const SizedBox(width: 8),
+            // Menu icon (animated or static)
+            widget.menuIcon != null
+                ? Container(
+                    alignment: Alignment.center,
+                    child: IconButton(
+                      icon: widget.menuIcon!,
+                      onPressed: widget.onMenuTap,
+                      padding: EdgeInsets.zero,
+                    ),
+                  )
+                : IconButton(
+                    icon: const Icon(Icons.menu, size: 28),
+                    onPressed: widget.onMenuTap,
+                    color: AppTheme.meaRed,
+                    iconSize: 32,
+                    padding: EdgeInsets.zero,
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchField() {
+    return Container(
+      height: 35,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 12),
+          Icon(Icons.search, color: Colors.grey.shade600, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'SEARCH IN HERE',
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: Colors.grey.shade600,
+                ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                isDense: true,
+              ),
+              style: GoogleFonts.poppins(fontSize: 14),
+              onSubmitted: _handleSearch,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTitle() {
+    return Text(
+      widget.title ?? 'SPECIAL OFFERS',
+      style: GoogleFonts.poppins(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: Colors.black,
+      ),
+    );
+  }
+}

@@ -121,7 +121,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 80, // Increased navigation bar height
+              height: 90, // Increased navigation bar height
               decoration: BoxDecoration(
                 color: AppTheme.meaGrey,
                 boxShadow: [
@@ -143,126 +143,136 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                   children: [
                     // Main navigation row
                     Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    // Home
-                    Expanded(
-                      flex: 4,
-                      child: GestureDetector(
-                        onTap: () => widget.onItemTapped(0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AppIcons.bottomBarHome(
-                              color:
-                                  widget.selectedIndex == 0
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Colors.black,
-                              isActive: widget.selectedIndex == 0,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        // Home
+                        Expanded(
+                          flex: 4,
+                          child: GestureDetector(
+                            onTap: () => widget.onItemTapped(0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AppIcons.bottomBarHome(
+                                  color:
+                                      widget.selectedIndex == 0
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.black,
+                                  isActive: widget.selectedIndex == 0,
+                                ),
+                                const SizedBox(height: 0),
+                                Text(
+                                  'HOME',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.normal,
+                                    color:
+                                        widget.selectedIndex == 0
+                                            ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                            : Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 0),
-                            Text(
-                              'HOME',
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                fontWeight: FontWeight.normal,
-                                color:
-                                    widget.selectedIndex == 0
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Colors.black,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                    // Explore
-                    Expanded(
-                      flex: 4,
-                      child: GestureDetector(
-                        onTap: () => widget.onItemTapped(1),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AppIcons.bottomBarExplore(
-                              color: AppTheme.meaRed,
-                              isActive: widget.selectedIndex == 1,
+                        // Explore
+                        Expanded(
+                          flex: 4,
+                          child: GestureDetector(
+                            onTap: () => widget.onItemTapped(1),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AppIcons.bottomBarExplore(
+                                  color: AppTheme.meaRed,
+                                  isActive: widget.selectedIndex == 1,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'EXPLORE',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.normal,
+                                    color:
+                                        widget.selectedIndex == 1
+                                            ? AppTheme.meaRed
+                                            : Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'EXPLORE',
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                fontWeight: FontWeight.normal,
-                                color:
-                                    widget.selectedIndex == 1
-                                        ? AppTheme.meaRed
-                                        : Colors.black,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                    // Empty space for the center button
-                    Expanded(flex: 5, child: Container()),
-                    // Services
-                    Expanded(
-                      flex: 4,
-                      child: GestureDetector(
-                        onTap: () => widget.onItemTapped(3),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AppIcons.bottomBarServices(
-                              color:
-                                  widget.selectedIndex == 3
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Colors.black,
-                              isActive: widget.selectedIndex == 3,
+                        // Empty space for the center button
+                        Expanded(flex: 5, child: Container()),
+                        // Services
+                        Expanded(
+                          flex: 4,
+                          child: GestureDetector(
+                            onTap: () => widget.onItemTapped(3),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AppIcons.bottomBarServices(
+                                  color:
+                                      widget.selectedIndex == 3
+                                          ? Theme.of(
+                                            context,
+                                          ).colorScheme.primary
+                                          : Colors.black,
+                                  isActive: widget.selectedIndex == 3,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'SERVICES',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.normal,
+                                    color:
+                                        widget.selectedIndex == 3
+                                            ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                            : Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'SERVICES',
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                fontWeight: FontWeight.normal,
-                                color:
-                                    widget.selectedIndex == 3
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Colors.black,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                    // Account
-                    Expanded(
-                      flex: 4,
-                      child: GestureDetector(
-                        onTap: () => widget.onItemTapped(4),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _buildProfileIcon(),
-                            const SizedBox(height: 8),
-                            Text(
-                              'ACCOUNT',
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                fontWeight: FontWeight.normal,
-                                color:
-                                    widget.selectedIndex == 4
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Colors.black,
-                              ),
+                        // Account
+                        Expanded(
+                          flex: 4,
+                          child: GestureDetector(
+                            onTap: () => widget.onItemTapped(4),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _buildProfileIcon(),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'ACCOUNT',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.normal,
+                                    color:
+                                        widget.selectedIndex == 4
+                                            ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                            : Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                    ],
+                      ],
                     ),
                     // Small spacer at bottom
                     const SizedBox(height: 4),

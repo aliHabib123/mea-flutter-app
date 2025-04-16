@@ -4,6 +4,8 @@ import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
+import 'package:mea_mobile/widgets/mea_drawer.dart';
+import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,16 +15,34 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   final AuthService _authService = AuthService();
   UserModel? _user;
   bool _isLoading = true;
   int _selectedIndex = 0;
+  bool _isMenuOpen = false; // Track if the sliding panel is open
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  // Animation controller for burger to X transition
+  late AnimationController _animationController;
 
   @override
   void initState() {
     super.initState();
     _loadUserData();
+
+    // Initialize animation controller for burger to X transition
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadUserData() async {
@@ -37,55 +57,71 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedIndex = index;
     });
-    
-    // If user taps the profile icon (usually index 3 or 4), show logout option
-    if (index == 3) {
+
+    // If user taps the profile icon (usually index 4), show logout option
+    if (index == 4) {
       _logout();
     }
   }
 
+  void _handleSearch(String query) {
+    // Placeholder for search functionality
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Searching for: $query')));
+  }
+
+  void _handleMenuItemTap(String menuItem) {
+    // Placeholder for menu item tap handling
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Selected: $menuItem')));
+  }
+
   Future<void> _logout() async {
-    final shouldLogout = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'Logout',
-          style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'Are you sure you want to logout?',
-          style: GoogleFonts.poppins(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.poppins(color: Colors.grey.shade700),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.meaRed,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(
-              'Logout',
-              style: GoogleFonts.poppins(),
-            ),
-          ),
-        ],
-      ),
-    ) ?? false;
-    
+    final shouldLogout =
+        await showDialog<bool>(
+          context: context,
+          builder:
+              (context) => AlertDialog(
+                title: Text(
+                  'Logout',
+                  style: GoogleFonts.playfairDisplay(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                content: Text(
+                  'Are you sure you want to logout?',
+                  style: GoogleFonts.poppins(),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(
+                      'Cancel',
+                      style: GoogleFonts.poppins(color: Colors.grey.shade700),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaRed,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text('Logout', style: GoogleFonts.poppins()),
+                  ),
+                ],
+              ),
+        ) ??
+        false;
+
     if (!shouldLogout) return;
-    
+
     // Show loading indicator
     setState(() {
       _isLoading = true;
     });
-    
+
     // Show a loading overlay
     showDialog(
       context: context,
@@ -104,11 +140,11 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
-    
+
     try {
       // Logout from the server and clear local storage
       await _authService.logout();
-      
+
       // Show success message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -133,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (mounted) {
         Navigator.of(context).pop();
       }
-      
+
       // Navigate back to landing screen
       if (mounted) {
         Navigator.of(context).pushReplacementNamed('/');
@@ -143,16 +179,100 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Use PreferredSize to customize the app bar height to include both navigation bars
+    final topNavBar = MEATopNavigationBar(
+      user: _user,
+      showLogo: true,
+      showNotification: true,
+      showProfilePicture: true,
+    );
+
+    // We'll use a Stack with a sliding panel instead of a drawer
+
     return Scaffold(
-      appBar: MEATopNavigationBar(
-        user: _user,
-        showLogo: true,
-        showNotification: true,
-        showProfilePicture: true,
+      key: _scaffoldKey,
+      // Use only the top navigation bar in the app bar
+      appBar: topNavBar,
+      // Use a Stack to position the sliding panel and main content
+      body: Stack(
+        children: [
+          // Main column with secondary nav bar and content
+          Column(
+            children: [
+              // Secondary navigation bar
+              MEASecondaryNavigationBar(
+                isHomeScreen: true,
+                onMenuTap: () {
+                  // Toggle sliding panel and animate burger icon
+                  setState(() {
+                    _isMenuOpen = !_isMenuOpen;
+                    if (_isMenuOpen) {
+                      _animationController.forward();
+                    } else {
+                      _animationController.reverse();
+                    }
+                  });
+                },
+                menuIcon: Center(
+                  child: AnimatedIcon(
+                    icon: AnimatedIcons.menu_close,
+                    progress: _animationController,
+                    color: AppTheme.meaRed,
+                    size: 40, // Increased icon size
+                  ),
+                ),
+                onSearch: _handleSearch,
+              ),
+              // Main content
+              Expanded(
+                child:
+                    _isLoading
+                        ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppTheme.meaRed,
+                          ),
+                        )
+                        : _buildUserContent(),
+              ),
+            ],
+          ),
+          // Sliding panel (custom drawer)
+          if (_isMenuOpen)
+            Positioned(
+              // Position exactly below the secondary navigation bar
+              top: 52, // Height of secondary nav bar
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GestureDetector(
+                // Capture taps outside menu items to close the panel
+                onTap: () {
+                  setState(() {
+                    _isMenuOpen = false;
+                    _animationController.reverse();
+                  });
+                },
+                child: MEADrawer(
+                  user: _user,
+                  onMenuItemTap: (route) {
+                    _handleMenuItemTap(route);
+                    setState(() {
+                      _isMenuOpen = false;
+                      _animationController.reverse();
+                    });
+                  },
+                  onClose: () {
+                    setState(() {
+                      _isMenuOpen = false;
+                      _animationController.reverse();
+                    });
+                  },
+                ),
+              ),
+            ),
+        ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppTheme.meaRed))
-          : _buildUserContent(),
+      // Body is handled above
       bottomNavigationBar: MEABottomNavigationBar(
         selectedIndex: _selectedIndex,
         onItemTapped: _onItemTapped,
@@ -174,11 +294,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () => Navigator.of(context).pushReplacementNamed('/signin'),
+              onPressed:
+                  () => Navigator.of(context).pushReplacementNamed('/signin'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.meaRed,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 12,
+                ),
               ),
               child: const Text('Sign In'),
             ),
@@ -229,9 +353,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // User information card
           Card(
             elevation: 2,
@@ -280,12 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-              ),
-            ),
+            child: Text(value, style: GoogleFonts.poppins(fontSize: 14)),
           ),
         ],
       ),
