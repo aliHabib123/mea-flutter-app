@@ -1,0 +1,25 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+
+class InsuranceScreen extends StatelessWidget {
+  const InsuranceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MEAScreenWrapper(
+      title: 'INSURANCE',
+      selectedIndex: 0,
+      onBottomNavItemTapped: (index) {},
+      child: Center(
+        child: Text(
+          'Insurance Screen',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -44,28 +44,80 @@ class MEADrawer extends StatelessWidget {
   }
 
   List<Widget> _buildMenuItems(BuildContext context) {
-    // Placeholder menu items - these will be replaced with actual items later
+    // Menu items with their icons, sizes, and target routes
     final menuItems = [
-      {'title': 'PERSONAL SCHEDULE', 'icon': 'calendar.png', 'size': 40.0},
-      {'title': 'MUTUAL', 'icon': 'mutual.png', 'size': 40.0},
-      {'title': 'REQUEST FORM', 'icon': 'draw.png', 'size': 40.0},
-      {'title': 'VOTING', 'icon': 'vote.png', 'size': 50.0},
+      {
+        'title': 'PERSONAL SCHEDULE',
+        'icon': 'calendar.png',
+        'size': 40.0,
+        'route': '/personal-schedule',
+      },
+      {
+        'title': 'MUTUAL',
+        'icon': 'mutual.png',
+        'size': 40.0,
+        'route': '/mutual',
+      },
+      {
+        'title': 'REQUEST FORM',
+        'icon': 'draw.png',
+        'size': 40.0,
+        'route': '/request-form',
+      },
+      {
+        'title': 'VOTING',
+        'icon': 'vote.png',
+        'size': 50.0,
+        'route': '/voting',
+      },
       {
         'title': 'TRANSPORT COMPLAINT',
         'icon': 'transport-complaint.png',
         'size': 36.0,
+        'route': '/transport-complaint',
       },
-      {'title': 'COMPLAINT', 'icon': 'complaint.png', 'size': 40.0},
-      {'title': 'INSURANCE', 'icon': 'insurance.png', 'size': 40.0},
+      {
+        'title': 'COMPLAINT',
+        'icon': 'complaint.png',
+        'size': 40.0,
+        'route': '/complaint',
+      },
+      {
+        'title': 'INSURANCE',
+        'icon': 'insurance.png',
+        'size': 40.0,
+        'route': '/insurance',
+      },
       {
         'title': 'EVENTS RESERVATION',
         'icon': 'events-reservation.png',
         'size': 38.0,
+        'route': '/events-reservation',
       },
-      {'title': 'MEDIA', 'icon': 'news.png', 'size': 40.0},
-      {'title': 'ANNUAL LEAVES', 'icon': 'annual-leaves.png', 'size': 40.0},
-      {'title': 'ABOUT US', 'icon': 'about-us.png', 'size': 60.0},
-      {'title': 'CONTACT US', 'icon': 'contact-us.png', 'size': 50.0},
+      {
+        'title': 'MEDIA',
+        'icon': 'news.png',
+        'size': 40.0,
+        'route': '/media',
+      },
+      {
+        'title': 'ANNUAL LEAVES',
+        'icon': 'annual-leaves.png',
+        'size': 40.0,
+        'route': '/annual-leaves',
+      },
+      {
+        'title': 'ABOUT US',
+        'icon': 'about-us.png',
+        'size': 60.0,
+        'route': '/about-us',
+      },
+      {
+        'title': 'CONTACT US',
+        'icon': 'contact-us.png',
+        'size': 50.0,
+        'route': '/contact-us',
+      },
     ];
 
     // Calculate number of rows needed (3 items per row)
@@ -87,12 +139,7 @@ class MEADrawer extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: _buildMenuItem(
-                  context,
-                  menuItems[index]['title'] as String,
-                  menuItems[index]['icon'] as String,
-                  menuItems[index]['size'] as double,
-                ),
+                child: _buildMenuItem(context, menuItems[index]),
               ),
             ),
           );
@@ -117,23 +164,21 @@ class MEADrawer extends StatelessWidget {
     return rows;
   }
 
-  Widget _buildMenuItem(
-    BuildContext context,
-    String title,
-    String iconName,
-    double iconSize,
-  ) {
+  Widget _buildMenuItem(BuildContext context, Map<String, dynamic> item) {
     return GestureDetector(
       onTap: () {
-        if (onMenuItemTap != null) {
-          onMenuItemTap!(title);
-        }
-        // Close the drawer
+        // Close the drawer first
         if (onClose != null) {
           onClose!();
-        } else {
-          Navigator.of(context).pop();
         }
+        
+        // Notify parent about the menu item tap
+        if (onMenuItemTap != null) {
+          onMenuItemTap!(item['title']);
+        }
+        
+        // Navigate to the route
+        Navigator.pushNamed(context, item['route']);
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -145,11 +190,8 @@ class MEADrawer extends StatelessWidget {
               final availableWidth = constraints.maxWidth;
 
               return Container(
-                width:
-                    availableWidth * 0.7, // Reduce width to create more spacing
-                height:
-                    availableWidth *
-                    0.7, // Same as width to ensure square shape
+                width: availableWidth * 0.7, // Reduce width to create more spacing
+                height: availableWidth * 0.7, // Same as width to ensure square shape
                 margin: const EdgeInsets.all(6.0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20.0),
@@ -165,9 +207,9 @@ class MEADrawer extends StatelessWidget {
                 ),
                 child: Center(
                   child: Image.asset(
-                    'assets/icons/$iconName',
-                    width: iconSize,
-                    height: iconSize,
+                    'assets/icons/${item['icon']}',
+                    width: item['size'],
+                    height: item['size'],
                     color: Colors.white,
                   ),
                 ),
@@ -182,7 +224,7 @@ class MEADrawer extends StatelessWidget {
             height: 30, // Fixed height for text container
             child: Center(
               child: Text(
-                title,
+                item['title'],
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -232,13 +274,11 @@ class MEADrawer extends StatelessWidget {
                 ),
               ),
               onPressed: () {
-                // WhatsApp group join logic will be implemented later
+                // Open WhatsApp group
               },
             ),
           ),
         ),
-        // Add spacer at the bottom
-        const SizedBox(height: 40),
       ],
     );
   }

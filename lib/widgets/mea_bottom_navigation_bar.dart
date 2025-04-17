@@ -149,7 +149,10 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                         Expanded(
                           flex: 4,
                           child: GestureDetector(
-                            onTap: () => widget.onItemTapped(0),
+                            onTap: () {
+                              widget.onItemTapped(0);
+                              Navigator.pushNamed(context, '/home');
+                            },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
