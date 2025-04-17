@@ -97,17 +97,31 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
             ),
             // Right side - Search icon or Menu icon
             _isSearching && !widget.isHomeScreen
-                ? IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: _toggleSearch,
-                  color: AppTheme.meaRed,
-                )
+                ? Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    child: IconButton(
+                      icon: const Icon(Icons.close, size: 32),
+                      onPressed: _toggleSearch,
+                      color: AppTheme.meaGreen,
+                      iconSize: 32,
+                      padding: EdgeInsets.zero,
+                    ),
+                  )
                 : !_isSearching && !widget.isHomeScreen
-                ? IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: _toggleSearch,
-                  color: AppTheme.meaRed,
-                )
+                ? Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    child: IconButton(
+                      icon: const Icon(Icons.search, size: 32),
+                      onPressed: _toggleSearch,
+                      color: AppTheme.meaGreen,
+                      iconSize: 32,
+                      padding: EdgeInsets.zero,
+                    ),
+                  )
                 : const SizedBox(width: 8),
             // Menu icon (animated or static)
             widget.menuIcon != null
