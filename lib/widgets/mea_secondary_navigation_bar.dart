@@ -100,6 +100,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                 ? Container(
                     width: 48,
                     height: 48,
+                    padding: const EdgeInsets.only(top: 4.0),
                     alignment: Alignment.center,
                     child: IconButton(
                       icon: const Icon(Icons.close, size: 32),
@@ -113,6 +114,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                 ? Container(
                     width: 48,
                     height: 48,
+                    padding: const EdgeInsets.only(top: 4.0),
                     alignment: Alignment.center,
                     child: IconButton(
                       icon: const Icon(Icons.search, size: 32),
