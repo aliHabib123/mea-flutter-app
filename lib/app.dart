@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/config/app_config.dart';
 import 'package:mea_mobile/screens/landing_screen.dart';
-import 'package:mea_mobile/screens/home_screen.dart';
 import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
-import 'package:mea_mobile/screens/drawer_screens/drawer_screens.dart';
+import 'package:mea_mobile/screens/shell_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 class App extends StatelessWidget {
@@ -23,21 +22,22 @@ class App extends StatelessWidget {
         '/signin': (context) => const SignInScreen(),
         '/signup': (context) => const SignUpTypeScreen(),
         '/signup/cabin-crew': (context) => const CabinCrewSignUpScreen(),
-        '/home': (context) => const HomeScreen(),
+        // Main app shell with persistent navigation
+        '/home': (context) => const ShellScreen(initialRoute: '/home'),
         
-        // Drawer screen routes
-        '/personal-schedule': (context) => const PersonalScheduleScreen(),
-        '/mutual': (context) => const MutualScreen(),
-        '/request-form': (context) => const RequestFormScreen(),
-        '/voting': (context) => const VotingScreen(),
-        '/transport-complaint': (context) => const TransportComplaintScreen(),
-        '/complaint': (context) => const ComplaintScreen(),
-        '/insurance': (context) => const InsuranceScreen(),
-        '/events-reservation': (context) => const EventsReservationScreen(),
-        '/media': (context) => const MediaScreen(),
-        '/annual-leaves': (context) => const AnnualLeavesScreen(),
-        '/about-us': (context) => const AboutUsScreen(),
-        '/contact-us': (context) => const ContactUsScreen(),
+        // All these routes now use the ShellScreen with different initial routes
+        '/personal-schedule': (context) => const ShellScreen(initialRoute: '/personal-schedule'),
+        '/mutual': (context) => const ShellScreen(initialRoute: '/mutual'),
+        '/request-form': (context) => const ShellScreen(initialRoute: '/request-form'),
+        '/voting': (context) => const ShellScreen(initialRoute: '/voting'),
+        '/transport-complaint': (context) => const ShellScreen(initialRoute: '/transport-complaint'),
+        '/complaint': (context) => const ShellScreen(initialRoute: '/complaint'),
+        '/insurance': (context) => const ShellScreen(initialRoute: '/insurance'),
+        '/events-reservation': (context) => const ShellScreen(initialRoute: '/events-reservation'),
+        '/media': (context) => const ShellScreen(initialRoute: '/media'),
+        '/annual-leaves': (context) => const ShellScreen(initialRoute: '/annual-leaves'),
+        '/about-us': (context) => const ShellScreen(initialRoute: '/about-us'),
+        '/contact-us': (context) => const ShellScreen(initialRoute: '/contact-us'),
       },
     );
   }

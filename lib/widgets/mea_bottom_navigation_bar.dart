@@ -151,7 +151,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           child: GestureDetector(
                             onTap: () {
                               widget.onItemTapped(0);
-                              Navigator.pushNamed(context, '/home');
+                              // Navigation is now handled by the parent ShellScreen
                             },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,

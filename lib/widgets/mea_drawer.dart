@@ -177,8 +177,8 @@ class MEADrawer extends StatelessWidget {
           onMenuItemTap!(item['title']);
         }
         
-        // Navigate to the route
-        Navigator.pushNamed(context, item['route']);
+        // Note: Navigation is now handled by the parent ShellScreen
+        // No need to call Navigator.pushNamed here
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

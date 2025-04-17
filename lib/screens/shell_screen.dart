@@ -1,0 +1,434 @@
+import 'package:flutter/material.dart';
+import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
+import 'package:mea_mobile/widgets/mea_drawer.dart';
+import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
+import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
+
+/// A shell screen that contains the persistent navigation elements and
+/// switches content based on the current route.
+class ShellScreen extends StatefulWidget {
+  final String initialRoute;
+
+  const ShellScreen({
+    super.key,
+    this.initialRoute = '/home',
+  });
+
+  @override
+  State<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends State<ShellScreen>
+    with SingleTickerProviderStateMixin {
+  final AuthService _authService = AuthService();
+  UserModel? _user;
+  bool _isLoading = true;
+  int _selectedIndex = 0;
+  bool _isMenuOpen = false;
+  String _currentRoute = '/home';
+
+  // Animation controller for burger to X transition
+  late AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentRoute = widget.initialRoute;
+    _loadUserData();
+
+    // Initialize animation controller for burger to X transition
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadUserData() async {
+    final user = await _authService.getCurrentUser();
+    if (mounted) {
+      setState(() {
+        _user = user;
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _onBottomNavItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+      // Map bottom nav index to routes if needed
+      if (index == 0) {
+        _navigateTo('/home');
+      }
+      // Add other bottom nav mappings as needed
+    });
+  }
+
+  void _navigateTo(String route) {
+    setState(() {
+      _currentRoute = route;
+      _isMenuOpen = false;
+      _animationController.reverse();
+    });
+  }
+
+  String _getScreenTitle() {
+    switch (_currentRoute) {
+      case '/home':
+        return '';
+      case '/personal-schedule':
+        return 'PERSONAL SCHEDULE';
+      case '/mutual':
+        return 'MUTUAL';
+      case '/request-form':
+        return 'REQUEST FORM';
+      case '/voting':
+        return 'VOTING';
+      case '/transport-complaint':
+        return 'TRANSPORT COMPLAINT';
+      case '/complaint':
+        return 'COMPLAINT';
+      case '/insurance':
+        return 'INSURANCE';
+      case '/events-reservation':
+        return 'EVENTS RESERVATION';
+      case '/media':
+        return 'MEDIA';
+      case '/annual-leaves':
+        return 'ANNUAL LEAVES';
+      case '/about-us':
+        return 'ABOUT US';
+      case '/contact-us':
+        return 'CONTACT US';
+      default:
+        return '';
+    }
+  }
+
+  bool _isHomeScreen() {
+    return _currentRoute == '/home';
+  }
+
+  Widget _buildCurrentScreen() {
+    // Import screens as needed when implementing actual content
+    // For now, we'll use placeholder content
+    switch (_currentRoute) {
+      case '/home':
+        return _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(
+                  color: AppTheme.meaRed,
+                ),
+              )
+            : const Center(child: Text('Home Screen Content'));
+      case '/personal-schedule':
+        return const Center(child: Text('Personal Schedule Content'));
+      case '/mutual':
+        return const Center(child: Text('Mutual Content'));
+      case '/request-form':
+        return const Center(child: Text('Request Form Content'));
+      case '/voting':
+        return const Center(child: Text('Voting Content'));
+      case '/transport-complaint':
+        return const Center(child: Text('Transport Complaint Content'));
+      case '/complaint':
+        return const Center(child: Text('Complaint Content'));
+      case '/insurance':
+        return const Center(child: Text('Insurance Content'));
+      case '/events-reservation':
+        return const Center(child: Text('Events Reservation Content'));
+      case '/media':
+        return const Center(child: Text('Media Content'));
+      case '/annual-leaves':
+        return const Center(child: Text('Annual Leaves Content'));
+      case '/about-us':
+        return const Center(child: Text('About Us Content'));
+      case '/contact-us':
+        return const Center(child: Text('Contact Us Content'));
+      default:
+        return const Center(
+          child: Text('Screen not found'),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: MEATopNavigationBar(
+        user: _user,
+        showLogo: true,
+        showNotification: true,
+        showProfilePicture: true,
+      ),
+      bottomNavigationBar: MEABottomNavigationBar(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onBottomNavItemTapped,
+      ),
+      body: Stack(
+        children: [
+          // Main column with secondary nav bar and content
+          Column(
+            children: [
+              // Secondary navigation bar with title
+              MEASecondaryNavigationBar(
+                title: _getScreenTitle(),
+                isHomeScreen: _isHomeScreen(),
+                onMenuTap: () {
+                  // Toggle sliding panel and animate burger icon
+                  setState(() {
+                    _isMenuOpen = !_isMenuOpen;
+                    if (_isMenuOpen) {
+                      _animationController.forward();
+                    } else {
+                      _animationController.reverse();
+                    }
+                  });
+                },
+                menuIcon: Center(
+                  child: AnimatedIcon(
+                    icon: AnimatedIcons.menu_close,
+                    progress: _animationController,
+                    color: AppTheme.meaRed,
+                    size: 40, // Consistent large icon size for all screens
+                  ),
+                ),
+                onSearch: (query) {
+                  // Handle search
+                  print('Search query: $query');
+                },
+              ),
+
+              // Main content
+              Expanded(
+                child: _buildCurrentScreen(),
+              ),
+            ],
+          ),
+
+          // Sliding panel (custom drawer)
+          if (_isMenuOpen)
+            Positioned(
+              // Position exactly below the secondary navigation bar
+              top: 52, // Height of secondary nav bar
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GestureDetector(
+                // Capture taps outside menu items to close the panel
+                onTap: () {
+                  setState(() {
+                    _isMenuOpen = false;
+                    _animationController.reverse();
+                  });
+                },
+                child: MEADrawer(
+                  user: _user,
+                  onMenuItemTap: (title) {
+                    // Handle menu item tap based on title
+                    switch (title) {
+                      case 'PERSONAL SCHEDULE':
+                        _navigateTo('/personal-schedule');
+                        break;
+                      case 'MUTUAL':
+                        _navigateTo('/mutual');
+                        break;
+                      case 'REQUEST FORM':
+                        _navigateTo('/request-form');
+                        break;
+                      case 'VOTING':
+                        _navigateTo('/voting');
+                        break;
+                      case 'TRANSPORT COMPLAINT':
+                        _navigateTo('/transport-complaint');
+                        break;
+                      case 'COMPLAINT':
+                        _navigateTo('/complaint');
+                        break;
+                      case 'INSURANCE':
+                        _navigateTo('/insurance');
+                        break;
+                      case 'EVENTS RESERVATION':
+                        _navigateTo('/events-reservation');
+                        break;
+                      case 'MEDIA':
+                        _navigateTo('/media');
+                        break;
+                      case 'ANNUAL LEAVES':
+                        _navigateTo('/annual-leaves');
+                        break;
+                      case 'ABOUT US':
+                        _navigateTo('/about-us');
+                        break;
+                      case 'CONTACT US':
+                        _navigateTo('/contact-us');
+                        break;
+                    }
+                  },
+                  onClose: () {
+                    setState(() {
+                      _isMenuOpen = false;
+                      _animationController.reverse();
+                    });
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// Content widgets for each screen
+class HomeContent extends StatelessWidget {
+  const HomeContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Home Content'),
+    );
+  }
+}
+
+class PersonalScheduleContent extends StatelessWidget {
+  const PersonalScheduleContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Personal Schedule Content'),
+    );
+  }
+}
+
+class MutualContent extends StatelessWidget {
+  const MutualContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Mutual Content'),
+    );
+  }
+}
+
+class RequestFormContent extends StatelessWidget {
+  const RequestFormContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Request Form Content'),
+    );
+  }
+}
+
+class VotingContent extends StatelessWidget {
+  const VotingContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Voting Content'),
+    );
+  }
+}
+
+class TransportComplaintContent extends StatelessWidget {
+  const TransportComplaintContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Transport Complaint Content'),
+    );
+  }
+}
+
+class ComplaintContent extends StatelessWidget {
+  const ComplaintContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Complaint Content'),
+    );
+  }
+}
+
+class InsuranceContent extends StatelessWidget {
+  const InsuranceContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Insurance Content'),
+    );
+  }
+}
+
+class EventsReservationContent extends StatelessWidget {
+  const EventsReservationContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Events Reservation Content'),
+    );
+  }
+}
+
+class MediaContent extends StatelessWidget {
+  const MediaContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Media Content'),
+    );
+  }
+}
+
+class AnnualLeavesContent extends StatelessWidget {
+  const AnnualLeavesContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Annual Leaves Content'),
+    );
+  }
+}
+
+class AboutUsContent extends StatelessWidget {
+  const AboutUsContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('About Us Content'),
+    );
+  }
+}
+
+class ContactUsContent extends StatelessWidget {
+  const ContactUsContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Contact Us Content'),
+    );
+  }
+}
