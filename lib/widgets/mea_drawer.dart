@@ -24,110 +24,222 @@ class MEADrawer extends StatelessWidget {
       child: Container(
         width: MediaQuery.of(context).size.width, // Full width drawer
         color: Colors.white,
-        child: Column(
-          children: [
-            // Drawer header with close button
-            //_buildDrawerHeader(context),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 0.0),
+          child: Column(
+            children: [
+              // Drawer menu items
+              ..._buildMenuItems(context),
 
-            // Drawer menu items
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(children: _buildMenuItems(context)),
-              ),
-            ),
+              // Add some space before the WhatsApp button
+              const SizedBox(height: 24),
 
-            // Bottom section (e.g., WhatsApp group button)
-            _buildBottomSection(context),
-          ],
+              // Bottom section (e.g., WhatsApp group button)
+              _buildBottomSection(context),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // Drawer header method removed to eliminate unused method warning
-
   List<Widget> _buildMenuItems(BuildContext context) {
-    // Add a small padding at the top
-    final List<Widget> widgets = [const SizedBox(height: 8)];
-
     // Placeholder menu items - these will be replaced with actual items later
     final menuItems = [
-      'Special Offers',
-      'Services',
-      'Cabin Sales Box',
-      'Personal Schedule',
-      'Mutual Swap',
-      'Request Form',
-      'Voting',
-      'Transport Complaint',
-      'Complaint',
-      'Insurance',
-      'Events Calendar',
-      'MECA',
-      'Annual Leaves',
-      'About Us',
-      'Contact Us',
+      {'title': 'PERSONAL SCHEDULE', 'icon': 'calendar.png', 'size': 40.0},
+      {'title': 'MUTUAL', 'icon': 'mutual.png', 'size': 40.0},
+      {'title': 'REQUEST FORM', 'icon': 'draw.png', 'size': 40.0},
+      {'title': 'VOTING', 'icon': 'vote.png', 'size': 50.0},
+      {
+        'title': 'TRANSPORT COMPLAINT',
+        'icon': 'transport-complaint.png',
+        'size': 36.0,
+      },
+      {'title': 'COMPLAINT', 'icon': 'complaint.png', 'size': 40.0},
+      {'title': 'INSURANCE', 'icon': 'insurance.png', 'size': 40.0},
+      {
+        'title': 'EVENTS RESERVATION',
+        'icon': 'events-reservation.png',
+        'size': 38.0,
+      },
+      {'title': 'MEDIA', 'icon': 'news.png', 'size': 40.0},
+      {'title': 'ANNUAL LEAVES', 'icon': 'annual-leaves.png', 'size': 40.0},
+      {'title': 'ABOUT US', 'icon': 'about-us.png', 'size': 60.0},
+      {'title': 'CONTACT US', 'icon': 'contact-us.png', 'size': 50.0},
     ];
 
-    // Add menu items to widgets list
-    widgets.addAll(
-      menuItems.map((item) {
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 24.0,
-            vertical: 4.0,
+    // Calculate number of rows needed (3 items per row)
+    final int rowCount = (menuItems.length / 3).ceil();
+    final List<Widget> rows = [];
+
+    // Add a small padding at the top
+    rows.add(const SizedBox(height: 12));
+
+    // Create rows with 3 items each
+    for (int i = 0; i < rowCount; i++) {
+      final List<Widget> rowItems = [];
+
+      // Add up to 3 items in this row
+      for (int j = 0; j < 3; j++) {
+        final int index = i * 3 + j;
+        if (index < menuItems.length) {
+          rowItems.add(
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: _buildMenuItem(
+                  context,
+                  menuItems[index]['title'] as String,
+                  menuItems[index]['icon'] as String,
+                  menuItems[index]['size'] as double,
+                ),
+              ),
+            ),
+          );
+        } else {
+          // Add empty space if we don't have enough items to fill the row
+          rowItems.add(Expanded(child: Container()));
+        }
+      }
+
+      // Add this row to our list of rows
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 20.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: rowItems,
           ),
-          dense: false,
-          title: Text(
-            item,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
+        ),
+      );
+    }
+
+    return rows;
+  }
+
+  Widget _buildMenuItem(
+    BuildContext context,
+    String title,
+    String iconName,
+    double iconSize,
+  ) {
+    return GestureDetector(
+      onTap: () {
+        if (onMenuItemTap != null) {
+          onMenuItemTap!(title);
+        }
+        // Close the drawer
+        if (onClose != null) {
+          onClose!();
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Square container with gradient background
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Calculate the available width for the square
+              final availableWidth = constraints.maxWidth;
+
+              return Container(
+                width:
+                    availableWidth * 0.7, // Reduce width to create more spacing
+                height:
+                    availableWidth *
+                    0.7, // Same as width to ensure square shape
+                margin: const EdgeInsets.all(6.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20.0),
+                  gradient: const LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    stops: [0.1, 1.0], // Start gradient at 10% from bottom
+                    colors: [
+                      Color(0xFF98BBE4), // Light blue at bottom
+                      Color(0xFF223263), // Dark blue at top
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: Image.asset(
+                    'assets/icons/$iconName',
+                    width: iconSize,
+                    height: iconSize,
+                    color: Colors.white,
+                  ),
+                ),
+              );
+            },
+          ),
+
+          // Text below the image
+          const SizedBox(height: 8),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 0.0),
+            height: 30, // Fixed height for text container
+            child: Center(
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                  height: 1.2,
+                ),
+              ),
             ),
           ),
-          onTap: () {
-            if (onMenuItemTap != null) {
-              onMenuItemTap!(item);
-            }
-            // Close the drawer
-            if (onClose != null) {
-              onClose!();
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        );
-      }).toList(),
+        ],
+      ),
     );
-
-    return widgets;
   }
 
   Widget _buildBottomSection(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: ElevatedButton.icon(
-        icon: Icon(Icons.chat, color: Colors.white),
-        label: Text(
-          'JOIN OUR WHATSAPP GROUP',
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          child: Center(
+            child: ElevatedButton.icon(
+              icon: Image.asset(
+                'assets/icons/whatsapp.png',
+                width: 24,
+                height: 24,
+                color: Colors.white,
+              ),
+              label: Text(
+                'JOIN OUR WHATSAPP GROUP',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.normal,
+                  color: Colors.white,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF33A93E),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 12.0,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+              ),
+              onPressed: () {
+                // WhatsApp group join logic will be implemented later
+              },
+            ),
           ),
         ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
-          padding: const EdgeInsets.symmetric(vertical: 12.0),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.0),
-          ),
-        ),
-        onPressed: () {
-          // WhatsApp group join logic will be implemented later
-        },
-      ),
+        // Add spacer at the bottom
+        const SizedBox(height: 40),
+      ],
     );
   }
 }

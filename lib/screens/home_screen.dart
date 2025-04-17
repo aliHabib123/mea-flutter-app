@@ -81,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _logout() async {
     // Store the context before any async operations
     final currentContext = context;
-    
+
     final shouldLogout =
         await showDialog<bool>(
           context: currentContext,
@@ -124,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen>
     setState(() {
       _isLoading = true;
     });
-    
+
     // Show a loading overlay
     if (mounted) {
       showDialog(
@@ -152,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen>
 
       // After async operation, check if widget is still mounted
       if (!mounted) return;
-      
+
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -163,18 +163,18 @@ class _HomeScreenState extends State<HomeScreen>
     } catch (e) {
       // After async operation, check if widget is still mounted
       if (!mounted) return;
-      
+
       // Close loading dialog in case of error
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error logging out: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
       return; // Exit early on error
     }
-    
+
     // After async operation, check if widget is still mounted
     if (!mounted) return;
-    
+
     // Close loading dialog
     Navigator.of(context).pop();
 
@@ -394,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildInfoRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
