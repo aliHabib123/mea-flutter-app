@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
@@ -108,17 +109,15 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
                   child: AnimatedIcon(
                     icon: AnimatedIcons.menu_close,
                     progress: _animationController,
-                    color: Colors.red,
-                    size: widget.isHomeScreen ? 40 : 28, // Larger icon for home screen
+                    color: AppTheme.meaRed,
+                    size: 40, // Consistent large icon size for all screens
                   ),
                 ),
                 onSearch: widget.onSearch,
               ),
 
               // Main content
-              Expanded(
-                child: widget.child,
-              ),
+              Expanded(child: widget.child),
             ],
           ),
 

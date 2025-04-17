@@ -175,12 +175,15 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
   }
 
   Widget _buildTitle() {
-    return Text(
-      widget.title ?? 'SPECIAL OFFERS',
-      style: GoogleFonts.poppins(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: Colors.black,
+    return Padding(
+      padding: const EdgeInsets.only(left: 12.0),
+      child: Text(
+        widget.title ?? 'SPECIAL OFFERS',
+        style: GoogleFonts.poppins(
+          fontSize: 18,
+          fontWeight: FontWeight.w500, // Medium weight
+          color: Colors.black,
+        ),
       ),
     );
   }
