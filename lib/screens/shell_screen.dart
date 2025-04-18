@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account_screen.dart';
+import 'package:mea_mobile/screens/offers_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
@@ -76,6 +77,9 @@ class _ShellScreenState extends State<ShellScreen>
       // Map bottom nav index to routes if needed
       if (index == 0) {
         _navigateTo('/home');
+      } else if (index == 2) {
+        // Offers tab - no route change, just update the selected index
+        // The offers screen will be shown directly in the content area
       } else if (index == 4) {
         // Account tab - no route change, just update the selected index
         // The account screen will be shown directly in the content area
@@ -140,6 +144,12 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   String _getScreenTitle() {
+    // Check if offers tab is selected
+    if (_selectedIndex == 2) {
+      return 'SPECIAL OFFERS';
+    }
+    
+    // Otherwise, get title based on route
     switch (_currentRoute) {
       case '/home':
         return '';
@@ -173,6 +183,12 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   bool _isHomeScreen() {
+    // Return false for offers tab to show it as an internal page
+    if (_selectedIndex == 2) {
+      return false;
+    }
+    
+    // Otherwise, check if current route is home
     return _currentRoute == '/home';
   }
 
@@ -183,6 +199,11 @@ class _ShellScreenState extends State<ShellScreen>
         user: _user,
         onLogout: _handleLogout,
       );
+    }
+    
+    // Check if offers tab is selected
+    if (_selectedIndex == 2) {
+      return const OffersScreen();
     }
     
     // Otherwise, show screen based on current route
