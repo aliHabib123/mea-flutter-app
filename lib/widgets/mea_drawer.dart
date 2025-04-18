@@ -172,13 +172,19 @@ class MEADrawer extends StatelessWidget {
           onClose!();
         }
         
-        // Notify parent about the menu item tap
+        // Log which menu item was clicked for debugging
+        print('Drawer item clicked: ${item['title']}');
+        
+        // Navigate directly using pushReplacementNamed to prevent stack buildup
+        if (item.containsKey('route')) {
+          print('Navigating directly to: ${item['route']}');
+          Navigator.of(context).pushReplacementNamed(item['route']);
+        }
+        
+        // Also notify parent about the menu item tap for backward compatibility
         if (onMenuItemTap != null) {
           onMenuItemTap!(item['title']);
         }
-        
-        // Note: Navigation is now handled by the parent ShellScreen
-        // No need to call Navigator.pushNamed here
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

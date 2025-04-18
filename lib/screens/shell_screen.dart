@@ -155,6 +155,7 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   void _navigateTo(String route) {
+    // First update the state
     setState(() {
       _currentRoute = route;
       _isMenuOpen = false;
@@ -164,12 +165,23 @@ class _ShellScreenState extends State<ShellScreen>
       // This ensures the account screen content doesn't remain visible
       if (route == '/home') {
         _selectedIndex = 0; // Home tab
+      } else if (route.contains('offers')) {
+        _selectedIndex = 2; // Offers tab
+      } else if (route.contains('services')) {
+        _selectedIndex = 3; // Services tab
+      } else if (route.contains('account')) {
+        _selectedIndex = 4; // Account tab
       } else {
         // For all other routes, reset to no bottom tab selected
         // This prevents the account screen from showing when it shouldn't
         _selectedIndex = -1;
       }
     });
+    
+    // Then use pushReplacementNamed to navigate to the route
+    // This prevents navigation stack buildup
+    print('Navigating to route: $route with pushReplacementNamed');
+    Navigator.of(context).pushReplacementNamed(route);
   }
 
   String _getScreenTitle() {

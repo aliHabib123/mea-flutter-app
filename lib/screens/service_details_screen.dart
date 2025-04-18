@@ -242,13 +242,13 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
                 },
                 child: MEADrawer(
                   user: _user,
-                  onMenuItemTap: (title) {
-                    // Handle menu item tap
+                  // No need to provide onMenuItemTap callback - let the drawer handle navigation directly
+                  // The MEADrawer will use pushReplacementNamed to navigate directly to the route
+                  onClose: () {
                     setState(() {
                       _isMenuOpen = false;
                       _animationController.reverse();
                     });
-                    Navigator.pop(context);
                   },
                 ),
               ),
