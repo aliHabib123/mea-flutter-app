@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
@@ -392,7 +393,7 @@ class _OffersScreenState extends State<OffersScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: ElevatedButton(
-                    onPressed: () => _showRedeemDialog(offer),
+                    onPressed: () => _navigateToOfferDetails(context, offer),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaRed,
                       foregroundColor: Colors.white,
@@ -620,34 +621,12 @@ class _OffersScreenState extends State<OffersScreen> {
     return Color(int.parse(buffer.toString(), radix: 16));
   }
 
-  void _showRedeemDialog(OfferModel offer) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Book Offer'),
-            content: Text('Would you like to book ${offer.title}?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('CANCEL'),
-              ),
-              TextButton(
-                onPressed: () {
-                  // TODO: Implement booking functionality
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('${offer.title} booked successfully!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                },
-                style: TextButton.styleFrom(foregroundColor: AppTheme.meaRed),
-                child: const Text('BOOK'),
-              ),
-            ],
-          ),
+  void _navigateToOfferDetails(BuildContext context, OfferModel offer) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OfferDetailsScreen(offer: offer),
+      ),
     );
   }
 }

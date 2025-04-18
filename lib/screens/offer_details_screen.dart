@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class OfferDetailsScreen extends StatefulWidget {
+  final OfferModel offer;
+
+  const OfferDetailsScreen({
+    super.key,
+    required this.offer,
+  });
+
+  @override
+  State<OfferDetailsScreen> createState() => _OfferDetailsScreenState();
+}
+
+class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
+  bool _isExpanded = false;
+  int _maxLines = 5;
+  bool _showReadMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check if text is likely to need a read more button
+    // This is a simple heuristic - if the text is longer than 300 characters
+    // or has more than 5 lines, show the read more button
+    if (widget.offer.text.length > 300 || widget.offer.text.split('\n').length > _maxLines) {
+      setState(() {
+        _showReadMore = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Offer Details'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top spacing
+            const SizedBox(height: 40),
+            // Offer image with badge and logo
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Image with padding
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      widget.offer.imageUrl,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 200,
+                          width: double.infinity,
+                          color: Colors.grey[300],
+                          child: const Center(
+                            child: Icon(Icons.image_not_supported, size: 50),
+                          ),
+                        );
+                      },
+                  ),
+                ),
+              ),
+                
+                // Badge on top left
+                if (widget.offer.badgeText.isNotEmpty)
+                  Positioned(
+                    top: 30,
+                    left: 30,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _hexToColor(widget.offer.badgeBgColor),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        widget.offer.badgeText,
+                        style: TextStyle(
+                          color: _hexToColor(widget.offer.badgeTextColor),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                // Company logo on top right
+                Positioned(
+                  top: -20,
+                  right: 30,
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    child: Image.network(
+                      widget.offer.companyLogoUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Center(
+                          child: Icon(Icons.business, size: 36),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            
+            // Content padding
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 16.0), // Increased top padding
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.offer.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  // Company name and location
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Name: ',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                        ),
+                        TextSpan(
+                          text: widget.offer.companyName,
+                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Location: ',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                        ),
+                        TextSpan(
+                          text: widget.offer.companyLocation,
+                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (widget.offer.companyPhone.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: RichText(
+                        text: TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: 'Phone: ',
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                            ),
+                            TextSpan(
+                              text: widget.offer.companyPhone,
+                              style: const TextStyle(fontSize: 14, color: Colors.black),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Offer description with read more functionality
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.offer.text,
+                        maxLines: _isExpanded ? null : _maxLines,
+                        overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF666666)),
+                      ),
+                      if (_showReadMore)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _isExpanded = !_isExpanded;
+                              });
+                            },
+                            child: Text(
+                              _isExpanded ? 'Read Less' : 'Read More',
+                              style: TextStyle(
+                                color: AppTheme.meaRed,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  const Divider(thickness: 1),
+                  const SizedBox(height: 16),
+                  
+                  // Book Now section title
+                  const Text(
+                    'Ready to Book?',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  // Book Now description
+                  const Text(
+                    'Contact the company directly via WhatsApp to book this offer.',
+                    style: TextStyle(fontSize: 12, height: 1.4),
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Book Now button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: () => _openWhatsApp(widget.offer.companyPhone),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('BOOK NOW'),
+                    ),
+                  ),
+                  
+                  // Bottom padding
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  // Removed _buildInfoRow method as it's no longer needed
+  
+  void _openWhatsApp(String phoneNumber) async {
+    try {
+      // Remove any non-numeric characters from the phone number
+      final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+      
+      if (cleanPhone.isEmpty) {
+        // Show error if phone number is empty
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid phone number')),
+        );
+        return;
+      }
+      
+      // Create WhatsApp URL
+      final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone');
+      
+      // Launch WhatsApp
+      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalApplication)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open WhatsApp')),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error launching WhatsApp: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error opening WhatsApp')),
+      );
+    }
+  }
+  
+  // Helper function to convert hex color string to Color
+  Color _hexToColor(String hexColor) {
+    hexColor = hexColor.replaceAll('#', '');
+    if (hexColor.length == 6) {
+      hexColor = 'FF$hexColor';
+    }
+    return Color(int.parse(hexColor, radix: 16));
+  }
+}
