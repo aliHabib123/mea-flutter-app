@@ -1,0 +1,316 @@
+import 'package:flutter/material.dart';
+import 'package:mea_mobile/models/service_model.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class ServiceDetailScreen extends StatefulWidget {
+  final ServiceModel service;
+
+  const ServiceDetailScreen({
+    super.key,
+    required this.service,
+  });
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  bool _isExpanded = false;
+  int _maxLines = 5;
+  bool _showReadMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check if text is likely to need a read more button
+    // This is a simple heuristic - if the text is longer than 300 characters
+    // or has more than 5 lines, show the read more button
+    if (widget.service.text.length > 300 || widget.service.text.split('\n').length > _maxLines) {
+      setState(() {
+        _showReadMore = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Service Details'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top spacing
+            const SizedBox(height: 40),
+            
+            // Centered circular image
+            Center(
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: widget.service.imageUrl.isNotEmpty
+                      ? Image.network(
+                          widget.service.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 50,
+                              ),
+                            );
+                          },
+                        )
+                      : Container(
+                          color: Colors.grey[300],
+                          child: const Icon(
+                            Icons.image_not_supported,
+                            color: Colors.grey,
+                            size: 50,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            
+            // Rating stars
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ...List.generate(5, (index) {
+                      return Icon(
+                        index < widget.service.rating.floor()
+                            ? Icons.star
+                            : index < widget.service.rating
+                                ? Icons.star_half
+                                : Icons.star_border,
+                        color: Colors.amber,
+                        size: 24,
+                      );
+                    }),
+                    const SizedBox(width: 8),
+                    Text(
+                      widget.service.rating.toString(),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            
+            // Content padding
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Service title
+                  Text(
+                    widget.service.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  // Company name
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Name: ',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                        ),
+                        TextSpan(
+                          text: widget.service.companyName,
+                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  
+                  // Company location
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Location: ',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                        ),
+                        TextSpan(
+                          text: widget.service.companyLocation,
+                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Company phone
+                  if (widget.service.companyPhone.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: GestureDetector(
+                        onTap: () => _openWhatsApp(widget.service.companyPhone),
+                        child: RichText(
+                          text: TextSpan(
+                            children: [
+                              const TextSpan(
+                                text: 'Phone: ',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                              ),
+                              TextSpan(
+                                text: widget.service.companyPhone,
+                                style: const TextStyle(fontSize: 14, color: Colors.blue, decoration: TextDecoration.underline),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Service text with read more functionality
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.service.text,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
+                        maxLines: _isExpanded ? null : _maxLines,
+                        overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                      ),
+                      if (_showReadMore)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _isExpanded = !_isExpanded;
+                              });
+                            },
+                            child: Text(
+                              _isExpanded ? 'Read Less' : 'Read More',
+                              style: TextStyle(
+                                color: AppTheme.meaRed,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  const Divider(thickness: 1),
+                  const SizedBox(height: 16),
+                  
+                  // Request section title
+                  const Text(
+                    'Ready to Request?',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  // Request description
+                  const Text(
+                    'Contact the service provider directly via WhatsApp to request this service.',
+                    style: TextStyle(fontSize: 12, height: 1.4),
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Request button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: () => _openWhatsApp(widget.service.companyPhone),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        'Request a Service',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  void _openWhatsApp(String phoneNumber) async {
+    try {
+      // Remove any non-numeric characters from the phone number
+      final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+      
+      if (cleanPhone.isEmpty) {
+        // Show error if phone number is empty
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid phone number')),
+        );
+        return;
+      }
+      
+      // Create WhatsApp URL
+      final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone');
+      
+      // Launch WhatsApp
+      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalApplication)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open WhatsApp')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+}

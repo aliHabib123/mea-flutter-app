@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/models/service_model.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/screens/service_detail_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/services/service_details_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -9,7 +10,6 @@ import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class ServiceDetailsScreen extends StatefulWidget {
   final ServiceCategoryModel category;
@@ -118,21 +118,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
     }
   }
 
-  Future<void> _callServiceProvider(String phoneNumber) async {
-    final Uri uri = Uri.parse('tel:$phoneNumber');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not launch phone call'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +312,15 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
           margin: const EdgeInsets.only(bottom: 8),
           child: GestureDetector(
             onTap: () {
-              _showServiceDetails(service);
+              // Navigate to service detail screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailScreen(
+                    service: service,
+                  ),
+                ),
+              );
             },
             child: Container(
               decoration: BoxDecoration(
@@ -384,227 +378,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
     );
   }
 
-  void _showServiceDetails(ServiceModel service) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          maxChildSize: 0.9,
-          minChildSize: 0.5,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Service image
-                    Center(
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              spreadRadius: 0.5,
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: service.imageUrl.isNotEmpty
-                              ? Image.network(
-                                  service.imageUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Container(
-                                      color: Colors.grey[300],
-                                      child: const Icon(
-                                        Icons.image_not_supported,
-                                        color: Colors.grey,
-                                        size: 40,
-                                      ),
-                                    );
-                                  },
-                                )
-                              : Container(
-                                  color: Colors.grey[300],
-                                  child: const Icon(
-                                    Icons.image_not_supported,
-                                    color: Colors.grey,
-                                    size: 40,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    
-                    // Service title
-                    Center(
-                      child: Text(
-                        service.title,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.meaGreen,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    
-                    // Rating
-                    Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.star,
-                            color: Colors.amber,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            service.rating.toString(),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    
-                    // Service description
-                    Text(
-                      service.text,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    
-                    // Company information
-                    const Text(
-                      'Service Provider',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.meaGreen,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    
-                    // Company name
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.business,
-                          size: 20,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            service.companyName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    
-                    // Company location
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on,
-                          size: 20,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            service.companyLocation,
-                            style: const TextStyle(
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    
-                    // Company phone
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.phone,
-                          size: 20,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            service.companyPhone,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.blue,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    
-                    // Call button
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          _callServiceProvider(service.companyPhone);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.meaGreen,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Call Service Provider',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+
 
   Widget _buildLoadingState() {
     return _buildServicesSkeleton();
