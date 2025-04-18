@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/screens/account_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
@@ -65,12 +66,59 @@ class _ShellScreenState extends State<ShellScreen>
   void _onBottomNavItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
+      
+      // Close drawer if open for any tab selection
+      if (_isMenuOpen) {
+        _isMenuOpen = false;
+        _animationController.reverse();
+      }
+      
       // Map bottom nav index to routes if needed
       if (index == 0) {
         _navigateTo('/home');
+      } else if (index == 4) {
+        // Account tab - no route change, just update the selected index
+        // The account screen will be shown directly in the content area
       }
       // Add other bottom nav mappings as needed
     });
+  }
+  
+  // Handle logout
+  Future<void> _handleLogout() async {
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(
+          color: AppTheme.meaRed,
+        ),
+      ),
+    );
+
+    try {
+      // Perform logout
+      await _authService.logout();
+      
+      // After async operation, check if widget is still mounted
+      if (!mounted) return;
+      
+      // Close loading dialog
+      Navigator.of(context).pop();
+      
+      // Navigate back to landing screen
+      Navigator.of(context).pushReplacementNamed('/');
+    } catch (e) {
+      // Handle logout error
+      if (!mounted) return;
+      
+      // Close loading dialog
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error logging out: $e')));
+    }
   }
 
   void _navigateTo(String route) {
@@ -78,6 +126,16 @@ class _ShellScreenState extends State<ShellScreen>
       _currentRoute = route;
       _isMenuOpen = false;
       _animationController.reverse();
+      
+      // Reset selected index when navigating to a non-account screen
+      // This ensures the account screen content doesn't remain visible
+      if (route == '/home') {
+        _selectedIndex = 0; // Home tab
+      } else {
+        // For all other routes, reset to no bottom tab selected
+        // This prevents the account screen from showing when it shouldn't
+        _selectedIndex = -1;
+      }
     });
   }
 
@@ -119,6 +177,15 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   Widget _buildCurrentScreen() {
+    // Check if account tab is selected
+    if (_selectedIndex == 4) {
+      return AccountScreen(
+        user: _user,
+        onLogout: _handleLogout,
+      );
+    }
+    
+    // Otherwise, show screen based on current route
     // Import screens as needed when implementing actual content
     // For now, we'll use placeholder content
     switch (_currentRoute) {
