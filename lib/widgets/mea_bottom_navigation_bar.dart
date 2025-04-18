@@ -288,7 +288,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
           Positioned(
             left: 0,
             right: 0,
-            top: -30,
+            top: -50,
             child: GestureDetector(
               onTap: () => widget.onItemTapped(2),
               child: Container(

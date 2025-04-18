@@ -97,7 +97,7 @@ class AppIcons {
     Color? color,
     bool isActive = false,
   }) {
-    return svg('offers', size: 32.0, color: color, isBottomBar: true);
+    return svg('offers', size: size, color: color, isBottomBar: true);
   }
 
   static Widget bottomBarSettings({

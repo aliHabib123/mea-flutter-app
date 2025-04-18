@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/service_category_model.dart';
+import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
@@ -90,13 +91,96 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildLoadingState() {
-    return SizedBox(
-      height: 400,
-      child: Center(
-        child: CircularProgressIndicator(
-          color: AppTheme.meaGreen,
-        ),
+    return _buildServiceCategoriesSkeleton();
+  }
+  
+  // Skeleton loading for service categories
+  Widget _buildServiceCategoriesSkeleton() {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Banner image skeleton
+          Container(
+            width: double.infinity,
+            height: 200,
+            color: Colors.grey[300],
+            child: _buildShimmerEffect(),
+          ),
+          
+          // Grid skeleton
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 20,
+                childAspectRatio: 0.75,
+              ),
+              itemCount: 9, // Show 9 skeleton items (3 rows)
+              itemBuilder: (context, index) {
+                return _buildServiceCategorySkeletonItem();
+              },
+            ),
+          ),
+        ],
       ),
+    );
+  }
+  
+  Widget _buildServiceCategorySkeletonItem() {
+    return Column(
+      children: [
+        // Circular image skeleton
+        Container(
+          height: 90,
+          width: 90,
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.grey[300],
+          ),
+          child: _buildShimmerEffect(),
+        ),
+        
+        // Text skeleton
+        Container(
+          height: 12,
+          width: 60,
+          decoration: BoxDecoration(
+            color: Colors.grey[300],
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: _buildShimmerEffect(),
+        ),
+        const SizedBox(height: 5),
+      ],
+    );
+  }
+  
+  // Create a simple shimmer effect using animated opacity
+  Widget _buildShimmerEffect() {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.5, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Container(
+            color: Colors.white.withOpacity(0.3),
+          ),
+        );
+      },
+      onEnd: () {
+        // Restart the animation by forcing a rebuild
+        if (mounted) {
+          setState(() {});
+        }
+      },
     );
   }
 
@@ -203,11 +287,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
           margin: const EdgeInsets.only(bottom: 8), // Moderate margin below the circle
           child: GestureDetector(
             onTap: () {
-              // TODO: Navigate to service details
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Selected: ${category.name}'),
-                  duration: const Duration(seconds: 1),
+              // Navigate to service details screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailsScreen(
+                    category: category,
+                  ),
                 ),
               );
             },
