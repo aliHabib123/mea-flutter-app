@@ -47,6 +47,28 @@ class _ShellScreenState extends State<ShellScreen>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+    
+    // Check for tab index in route arguments after the first frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args != null && args is int) {
+        // Set the selected index from the arguments
+        setState(() {
+          _selectedIndex = args;
+          
+          // Update the current route based on the selected tab
+          if (args == 0) {
+            _currentRoute = '/home';
+          } else if (args == 2) {
+            _currentRoute = '/offers';
+          } else if (args == 3) {
+            _currentRoute = '/services';
+          } else if (args == 4) {
+            _currentRoute = '/account';
+          }
+        });
+      }
+    });
   }
 
   @override
@@ -79,14 +101,17 @@ class _ShellScreenState extends State<ShellScreen>
       if (index == 0) {
         _navigateTo('/home');
       } else if (index == 2) {
-        // Offers tab - no route change, just update the selected index
-        // The offers screen will be shown directly in the content area
+        // Offers tab - update the selected index and show the offers screen directly
+        print('Offers tab clicked');
+        // No need to navigate, the _buildCurrentScreen method will show OffersScreen
       } else if (index == 3) {
-        // Services tab - no route change, just update the selected index
-        // The services screen will be shown directly in the content area
+        // Services tab - update the selected index and show the services screen directly
+        print('Services tab clicked');
+        // No need to navigate, the _buildCurrentScreen method will show ServicesScreen
       } else if (index == 4) {
-        // Account tab - no route change, just update the selected index
-        // The account screen will be shown directly in the content area
+        // Account tab - update the selected index and show the account screen directly
+        print('Account tab clicked');
+        // No need to navigate, the _buildCurrentScreen method will show AccountScreen
       }
       // Add other bottom nav mappings as needed
     });

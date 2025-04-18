@@ -110,10 +110,11 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
+    // Create a taller container to ensure the overflow area is included in the touch area
     return SizedBox(
-      height: 90, // Taller container to accommodate the protruding button
+      height: 140, // Increased height to include the overflowed button
       child: Stack(
-        clipBehavior: Clip.none,
+        clipBehavior: Clip.none, // Allow overflow
         children: [
           // Bottom part with white background (actual navigation bar)
           Positioned(
@@ -121,7 +122,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 90, // Increased navigation bar height
+              height: 90, // Navigation bar height
               decoration: BoxDecoration(
                 color: AppTheme.meaGrey,
                 boxShadow: [
@@ -150,6 +151,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
+                              print('Home tab clicked');
                               widget.onItemTapped(0);
                               // Navigation is now handled by the parent ShellScreen
                             },
@@ -187,7 +189,10 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                         Expanded(
                           flex: 4,
                           child: GestureDetector(
-                            onTap: () => widget.onItemTapped(1),
+                            onTap: () {
+                              print('Explore tab clicked');
+                              widget.onItemTapped(1);
+                            },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -217,7 +222,10 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                         Expanded(
                           flex: 4,
                           child: GestureDetector(
-                            onTap: () => widget.onItemTapped(3),
+                            onTap: () {
+                              print('Services tab clicked');
+                              widget.onItemTapped(3);
+                            },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -252,7 +260,10 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                         Expanded(
                           flex: 4,
                           child: GestureDetector(
-                            onTap: () => widget.onItemTapped(4),
+                            onTap: () {
+                              print('Account tab clicked');
+                              widget.onItemTapped(4);
+                            },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -284,25 +295,36 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
               ),
             ),
           ),
-          // Center button (Offers)
+          // Center button (Offers) - Make it fully clickable while maintaining overflow
           Positioned(
             left: 0,
             right: 0,
-            top: -50,
-            child: GestureDetector(
-              onTap: () => widget.onItemTapped(2),
-              child: Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: AppTheme.meaRed,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: AppIcons.bottomBarOffers(
-                    color: AppTheme.meaYellow,
-                    size: 50,
-                    isActive: widget.selectedIndex == 2,
+            top: 0, // Position at the top of our taller container
+            child: Center(
+              child: Material(
+                color: Colors.transparent, // Important for touch events
+                child: InkWell( // Using InkWell instead of GestureDetector for better touch response
+                  borderRadius: BorderRadius.circular(45), // Match the circle radius
+                  splashColor: Colors.transparent, // No splash effect
+                  highlightColor: Colors.transparent, // No highlight effect
+                  onTap: () {
+                    print('Offers tab (center button) clicked');
+                    widget.onItemTapped(2);
+                  },
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      color: AppTheme.meaRed,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: AppIcons.bottomBarOffers(
+                        color: AppTheme.meaYellow,
+                        size: 50,
+                        isActive: widget.selectedIndex == 2,
+                      ),
+                    ),
                   ),
                 ),
               ),

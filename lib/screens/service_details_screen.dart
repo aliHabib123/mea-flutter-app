@@ -14,16 +14,14 @@ import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 class ServiceDetailsScreen extends StatefulWidget {
   final ServiceCategoryModel category;
 
-  const ServiceDetailsScreen({
-    super.key,
-    required this.category,
-  });
+  const ServiceDetailsScreen({super.key, required this.category});
 
   @override
   State<ServiceDetailsScreen> createState() => _ServiceDetailsScreenState();
 }
 
-class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with SingleTickerProviderStateMixin {
+class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
+    with SingleTickerProviderStateMixin {
   final ServiceDetailsService _serviceDetailsService = ServiceDetailsService();
   final AuthService _authService = AuthService();
   UserModel? _user;
@@ -41,20 +39,20 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
     super.initState();
     _loadServices();
     _loadUserData();
-    
+
     // Initialize animation controller for burger to X transition
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _loadUserData() async {
     final user = await _authService.getCurrentUser();
     if (mounted) {
@@ -96,7 +94,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
         _isLoading = false;
         _hasError = true;
       });
-      
+
       // Show error message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -118,8 +116,6 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,9 +128,24 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
       bottomNavigationBar: MEABottomNavigationBar(
         selectedIndex: 3, // Services tab
         onItemTapped: (index) {
-          // Handle navigation if needed
-          if (index != 3) {
+          if (index == 3) {
+            // If services tab is clicked while already on services list,
+            // go back to the services category page
             Navigator.pop(context);
+          } else if (index == 2) {
+            // For Offers tab, navigate to the shell screen with the Offers tab selected
+            Navigator.pushReplacementNamed(
+              context,
+              '/home',
+              arguments: 2, // Pass the Offers tab index
+            );
+          } else {
+            // For other tabs, navigate to the shell screen with the appropriate tab selected
+            Navigator.pushReplacementNamed(
+              context,
+              '/home',
+              arguments: index, // Pass the selected tab index
+            );
           }
         },
       ),
@@ -180,40 +191,39 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
                   children: [
                     // Show either loading state or content
                     _isLoading && _services.isEmpty
-                        ? Expanded(
-                            child: _buildLoadingState(),
-                          )
+                        ? Expanded(child: _buildLoadingState())
                         : Expanded(
-                            child: Column(
-                              children: [
-                                // Banner image - only show when not loading
-                                Image.asset(
-                                  'assets/images/service.jpg',
-                                  width: double.infinity,
-                                  height: 200,
-                                  fit: BoxFit.cover,
+                          child: Column(
+                            children: [
+                              // Banner image - only show when not loading
+                              Image.asset(
+                                'assets/images/service.jpg',
+                                width: double.infinity,
+                                height: 200,
+                                fit: BoxFit.cover,
+                              ),
+
+                              // Services list with refresh indicator
+                              Expanded(
+                                child: RefreshIndicator(
+                                  onRefresh: () => _loadServices(refresh: true),
+                                  child:
+                                      _hasError && _services.isEmpty
+                                          ? _buildErrorState()
+                                          : _services.isEmpty
+                                          ? _buildEmptyState()
+                                          : _buildServicesGridView(),
                                 ),
-                                
-                                // Services list with refresh indicator
-                                Expanded(
-                                  child: RefreshIndicator(
-                                    onRefresh: () => _loadServices(refresh: true),
-                                    child: _hasError && _services.isEmpty
-                                        ? _buildErrorState()
-                                        : _services.isEmpty
-                                            ? _buildEmptyState()
-                                            : _buildServicesGridView(),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
+                        ),
                   ],
                 ),
               ),
             ],
           ),
-          
+
           // Sliding panel (custom drawer)
           if (_isMenuOpen)
             Positioned(
@@ -263,18 +273,15 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               // Services grid
               _buildServicesGrid(),
-              
+
               // Loading indicator at the bottom when loading more data
               if (_isLoading && _services.isNotEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16.0),
                   child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppTheme.meaRed,
-                    ),
+                    child: CircularProgressIndicator(color: AppTheme.meaRed),
                   ),
                 ),
             ],
@@ -312,13 +319,11 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
           margin: const EdgeInsets.only(bottom: 8),
           child: GestureDetector(
             onTap: () {
-              // Navigate to service detail screen
-              Navigator.push(
+              // Navigate to service detail screen using pushReplacement
+              Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ServiceDetailScreen(
-                    service: service,
-                  ),
+                  builder: (context) => ServiceDetailScreen(service: service),
                 ),
               );
             },
@@ -334,29 +339,30 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
                 ],
               ),
               child: ClipOval(
-                child: (service.imageUrl.isNotEmpty)
-                  ? Image.network(
-                      service.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
+                child:
+                    (service.imageUrl.isNotEmpty)
+                        ? Image.network(
+                          service.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 24,
+                              ),
+                            );
+                          },
+                        )
+                        : Container(
                           color: Colors.grey[300],
                           child: const Icon(
                             Icons.image_not_supported,
                             color: Colors.grey,
                             size: 24,
                           ),
-                        );
-                      },
-                    )
-                  : Container(
-                      color: Colors.grey[300],
-                      child: const Icon(
-                        Icons.image_not_supported,
-                        color: Colors.grey,
-                        size: 24,
-                      ),
-                    ),
+                        ),
               ),
             ),
           ),
@@ -364,10 +370,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
         // Company name
         Text(
           service.companyName,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -378,12 +381,10 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
     );
   }
 
-
-
   Widget _buildLoadingState() {
     return _buildServicesSkeleton();
   }
-  
+
   // Skeleton loading for services
   Widget _buildServicesSkeleton() {
     return SingleChildScrollView(
@@ -398,7 +399,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
             color: Colors.grey[300],
             child: _buildShimmerEffect(),
           ),
-          
+
           // Title skeleton
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -412,7 +413,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
               child: _buildShimmerEffect(),
             ),
           ),
-          
+
           // Grid skeleton
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -435,7 +436,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
       ),
     );
   }
-  
+
   Widget _buildServiceSkeletonItem() {
     return Column(
       children: [
@@ -450,7 +451,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
           ),
           child: _buildShimmerEffect(),
         ),
-        
+
         // Company name skeleton (slightly wider for company names)
         Container(
           height: 12,
@@ -465,7 +466,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
       ],
     );
   }
-  
+
   // Create a simple shimmer effect using animated opacity
   Widget _buildShimmerEffect() {
     return TweenAnimationBuilder<double>(
@@ -474,9 +475,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(
-            color: Colors.white.withOpacity(0.3),
-          ),
+          child: Container(color: Colors.white.withOpacity(0.3)),
         );
       },
       onEnd: () {
@@ -495,27 +494,17 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 60,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 60),
             const SizedBox(height: 16),
             const Text(
               'Failed to load services',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             const Text(
               'Please check your internet connection and try again',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -540,27 +529,17 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> with Single
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.info_outline,
-              color: Colors.grey,
-              size: 60,
-            ),
+            const Icon(Icons.info_outline, color: Colors.grey, size: 60),
             const SizedBox(height: 16),
             const Text(
               'No services found',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               'There are no services available in ${widget.category.name} category',
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
