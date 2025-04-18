@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account_screen.dart';
 import 'package:mea_mobile/screens/offers_screen.dart';
+import 'package:mea_mobile/screens/services_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
@@ -80,6 +81,9 @@ class _ShellScreenState extends State<ShellScreen>
       } else if (index == 2) {
         // Offers tab - no route change, just update the selected index
         // The offers screen will be shown directly in the content area
+      } else if (index == 3) {
+        // Services tab - no route change, just update the selected index
+        // The services screen will be shown directly in the content area
       } else if (index == 4) {
         // Account tab - no route change, just update the selected index
         // The account screen will be shown directly in the content area
@@ -149,6 +153,11 @@ class _ShellScreenState extends State<ShellScreen>
       return 'SPECIAL OFFERS';
     }
     
+    // Check if services tab is selected
+    if (_selectedIndex == 3) {
+      return 'SERVICES';
+    }
+    
     // Otherwise, get title based on route
     switch (_currentRoute) {
       case '/home':
@@ -183,8 +192,8 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   bool _isHomeScreen() {
-    // Return false for offers tab to show it as an internal page
-    if (_selectedIndex == 2) {
+    // Return false for offers and services tabs to show them as internal pages
+    if (_selectedIndex == 2 || _selectedIndex == 3) {
       return false;
     }
     
@@ -204,6 +213,11 @@ class _ShellScreenState extends State<ShellScreen>
     // Check if offers tab is selected
     if (_selectedIndex == 2) {
       return const OffersScreen();
+    }
+    
+    // Check if services tab is selected
+    if (_selectedIndex == 3) {
+      return const ServicesScreen();
     }
     
     // Otherwise, show screen based on current route
