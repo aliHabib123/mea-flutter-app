@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -118,9 +119,33 @@ class _OffersScreenState extends State<OffersScreen> {
       _activeCategoryId = categoryId;
       _offers = [];
       _currentPage = 1;
+      _isLoading = true; // Show loading state when changing category
     });
 
     _loadData();
+  }
+
+  // Shimmer effect for skeleton loading
+  Widget _buildShimmerEffect() {
+    // Create a simple shimmer effect using animated opacity
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.5, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Container(
+            color: Colors.white.withOpacity(0.3),
+          ),
+        );
+      },
+      onEnd: () {
+        // Restart the animation by forcing a rebuild
+        if (mounted) {
+          setState(() {});
+        }
+      },
+    );
   }
 
   @override
@@ -149,6 +174,11 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Widget _buildCategoryFilters() {
+    // Show skeleton loading when categories are loading
+    if (_isLoading && _categories.isEmpty) {
+      return _buildCategorySkeleton();
+    }
+    
     return Container(
       height: 36, // Increased container height for more vertical space
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -176,6 +206,32 @@ class _OffersScreenState extends State<OffersScreen> {
             );
           }).toList(),
         ],
+      ),
+    );
+  }
+  
+  // Skeleton loading for category tabs
+  Widget _buildCategorySkeleton() {
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: List.generate(5, (index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Container(
+              height: 28,
+              width: 80, // Fixed width for skeleton tabs
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              // Shimmer effect using animated opacity
+              child: _buildShimmerEffect(),
+            ),
+          );
+        }),
       ),
     );
   }
@@ -214,7 +270,7 @@ class _OffersScreenState extends State<OffersScreen> {
   Widget _buildOffersList() {
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 16.0), // More top padding for the list
       itemCount: _offers.length + (_isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == _offers.length) {
@@ -227,29 +283,30 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Widget _buildOfferCard(OfferModel offer) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16.0),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0, top: 36.0), // Significantly increased top margin for more spacing
+      decoration: BoxDecoration(
+        // Removed white background color
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.none, // Changed to allow overflow
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Offer image with badge
+          // Offer image with badge and logo
           Stack(
+            clipBehavior: Clip.none,
             children: [
               // Image
               ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
-                ),
+                borderRadius: BorderRadius.circular(12),
                 child: Image.network(
                   offer.imageUrl,
-                  height: 180,
                   width: double.infinity,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain, // Changed to contain to show full image
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
-                      height: 180,
+                      height: 160,
                       width: double.infinity,
                       color: Colors.grey[300],
                       child: const Center(
@@ -259,27 +316,20 @@ class _OffersScreenState extends State<OffersScreen> {
                   },
                 ),
               ),
-
-              // Badge
+              
+              // Badge on top left
               if (offer.badgeText.isNotEmpty)
                 Positioned(
-                  top: 10,
-                  left: 10,
+                  top: 20, // Moved lower
+                  left: 20, // Moved more to the right
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 16, // Further increased horizontal padding
+                      vertical: 8, // Further increased vertical padding
                     ),
                     decoration: BoxDecoration(
                       color: _hexToColor(offer.badgeBgColor),
-                      borderRadius: BorderRadius.circular(4),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       offer.badgeText,
@@ -291,36 +341,22 @@ class _OffersScreenState extends State<OffersScreen> {
                     ),
                   ),
                 ),
-
-              // Company logo
+                
+              // Company logo on top right, half outside
               Positioned(
-                top: 10,
-                right: 10,
+                top: -30, // Moved higher for larger logo
+                right: 12,
                 child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      offer.companyLogoUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Center(
-                          child: Icon(Icons.business, size: 24),
-                        );
-                      },
-                    ),
+                  width: 80, // Increased width
+                  height: 80, // Increased height
+                  child: Image.network(
+                    offer.companyLogoUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(Icons.business, size: 36),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -329,7 +365,7 @@ class _OffersScreenState extends State<OffersScreen> {
 
           // Offer details
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -337,36 +373,37 @@ class _OffersScreenState extends State<OffersScreen> {
                 Text(
                   offer.title,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 8),
-
+                const SizedBox(height: 4),
+                
                 // Description
                 Text(
                   offer.text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
-                const SizedBox(height: 16),
-
-                // Redeem button
-                SizedBox(
-                  width: double.infinity,
+                const SizedBox(height: 12),
+                
+                // Book Now button
+                Align(
+                  alignment: Alignment.centerLeft,
                   child: ElevatedButton(
                     onPressed: () => _showRedeemDialog(offer),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaRed,
                       foregroundColor: Colors.white,
-                      textStyle: const TextStyle(fontWeight: FontWeight.bold),
+                      textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
+                        horizontal: 20,
+                        vertical: 0,
                       ),
+                      minimumSize: const Size(100, 36),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                     child: const Text('BOOK NOW'),
@@ -403,7 +440,128 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(child: CircularProgressIndicator());
+    return _buildOffersSkeleton();
+  }
+  
+  // Skeleton loading for offers
+  Widget _buildOffersSkeleton() {
+    return ListView.builder(
+      itemCount: 5, // Show 5 skeleton items
+      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 16.0), // More top padding for the list
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16, top: 36), // Significantly increased top padding for more spacing
+          child: Container(
+            // Removed fixed height to prevent overflow
+            decoration: BoxDecoration(
+              // Removed white background color
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.none, // Allow overflow
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Image skeleton with badge and logo
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Image skeleton
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        height: 140, // Reduced height to prevent overflow
+                        width: double.infinity,
+                        color: Colors.grey[300],
+                        child: _buildShimmerEffect(),
+                      ),
+                    ),
+                    
+                    // Badge skeleton
+                    Positioned(
+                      top: 20, // Moved lower
+                      left: 20, // Moved more to the right
+                      child: Container(
+                        width: 80, // Increased width
+                        height: 36, // Increased height
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                    ),
+                    
+                    // Logo skeleton
+                    Positioned(
+                      top: -30, // Moved higher for larger logo
+                      right: 12,
+                      child: Container(
+                        width: 80, // Increased width
+                        height: 80, // Increased height
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            shape: BoxShape.circle,
+                          ),
+                          child: _buildShimmerEffect(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                
+                // Content skeleton
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title skeleton
+                      Container(
+                        width: 150,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                      const SizedBox(height: 4),
+                      
+                      // Description skeleton
+                      Container(
+                        width: double.infinity,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                      const SizedBox(height: 12),
+                      
+                      // Button skeleton
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 120,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: _buildShimmerEffect(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildErrorState() {
