@@ -51,36 +51,36 @@ class _ShellScreenState extends State<ShellScreen>
   @override
   void initState() {
     super.initState();
-    _currentRoute = widget.initialRoute;
-    _loadUserData();
 
-    // Initialize animation controller for burger to X transition
+    // Initialize animation controller
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
 
-    // Check for tab index in route arguments after the first frame is rendered
+    // Set current route from initial route
+    _currentRoute = widget.initialRoute;
+    
+    // Check if we need to navigate to a specific tab based on route arguments
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final args = ModalRoute.of(context)?.settings.arguments;
-      if (args != null && args is int) {
-        // Set the selected index from the arguments
-        setState(() {
-          _selectedIndex = args;
-
-          // Update the current route based on the selected tab
-          if (args == 0) {
-            _currentRoute = '/home';
-          } else if (args == 2) {
-            _currentRoute = '/offers';
-          } else if (args == 3) {
-            _currentRoute = '/services';
-          } else if (args == 4) {
-            _currentRoute = '/account';
+      if (args != null && args is Map<String, dynamic>) {
+        // Check if initialTabIndex is provided
+        if (args.containsKey('initialTabIndex')) {
+          final tabIndex = args['initialTabIndex'] as int;
+          _onBottomNavItemTapped(tabIndex);
+          
+          // If selectedOfferId is provided, pass it to the offers screen
+          if (tabIndex == 2 && args.containsKey('selectedOfferId')) {
+            // Handle selected offer ID if needed
+            // This could be implemented later when needed
           }
-        });
+        }
       }
     });
+    
+    // Load user data
+    _loadUserData();
   }
 
   @override

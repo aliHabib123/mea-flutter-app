@@ -1,0 +1,653 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/services/offers/offers_service.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+
+class FeaturedOffers extends StatefulWidget {
+  final Function(int offerId)? onOfferTap;
+
+  const FeaturedOffers({super.key, this.onOfferTap});
+
+  @override
+  State<FeaturedOffers> createState() => _FeaturedOffersState();
+}
+
+class _FeaturedOffersState extends State<FeaturedOffers>
+    with SingleTickerProviderStateMixin {
+  // Animation controller for shimmer effect
+  late AnimationController _shimmerController;
+  final OffersService _offersService = OffersService();
+  bool _isLoading = true;
+  bool _hasError = false;
+  String _errorMessage = '';
+  List<OfferModel> _offers = [];
+  int _currentPage = 0;
+  PageController? _pageController;
+  Timer? _autoScrollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.85); // Set to 85% for consistent sizing
+    
+    // Initialize shimmer animation controller
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+    
+    _loadFeaturedOffers();
+  }
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    _autoScrollTimer?.cancel();
+    _shimmerController.dispose(); // Dispose shimmer controller
+    super.dispose();
+  }
+
+  // Auto-scroll functionality removed as requested
+  void _startAutoScroll() {
+    // No-op - auto-scroll disabled
+  }
+
+  // Handle offer tap and forward to parent widget
+  void _handleOfferTap(int offerId) {
+    if (widget.onOfferTap != null) {
+      widget.onOfferTap!(offerId);
+    } else {
+      // Fallback navigation if no handler is provided
+      // Navigate to home screen with the offers tab selected
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/home',
+        (route) => false, // Remove all previous routes
+        arguments: {
+          'initialTabIndex': 2, // Offers tab index
+          'selectedOfferId': offerId, // Pass the selected offer ID
+        },
+      );
+    }
+  }
+
+  // Extract percentage number from offer title
+  String _extractPercentage(String title) {
+    // Try to extract just the number from the title
+    RegExp regExp = RegExp(r'\d+');
+    final match = regExp.firstMatch(title);
+    if (match != null) {
+      return match.group(0) ?? '15'; // Default to 15 if extraction fails
+    }
+    return '15'; // Default value
+  }
+
+  Future<void> _loadFeaturedOffers() async {
+    try {
+      setState(() {
+        _isLoading = true;
+        _hasError = false;
+      });
+
+      final offerPagination = await _offersService.getFeaturedOffers();
+
+      if (mounted) {
+        setState(() {
+          _offers = offerPagination.offers;
+          _isLoading = false;
+        });
+
+        // Start auto-scrolling after offers are loaded
+        if (_offers.length > 1) {
+          _startAutoScroll();
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+          _errorMessage = e.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header with title and see all button
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Show skeleton or actual title based on loading state
+              _isLoading
+                ? Container(
+                    width: 180,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
+                : Text(
+                    'Explore Special Offers',
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+              // Show skeleton or actual button based on loading state
+              _isLoading
+                ? Container(
+                    width: 60,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
+                : Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        // Navigate to home screen first (which contains the shell)
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          '/home',
+                          (route) => false, // Remove all previous routes
+                          arguments: {'initialTabIndex': 2}, // Pass the offers tab index as an argument
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                        child: Text(
+                          'SEE ALL',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.meaRed,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        if (_isLoading)
+          _buildLoadingIndicator()
+        else if (_hasError)
+          _buildErrorWidget()
+        else if (_offers.isEmpty)
+          _buildEmptyState()
+        else
+          _buildOffersCarousel(),
+
+        // Indicator dots
+        if (!_isLoading && !_hasError && _offers.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                _offers.length,
+                (index) => _buildIndicator(index == _currentPage),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildLoadingIndicator() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0),
+      child: SizedBox(
+        height: 200,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: 3, // Show 3 skeleton items
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 15.0),
+              child: _buildSkeletonCard(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildSkeletonCard() {
+    return Container(
+      margin: const EdgeInsets.only(top: 20.0),
+      width: MediaQuery.of(context).size.width * 0.85 - 15, // Match the actual card width
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: Colors.grey[200],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          
+          // Skeleton for badge
+          Positioned(
+            top: 16,
+            left: 16,
+            child: Container(
+              width: 80,
+              height: 24,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+          
+          // Skeleton for text content
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title skeleton
+                Container(
+                  width: double.infinity,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                
+                // Percentage skeleton
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 60,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                
+                // Button skeleton
+                Container(
+                  width: 100,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          // Add shimmer effect
+          Positioned.fill(
+            child: _buildShimmerEffect(),
+          ),
+          
+          // Skeleton for company logo - positioned last to appear on top
+          Positioned(
+            top: -15,
+            right: 12,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                // Square shape to match actual logos
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildShimmerEffect() {
+    return AnimatedBuilder(
+      animation: _shimmerController,
+      builder: (context, child) {
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Colors.grey[200]!,
+                Colors.grey[300]!,
+                Colors.grey[200]!,
+              ],
+              stops: const [0.0, 0.5, 1.0],
+              transform: GradientRotation(
+                _shimmerController.value * 2 * 3.14159, // Rotate based on animation value
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildErrorWidget() {
+    return SizedBox(
+      height: 200,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: AppTheme.meaRed, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              'Failed to load offers',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+            ),
+            if (_errorMessage.isNotEmpty)
+              Container(
+                constraints: const BoxConstraints(maxHeight: 60),
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: SingleChildScrollView(
+                  child: Text(
+                    _errorMessage,
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            TextButton(
+              onPressed: _loadFeaturedOffers,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return SizedBox(
+      height: 200,
+      child: Center(
+        child: Text(
+          'No special offers available',
+          style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOffersCarousel() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0), // Add left padding to the entire carousel
+      child: SizedBox(
+        height: 200,
+        child: PageView.builder(
+          itemCount: _offers.length,
+          controller: _pageController,
+          onPageChanged: (index) {
+            setState(() {
+              _currentPage = index;
+            });
+          },
+          padEnds: false, // Disable padding to ensure items start from the left
+          clipBehavior: Clip.none, // Allow items to overflow container
+          itemBuilder: (context, index) {
+            // All items have the same size, no scaling or transform effects
+            return Padding(
+              padding: const EdgeInsets.only(right: 15.0), // Add padding to the right to create spacing
+              child: _buildOfferCard(_offers[index]),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfferCard(OfferModel offer) {
+    return GestureDetector(
+      onTap: () {
+        _handleOfferTap(offer.id);
+      },
+      child: Container(
+        margin: const EdgeInsets.only(
+          top: 20.0,
+        ), // Add top margin for logo overflow
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          // Removed shadow
+        ),
+        child: Stack(
+          clipBehavior: Clip.none, // Allow children to overflow
+          children: [
+            // Offer image
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  offer.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey[200],
+                      child: const Center(
+                        child: Icon(Icons.image_not_supported, size: 50),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // Limited time badge
+            if (offer.badgeText.isNotEmpty)
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Color(
+                      int.parse(offer.badgeBgColor.replaceFirst('#', '0xFF')),
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    offer.badgeText,
+                    style: GoogleFonts.poppins(
+                      color: Color(
+                        int.parse(
+                          offer.badgeTextColor.replaceFirst('#', '0xFF'),
+                        ),
+                      ),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+
+            // Company logo on top right, half outside
+            if (offer.companyLogoUrl.isNotEmpty)
+              Positioned(
+                top: -15, // Adjusted to move logo lower
+                right: 12,
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: Image.network(
+                    offer.companyLogoUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(Icons.business, size: 36),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+            // Offer details
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width:
+                        MediaQuery.of(context).size.width -
+                        64, // Account for padding
+                    child: Text(
+                      'Get Special Discount',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        // shadows: [
+                        //   Shadow(
+                        //     color: Colors.black.withValues(
+                        //       red: 0,
+                        //       green: 0,
+                        //       blue: 0,
+                        //       alpha: 128,
+                        //     ),
+                        //     offset: const Offset(0, 1),
+                        //     blurRadius: 3,
+                        //   ),
+                        // ],
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    width:
+                        MediaQuery.of(context).size.width -
+                        64, // Account for padding
+                    child: Wrap(
+                      alignment: WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Up to ',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 16,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(
+                                  red: 0,
+                                  green: 0,
+                                  blue: 0,
+                                  alpha: 128,
+                                ),
+                                offset: const Offset(0, 1),
+                                blurRadius: 3,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          // Extract just the number from the title
+                          '${_extractPercentage(offer.title)}%',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(
+                                  red: 0,
+                                  green: 0,
+                                  blue: 0,
+                                  alpha: 128,
+                                ),
+                                offset: const Offset(0, 1),
+                                blurRadius: 3,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (widget.onOfferTap != null) {
+                        widget.onOfferTap!(offer.id);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaRed,
+                      foregroundColor: Colors.white,
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 0,
+                      ),
+                      minimumSize: const Size(100, 36),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    child: const Text('BOOK NOW'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIndicator(bool isActive) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      width: 8, // Fixed width for all indicators
+      height: 8,
+      decoration: BoxDecoration(
+        color: isActive ? AppTheme.meaRed : Colors.grey[300],
+        // When using BoxShape.circle, we should not use borderRadius
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}

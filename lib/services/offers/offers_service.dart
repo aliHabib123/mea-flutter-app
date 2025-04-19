@@ -21,7 +21,7 @@ class OffersService {
   }
 
   // Get all offers with pagination
-  Future<OfferPagination> getOffers({int? page, int? categoryId}) async {
+  Future<OfferPagination> getOffers({int? page, int? categoryId, bool? featured, int? perPage}) async {
     try {
       final queryParams = <String, dynamic>{};
       if (page != null) {
@@ -30,9 +30,14 @@ class OffersService {
       if (categoryId != null) {
         queryParams['category_id'] = categoryId;
       }
+      if (featured != null) {
+        queryParams['featured'] = featured ? 1 : 0;
+      }
+      if (perPage != null) {
+        queryParams['per_page'] = perPage;
+      }
       
       // Fetch offers with the given parameters
-
       final response = await _dio.get('/api/offers', queryParameters: queryParams);
 
       if (response.statusCode == 200) {
@@ -49,6 +54,11 @@ class OffersService {
       // Error handling for offers
       throw Exception('Failed to load offers: $e');
     }
+  }
+  
+  // Get featured offers
+  Future<OfferPagination> getFeaturedOffers({int perPage = 3}) async {
+    return getOffers(featured: true, perPage: perPage);
   }
 
   // Get all offer categories
