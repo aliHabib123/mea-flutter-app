@@ -6,8 +6,7 @@ class ValidationErrorDisplay extends StatelessWidget {
   final Map<String, List<String>> errors;
   final VoidCallback? onDismiss;
 
-  const ValidationErrorDisplay({Key? key, required this.errors, this.onDismiss})
-    : super(key: key);
+  const ValidationErrorDisplay({super.key, required this.errors, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +16,7 @@ class ValidationErrorDisplay extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        border: Border.all(color: AppTheme.meaRed.withOpacity(0.5), width: 1),
+        border: Border.all(color: AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.5), width: 1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -83,7 +82,7 @@ class ValidationErrorDisplay extends StatelessWidget {
                             child: Text(
                               message,
                               style: TextStyle(
-                                color: Colors.black.withOpacity(0.7),
+                                color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.7),
                                 fontSize: 12,
                               ),
                             ),
@@ -95,7 +94,7 @@ class ValidationErrorDisplay extends StatelessWidget {
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
@@ -131,8 +130,7 @@ class ErrorMessage extends StatelessWidget {
   final String message;
   final VoidCallback? onDismiss;
 
-  const ErrorMessage({Key? key, required this.message, this.onDismiss})
-    : super(key: key);
+  const ErrorMessage({super.key, required this.message, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +140,7 @@ class ErrorMessage extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        border: Border.all(color: AppTheme.meaRed.withOpacity(0.5), width: 1),
+        border: Border.all(color: AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.5), width: 1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -153,7 +151,7 @@ class ErrorMessage extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(color: Colors.black.withOpacity(0.8)),
+              style: TextStyle(color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.8)),
             ),
           ),
           if (onDismiss != null)
@@ -173,7 +171,7 @@ extension ApiErrorHandling on Map<String, dynamic> {
   Map<String, List<String>> toValidationErrors() {
     final result = <String, List<String>>{};
 
-    this.forEach((key, value) {
+    forEach((key, value) {
       if (value is List) {
         result[key] = List<String>.from(value.map((e) => e.toString()));
       } else if (value is String) {

@@ -4,13 +4,13 @@ import 'package:mea_mobile/theme/app_theme.dart';
 
 /// A reusable footer component for internal screens
 class AppFooter extends StatelessWidget {
-  const AppFooter({Key? key}) : super(key: key);
+  const AppFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.black.withOpacity(0.8),
+      color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.8),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,

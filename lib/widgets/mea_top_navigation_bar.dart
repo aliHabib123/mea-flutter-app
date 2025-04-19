@@ -193,7 +193,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                     color:
                         _localProfilePicturePath == null &&
                                 widget.user?.profilePictureUrl == null
-                            ? AppTheme.meaRed.withOpacity(0.1)
+                            ? AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.1)
                             : null,
                     border: Border.all(color: Colors.grey.shade300, width: 1),
                   ),

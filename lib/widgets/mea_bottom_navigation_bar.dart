@@ -303,8 +303,11 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             child: Center(
               child: Material(
                 color: Colors.transparent, // Important for touch events
-                child: InkWell( // Using InkWell instead of GestureDetector for better touch response
-                  borderRadius: BorderRadius.circular(45), // Match the circle radius
+                child: InkWell(
+                  // Using InkWell instead of GestureDetector for better touch response
+                  borderRadius: BorderRadius.circular(
+                    45,
+                  ), // Match the circle radius
                   splashColor: Colors.transparent, // No splash effect
                   highlightColor: Colors.transparent, // No highlight effect
                   onTap: () {

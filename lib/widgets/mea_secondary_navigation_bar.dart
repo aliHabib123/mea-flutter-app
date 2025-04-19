@@ -78,7 +78,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.05),
             blurRadius: 2,
             offset: const Offset(0, 2),
           ),
