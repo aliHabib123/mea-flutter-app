@@ -43,11 +43,29 @@ class ServiceCategoryResponse {
   });
 
   factory ServiceCategoryResponse.fromJson(Map<String, dynamic> json) {
-    return ServiceCategoryResponse(
-      success: json['success'],
-      data: (json['data'] as List)
-          .map((item) => ServiceCategoryModel.fromJson(item))
-          .toList(),
-    );
+    // Check if data is a list or an object with a 'data' field
+    if (json['data'] is List) {
+      // Direct list format
+      return ServiceCategoryResponse(
+        success: json['success'] ?? true,
+        data: (json['data'] as List)
+            .map((item) => ServiceCategoryModel.fromJson(item))
+            .toList(),
+      );
+    } else if (json['data'] is Map && (json['data'] as Map).containsKey('data')) {
+      // Nested data format with pagination
+      return ServiceCategoryResponse(
+        success: json['success'] ?? true,
+        data: ((json['data'] as Map)['data'] as List)
+            .map((item) => ServiceCategoryModel.fromJson(item))
+            .toList(),
+      );
+    } else {
+      // Fallback for unexpected format
+      return ServiceCategoryResponse(
+        success: json['success'] ?? false,
+        data: [],
+      );
+    }
   }
 }

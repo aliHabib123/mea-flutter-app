@@ -3,6 +3,7 @@ import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/widgets/banner_slider.dart';
 import 'package:mea_mobile/widgets/featured_offers.dart';
+import 'package:mea_mobile/widgets/featured_service_categories.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -121,7 +122,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Featured Offers Section
               FeaturedOffers(onOfferTap: _handleOfferTap),
-              // Additional content can be added below the featured offers
+              
+              // Featured Service Categories Section
+              const FeaturedServiceCategories(),
+              
+              // Additional content can be added below
               const SizedBox(height: 24),
             ],
           ),
