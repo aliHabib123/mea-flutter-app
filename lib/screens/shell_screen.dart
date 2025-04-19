@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account_screen.dart';
+import 'package:mea_mobile/screens/home_screen.dart';
 import 'package:mea_mobile/screens/offers_screen.dart';
 import 'package:mea_mobile/screens/services_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
@@ -308,7 +309,7 @@ class _ShellScreenState extends State<ShellScreen>
             ? const Center(
               child: CircularProgressIndicator(color: AppTheme.meaRed),
             )
-            : const Center(child: Text('Home Screen Content'));
+            : const HomeScreen();
       case '/personal-schedule':
         return _buildDrawerScreenContent(const PersonalScheduleScreen());
       case '/mutual':
