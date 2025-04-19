@@ -31,14 +31,16 @@ class _FeaturedOffersState extends State<FeaturedOffers>
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.85); // Set to 85% for consistent sizing
-    
+    _pageController = PageController(
+      viewportFraction: 0.85,
+    ); // Set to 85% for consistent sizing
+
     // Initialize shimmer animation controller
     _shimmerController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat();
-    
+
     _loadFeaturedOffers();
   }
 
@@ -61,12 +63,17 @@ class _FeaturedOffersState extends State<FeaturedOffers>
       widget.onOfferTap!(offerId);
     } else {
       // Find the offer by ID
-      final offer = _offers.firstWhere((offer) => offer.id == offerId, orElse: () => _offers.first);
-      
+      final offer = _offers.firstWhere(
+        (offer) => offer.id == offerId,
+        orElse: () => _offers.first,
+      );
+
       // Navigate directly to the offer details screen
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => OfferDetailsScreen(offer: offer)),
+        MaterialPageRoute(
+          builder: (context) => OfferDetailsScreen(offer: offer),
+        ),
       );
     }
   }
@@ -120,13 +127,18 @@ class _FeaturedOffersState extends State<FeaturedOffers>
       children: [
         // Header with title and see all button
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4), // Reduced bottom padding even further
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            24,
+            16,
+            4,
+          ), // Reduced bottom padding even further
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Show skeleton or actual title based on loading state
               _isLoading
-                ? Container(
+                  ? Container(
                     width: 180,
                     height: 24,
                     decoration: BoxDecoration(
@@ -134,17 +146,17 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       borderRadius: BorderRadius.circular(4),
                     ),
                   )
-                : Text(
+                  : Text(
                     'Explore Special Offers',
                     style: GoogleFonts.poppins(
                       fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.normal,
                       color: Colors.black,
                     ),
                   ),
               // Show skeleton or actual button based on loading state
               _isLoading
-                ? Container(
+                  ? Container(
                     width: 60,
                     height: 20,
                     decoration: BoxDecoration(
@@ -152,7 +164,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       borderRadius: BorderRadius.circular(4),
                     ),
                   )
-                : Material(
+                  : Material(
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () {
@@ -160,18 +172,24 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                         Navigator.of(context).pushNamedAndRemoveUntil(
                           '/home',
                           (route) => false, // Remove all previous routes
-                          arguments: {'initialTabIndex': 2}, // Pass the offers tab index as an argument
+                          arguments: {
+                            'initialTabIndex': 2,
+                          }, // Pass the offers tab index as an argument
                         );
                       },
                       borderRadius: BorderRadius.circular(4),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                          vertical: 4.0,
+                        ),
                         child: Text(
                           'SEE ALL',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: Colors.black, // Changed to black as requested
+                            color:
+                                Colors.black, // Changed to black as requested
                           ),
                         ),
                       ),
@@ -223,11 +241,13 @@ class _FeaturedOffersState extends State<FeaturedOffers>
       ),
     );
   }
-  
+
   Widget _buildSkeletonCard() {
     return Container(
       margin: const EdgeInsets.only(top: 20.0),
-      width: MediaQuery.of(context).size.width * 0.85 - 15, // Match the actual card width
+      width:
+          MediaQuery.of(context).size.width * 0.85 -
+          15, // Match the actual card width
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: Colors.grey[200],
@@ -235,7 +255,6 @@ class _FeaturedOffersState extends State<FeaturedOffers>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          
           // Skeleton for badge
           Positioned(
             top: 16,
@@ -249,7 +268,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
               ),
             ),
           ),
-          
+
           // Skeleton for text content
           Positioned(
             left: 16,
@@ -268,31 +287,31 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                   ),
                 ),
                 const SizedBox(height: 8),
-                
+
                 // Percentage skeleton
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 60,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                
+                // Row(
+                //   children: [
+                //     Container(
+                //       width: 50,
+                //       height: 16,
+                //       decoration: BoxDecoration(
+                //         color: Colors.grey[300],
+                //         borderRadius: BorderRadius.circular(4),
+                //       ),
+                //     ),
+                //     const SizedBox(width: 8),
+                //     Container(
+                //       width: 50,
+                //       height: 32,
+                //       decoration: BoxDecoration(
+                //         color: Colors.grey[300],
+                //         borderRadius: BorderRadius.circular(4),
+                //       ),
+                //     ),
+                //   ],
+                // ),
+                // const SizedBox(height: 12),
+
                 // Button skeleton
                 Container(
                   width: 100,
@@ -305,30 +324,31 @@ class _FeaturedOffersState extends State<FeaturedOffers>
               ],
             ),
           ),
-          
+
           // Add shimmer effect
-          Positioned.fill(
-            child: _buildShimmerEffect(),
-          ),
-          
+          Positioned.fill(child: _buildShimmerEffect()),
+
           // Skeleton for company logo - positioned last to appear on top
           Positioned(
             top: -15,
             right: 12,
             child: Container(
-              width: 80,
-              height: 80,
+              width: 60, // Smaller width
+              height: 60, // Smaller height, keeping it square
               decoration: BoxDecoration(
                 color: Colors.grey[300],
-                // Square shape to match actual logos
+                borderRadius: BorderRadius.circular(
+                  4,
+                ), // Slight rounding of corners
               ),
+              // This would be where BoxFit.cover would apply if this was an image
             ),
           ),
         ],
       ),
     );
   }
-  
+
   Widget _buildShimmerEffect() {
     return AnimatedBuilder(
       animation: _shimmerController,
@@ -339,14 +359,12 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                Colors.grey[200]!,
-                Colors.grey[300]!,
-                Colors.grey[200]!,
-              ],
+              colors: [Colors.grey[200]!, Colors.grey[300]!, Colors.grey[200]!],
               stops: const [0.0, 0.5, 1.0],
               transform: GradientRotation(
-                _shimmerController.value * 2 * 3.14159, // Rotate based on animation value
+                _shimmerController.value *
+                    2 *
+                    3.14159, // Rotate based on animation value
               ),
             ),
           ),
@@ -404,7 +422,9 @@ class _FeaturedOffersState extends State<FeaturedOffers>
 
   Widget _buildOffersCarousel() {
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0), // Add left padding to the entire carousel
+      padding: const EdgeInsets.only(
+        left: 16.0,
+      ), // Add left padding to the entire carousel
       child: SizedBox(
         height: 200,
         child: PageView.builder(
@@ -420,7 +440,9 @@ class _FeaturedOffersState extends State<FeaturedOffers>
           itemBuilder: (context, index) {
             // All items have the same size, no scaling or transform effects
             return Padding(
-              padding: const EdgeInsets.only(right: 15.0), // Add padding to the right to create spacing
+              padding: const EdgeInsets.only(
+                right: 15.0,
+              ), // Add padding to the right to create spacing
               child: _buildOfferCard(_offers[index]),
             );
           },
@@ -501,11 +523,13 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                 top: -15, // Adjusted to move logo lower
                 right: 12,
                 child: SizedBox(
-                  width: 80,
-                  height: 80,
+                  width: 60, // Smaller width to match skeleton
+                  height: 60, // Smaller height, keeping it square
                   child: Image.network(
                     offer.companyLogoUrl,
-                    fit: BoxFit.contain,
+                    fit:
+                        BoxFit
+                            .cover, // Changed to cover to ensure image fills the space
                     errorBuilder: (context, error, stackTrace) {
                       return const Center(
                         child: Icon(Icons.business, size: 36),
@@ -515,117 +539,118 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                 ),
               ),
 
-            // Offer details
+            // Text content in the middle-left
             Positioned(
               left: 16,
               right: 16,
               bottom: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              top: 50, // Make it fill the height for vertical centering
+              child: Stack(
                 children: [
-                  SizedBox(
-                    width:
-                        MediaQuery.of(context).size.width -
-                        64, // Account for padding
-                    child: Text(
-                      'Get Special Discount',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        // shadows: [
-                        //   Shadow(
-                        //     color: Colors.black.withValues(
-                        //       red: 0,
-                        //       green: 0,
-                        //       blue: 0,
-                        //       alpha: 128,
-                        //     ),
-                        //     offset: const Offset(0, 1),
-                        //     blurRadius: 3,
-                        //   ),
-                        // ],
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    width:
-                        MediaQuery.of(context).size.width -
-                        64, // Account for padding
-                    child: Wrap(
-                      alignment: WrapAlignment.start,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'Up to ',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 16,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withValues(
-                                  red: 0,
-                                  green: 0,
-                                  blue: 0,
-                                  alpha: 128,
+                  // Text content vertically centered and left aligned
+                  Positioned.fill(
+                    child: Container(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width:
+                                MediaQuery.of(context).size.width *
+                                0.6, // Limit width
+                            child: Text(
+                              'Get Special Discount',
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.normal, // Regular weight
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            alignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                'Up to ',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withValues(
+                                        red: 0,
+                                        green: 0,
+                                        blue: 0,
+                                        alpha: 128,
+                                      ),
+                                      offset: const Offset(0, 1),
+                                      blurRadius: 3,
+                                    ),
+                                  ],
                                 ),
-                                offset: const Offset(0, 1),
-                                blurRadius: 3,
+                              ),
+                              Text(
+                                // Extract just the number from the title
+                                '${_extractPercentage(offer.title)}%',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withValues(
+                                        red: 0,
+                                        green: 0,
+                                        blue: 0,
+                                        alpha: 128,
+                                      ),
+                                      offset: const Offset(0, 1),
+                                      blurRadius: 3,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                        Text(
-                          // Extract just the number from the title
-                          '${_extractPercentage(offer.title)}%',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withValues(
-                                  red: 0,
-                                  green: 0,
-                                  blue: 0,
-                                  alpha: 128,
-                                ),
-                                offset: const Offset(0, 1),
-                                blurRadius: 3,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (widget.onOfferTap != null) {
-                        widget.onOfferTap!(offer.id);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.meaRed,
-                      foregroundColor: Colors.white,
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+
+                  // Button in the bottom right corner
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (widget.onOfferTap != null) {
+                          widget.onOfferTap!(offer.id);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 0,
+                        ),
+                        minimumSize: const Size(80, 36),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 0,
-                      ),
-                      minimumSize: const Size(100, 36),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                      child: const Text('BOOK'),
                     ),
-                    child: const Text('BOOK NOW'),
                   ),
                 ],
               ),
