@@ -11,11 +11,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   void _handleBannerButtonPress(String buttonLink) {
     print('Banner button pressed: $buttonLink');
-    
-    // Handle screen navigation
+
+    // Handle screen navigation with 'screen:' prefix
     if (buttonLink.startsWith('screen:')) {
       final screenName = buttonLink.substring(7); // Remove 'screen:' prefix
-      
+
       // Navigate to the specified screen
       switch (screenName) {
         case 'about-us':
@@ -32,15 +32,25 @@ class _HomeScreenState extends State<HomeScreen> {
           print('Unknown screen: $screenName');
       }
     }
+    // Handle screen navigation with 'page:' prefix (alternative format)
+    else if (buttonLink.startsWith('page:')) {
+      final pageName = buttonLink.substring(5); // Remove 'page:' prefix
+      
+      // Convert page name to route path
+      final routePath = '/$pageName';
+      print('Navigating to route: $routePath');
+      
+      // Navigate to the specified page
+      Navigator.of(context).pushReplacementNamed(routePath);
+    }
     // Handle offers with category
     else if (buttonLink.startsWith('offers:')) {
       final category = buttonLink.substring(7); // Remove 'offers:' prefix
-      
+
       // Navigate to offers screen with category
-      Navigator.of(context).pushReplacementNamed(
-        '/offers',
-        arguments: {'category': category},
-      );
+      Navigator.of(
+        context,
+      ).pushReplacementNamed('/offers', arguments: {'category': category});
     }
   }
 
@@ -54,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
               child: BannerSlider(
                 locationSlug: 'home-page-top',
-                height: 200,
+                height: 240,
                 onButtonPressed: _handleBannerButtonPress,
               ),
             ),

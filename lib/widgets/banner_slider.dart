@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/banner_model.dart';
 import 'package:mea_mobile/services/banners/banners_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -14,7 +15,7 @@ class BannerSlider extends StatefulWidget {
   const BannerSlider({
     super.key,
     required this.locationSlug,
-    this.height = 210.0,
+    this.height = 240.0,
     this.onButtonPressed,
   });
 
@@ -44,8 +45,10 @@ class _BannerSliderState extends State<BannerSlider> {
         _hasError = false;
       });
 
-      final banners = await _bannersService.getBannersByLocation(widget.locationSlug);
-      
+      final banners = await _bannersService.getBannersByLocation(
+        widget.locationSlug,
+      );
+
       if (mounted) {
         setState(() {
           _banners = banners;
@@ -65,7 +68,7 @@ class _BannerSliderState extends State<BannerSlider> {
 
   void _handleButtonPress(String? buttonLink) {
     if (buttonLink == null || buttonLink.isEmpty) return;
-    
+
     if (widget.onButtonPressed != null) {
       widget.onButtonPressed!(buttonLink);
     }
@@ -89,7 +92,7 @@ class _BannerSliderState extends State<BannerSlider> {
     if (_banners.length == 1) {
       return _buildBannerItem(_banners[0]);
     }
-    
+
     return CarouselSlider.builder(
       itemCount: _banners.length,
       options: CarouselOptions(
@@ -98,7 +101,9 @@ class _BannerSliderState extends State<BannerSlider> {
         enlargeCenterPage: false,
         autoPlay: true,
         autoPlayInterval: const Duration(seconds: 8), // Slower auto-slide
-        autoPlayAnimationDuration: const Duration(milliseconds: 1200), // Longer animation
+        autoPlayAnimationDuration: const Duration(
+          milliseconds: 1200,
+        ), // Longer animation
         autoPlayCurve: Curves.easeInOut, // Smoother curve
         pauseAutoPlayOnTouch: true,
         aspectRatio: 2.0,
@@ -123,7 +128,12 @@ class _BannerSliderState extends State<BannerSlider> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.1),
+            color: Colors.black.withValues(
+              red: 0,
+              green: 0,
+              blue: 0,
+              alpha: 0.1,
+            ),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -148,26 +158,14 @@ class _BannerSliderState extends State<BannerSlider> {
                 );
               },
             ),
-            
-            // Gradient overlay
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.1),
-                    Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.6),
-                  ],
-                ),
-              ),
-            ),
-            
-            // Content
+
+            // No gradient overlay
+
+            // Content - top aligned
             Positioned(
               left: 20,
               right: 20,
-              bottom: 20,
+              top: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -175,9 +173,11 @@ class _BannerSliderState extends State<BannerSlider> {
                   if (banner.title != null)
                     Text(
                       banner.title!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
+                      style: GoogleFonts.poppins(
+                        color: const Color(
+                          0xFF313E60,
+                        ), // Dark blue color as requested
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -186,9 +186,12 @@ class _BannerSliderState extends State<BannerSlider> {
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Text(
                         banner.subtitle!,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: Theme.of(context).textTheme.amalfiCoast(
+                          color: const Color(
+                            0xFF33A93E,
+                          ), // Green color as requested
                           fontSize: 16,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
@@ -198,8 +201,9 @@ class _BannerSliderState extends State<BannerSlider> {
                       child: ElevatedButton(
                         onPressed: () => _handleButtonPress(banner.buttonLink),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppTheme.meaRed,
+                          backgroundColor:
+                              AppTheme.meaRed, // MEA Red background
+                          foregroundColor: Colors.white, // White text
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 12,
@@ -211,7 +215,10 @@ class _BannerSliderState extends State<BannerSlider> {
                         child: Text(
                           banner.button!,
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.normal,
+                            fontFamily: 'Poppins',
                           ),
                         ),
                       ),
@@ -258,7 +265,11 @@ class _BannerSliderState extends State<BannerSlider> {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, color: AppTheme.meaRed, size: 32),
+                const Icon(
+                  Icons.error_outline,
+                  color: AppTheme.meaRed,
+                  size: 32,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Failed to load banners',
@@ -267,19 +278,22 @@ class _BannerSliderState extends State<BannerSlider> {
                 if (_errorMessage.isNotEmpty)
                   Container(
                     constraints: BoxConstraints(maxHeight: 60),
-                    margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     child: SingleChildScrollView(
                       child: Text(
                         _errorMessage,
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.grey.shade500,
+                          fontSize: 12,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ),
-                TextButton(
-                  onPressed: _loadBanners,
-                  child: const Text('Retry'),
-                ),
+                TextButton(onPressed: _loadBanners, child: const Text('Retry')),
               ],
             ),
           ),
