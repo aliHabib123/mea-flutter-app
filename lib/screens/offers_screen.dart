@@ -4,6 +4,7 @@ import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:transparent_image/transparent_image.dart';
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key});
@@ -60,7 +61,7 @@ class _OffersScreenState extends State<OffersScreen> {
     try {
       // Load categories
       final categories = await _offersService.getCategories();
-      
+
       // Load offers
       final offersPagination = await _offersService.getOffers(
         page: 1,
@@ -135,9 +136,7 @@ class _OffersScreenState extends State<OffersScreen> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(
-            color: Colors.white.withOpacity(0.3),
-          ),
+          child: Container(color: Colors.white.withOpacity(0.3)),
         );
       },
       onEnd: () {
@@ -179,10 +178,10 @@ class _OffersScreenState extends State<OffersScreen> {
     if (_isLoading && _categories.isEmpty) {
       return _buildCategorySkeleton();
     }
-    
+
     return Container(
       height: 36, // Increased container height for more vertical space
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -196,7 +195,10 @@ class _OffersScreenState extends State<OffersScreen> {
           // Other categories
           ..._categories.map((category) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 4.0,
+              ),
               child: _buildCategoryChip(
                 category.name.toUpperCase(),
                 _activeCategoryId == category.id,
@@ -210,7 +212,7 @@ class _OffersScreenState extends State<OffersScreen> {
       ),
     );
   }
-  
+
   // Skeleton loading for category tabs
   Widget _buildCategorySkeleton() {
     return Container(
@@ -271,7 +273,12 @@ class _OffersScreenState extends State<OffersScreen> {
   Widget _buildOffersList() {
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 16.0), // More top padding for the list
+      padding: const EdgeInsets.fromLTRB(
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+      ), // More top padding for the list
       itemCount: _offers.length + (_isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == _offers.length) {
@@ -285,7 +292,10 @@ class _OffersScreenState extends State<OffersScreen> {
 
   Widget _buildOfferCard(OfferModel offer) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16.0, top: 36.0), // Significantly increased top margin for more spacing
+      margin: const EdgeInsets.only(
+        bottom: 16.0,
+        top: 36.0,
+      ), // Significantly increased top margin for more spacing
       decoration: BoxDecoration(
         // Removed white background color
         borderRadius: BorderRadius.circular(12),
@@ -300,24 +310,42 @@ class _OffersScreenState extends State<OffersScreen> {
             children: [
               // Image
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  offer.imageUrl,
+                borderRadius: BorderRadius.circular(24), // Increased border radius for more circular appearance
+                child: FadeInImage.memoryNetwork(
+                  placeholder: kTransparentImage,
+                  image: offer.imageUrl,
                   width: double.infinity,
-                  fit: BoxFit.contain, // Changed to contain to show full image
-                  errorBuilder: (context, error, stackTrace) {
+                  height: 210, // Fixed height to match error and loading states
+                  fit: BoxFit.cover, // Changed to cover for better appearance with fixed height
+                  imageErrorBuilder: (context, error, stackTrace) {
                     return Container(
-                      height: 160,
+                      height: 210,
                       width: double.infinity,
-                      color: Colors.grey[300],
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                       child: const Center(
                         child: Icon(Icons.image_not_supported, size: 50),
                       ),
                     );
                   },
+                  placeholderFit: BoxFit.none,
+                  placeholderErrorBuilder: (context, error, stackTrace) {
+                    // Show skeleton loader as fallback
+                    return Container(
+                      height: 210, // Same fixed height as the image
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[200],
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: _buildShimmerEffect(),
+                    );
+                  },
                 ),
               ),
-              
+
               // Badge on top left
               if (offer.badgeText.isNotEmpty)
                 Positioned(
@@ -342,7 +370,7 @@ class _OffersScreenState extends State<OffersScreen> {
                     ),
                   ),
                 ),
-                
+
               // Company logo on top right, half outside
               Positioned(
                 top: -30, // Moved higher for larger logo
@@ -379,7 +407,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                
+
                 // Description
                 Text(
                   offer.text,
@@ -388,7 +416,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Book Now button
                 Align(
                   alignment: Alignment.centerLeft,
@@ -397,7 +425,10 @@ class _OffersScreenState extends State<OffersScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaRed,
                       foregroundColor: Colors.white,
-                      textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 0,
@@ -443,15 +474,23 @@ class _OffersScreenState extends State<OffersScreen> {
   Widget _buildLoadingState() {
     return _buildOffersSkeleton();
   }
-  
+
   // Skeleton loading for offers
   Widget _buildOffersSkeleton() {
     return ListView.builder(
       itemCount: 5, // Show 5 skeleton items
-      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 16.0), // More top padding for the list
+      padding: const EdgeInsets.fromLTRB(
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+      ), // More top padding for the list
       itemBuilder: (context, index) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 16, top: 36), // Significantly increased top padding for more spacing
+          padding: const EdgeInsets.only(
+            bottom: 16,
+            top: 36,
+          ), // Significantly increased top padding for more spacing
           child: Container(
             // Removed fixed height to prevent overflow
             decoration: BoxDecoration(
@@ -468,15 +507,15 @@ class _OffersScreenState extends State<OffersScreen> {
                   children: [
                     // Image skeleton
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(24), // Increased to match the actual image
                       child: Container(
-                        height: 140, // Reduced height to prevent overflow
+                        height: 210, // Updated to match the actual image height
                         width: double.infinity,
                         color: Colors.grey[300],
                         child: _buildShimmerEffect(),
                       ),
                     ),
-                    
+
                     // Badge skeleton
                     Positioned(
                       top: 20, // Moved lower
@@ -491,7 +530,7 @@ class _OffersScreenState extends State<OffersScreen> {
                         child: _buildShimmerEffect(),
                       ),
                     ),
-                    
+
                     // Logo skeleton
                     Positioned(
                       top: -30, // Moved higher for larger logo
@@ -501,8 +540,8 @@ class _OffersScreenState extends State<OffersScreen> {
                         height: 80, // Increased height
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.grey[300],
-                            shape: BoxShape.circle,
+                            color: Colors.grey[400], // Darker than the offer image (grey[300])
+                            borderRadius: BorderRadius.zero, // Straight edges
                           ),
                           child: _buildShimmerEffect(),
                         ),
@@ -510,7 +549,7 @@ class _OffersScreenState extends State<OffersScreen> {
                     ),
                   ],
                 ),
-                
+
                 // Content skeleton
                 Padding(
                   padding: const EdgeInsets.all(12),
@@ -528,7 +567,7 @@ class _OffersScreenState extends State<OffersScreen> {
                         child: _buildShimmerEffect(),
                       ),
                       const SizedBox(height: 4),
-                      
+
                       // Description skeleton
                       Container(
                         width: double.infinity,
@@ -540,7 +579,7 @@ class _OffersScreenState extends State<OffersScreen> {
                         child: _buildShimmerEffect(),
                       ),
                       const SizedBox(height: 12),
-                      
+
                       // Button skeleton
                       Align(
                         alignment: Alignment.centerLeft,
@@ -598,10 +637,7 @@ class _OffersScreenState extends State<OffersScreen> {
             child: const Text('Try Again'),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: _loadData,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: _loadData, child: const Text('Retry')),
         ],
       ),
     );
@@ -624,9 +660,7 @@ class _OffersScreenState extends State<OffersScreen> {
   void _navigateToOfferDetails(BuildContext context, OfferModel offer) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => OfferDetailsScreen(offer: offer),
-      ),
+      MaterialPageRoute(builder: (context) => OfferDetailsScreen(offer: offer)),
     );
   }
 }
