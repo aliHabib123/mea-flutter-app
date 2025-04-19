@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
@@ -59,15 +60,13 @@ class _FeaturedOffersState extends State<FeaturedOffers>
     if (widget.onOfferTap != null) {
       widget.onOfferTap!(offerId);
     } else {
-      // Fallback navigation if no handler is provided
-      // Navigate to home screen with the offers tab selected
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/home',
-        (route) => false, // Remove all previous routes
-        arguments: {
-          'initialTabIndex': 2, // Offers tab index
-          'selectedOfferId': offerId, // Pass the selected offer ID
-        },
+      // Find the offer by ID
+      final offer = _offers.firstWhere((offer) => offer.id == offerId, orElse: () => _offers.first);
+      
+      // Navigate directly to the offer details screen
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => OfferDetailsScreen(offer: offer)),
       );
     }
   }
@@ -121,7 +120,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
       children: [
         // Header with title and see all button
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4), // Reduced bottom padding even further
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -172,7 +171,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: AppTheme.meaRed,
+                            color: Colors.black, // Changed to black as requested
                           ),
                         ),
                       ),

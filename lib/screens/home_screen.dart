@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mea_mobile/screens/offer_details_screen.dart';
+import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/widgets/banner_slider.dart';
 import 'package:mea_mobile/widgets/featured_offers.dart';
 
@@ -55,21 +57,49 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _handleOfferTap(int offerId) {
+  void _handleOfferTap(int offerId) async {
     print('Offer tapped: $offerId');
-    // Navigate to offers tab in the shell screen with the selected offer ID
-    // Use the bottom navigation tab index 2 for offers
-    setState(() {
-      // Find the nearest Navigator and navigate to the shell screen with offers tab selected
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/home', // Navigate to home which contains the shell
-        (route) => false, // Remove all previous routes
-        arguments: {
-          'initialTabIndex': 2, // Offers tab index
-          'selectedOfferId': offerId, // Pass the selected offer ID
-        },
+    
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+    
+    try {
+      // Fetch the offer details
+      final offersService = OffersService();
+      final offerPagination = await offersService.getOffers();
+      final offers = offerPagination.offers;
+      
+      // Find the offer by ID
+      final offer = offers.firstWhere(
+        (offer) => offer.id == offerId,
+        orElse: () => offers.first,
       );
-    });
+      
+      // Close loading dialog
+      if (mounted) Navigator.pop(context);
+      
+      // Navigate directly to offer details
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => OfferDetailsScreen(offer: offer)),
+        );
+      }
+    } catch (e) {
+      // Close loading dialog
+      if (mounted) Navigator.pop(context);
+      
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading offer details: ${e.toString()}')),
+      );
+    }
   }
 
   @override
