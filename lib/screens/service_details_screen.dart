@@ -401,18 +401,18 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
           ),
 
           // Title skeleton
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            child: Container(
-              height: 20,
-              width: 200,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: _buildShimmerEffect(),
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          //   child: Container(
+          //     height: 20,
+          //     width: 200,
+          //     decoration: BoxDecoration(
+          //       color: Colors.grey[300],
+          //       borderRadius: BorderRadius.circular(4),
+          //     ),
+          //     child: _buildShimmerEffect(),
+          //   ),
+          // ),
 
           // Grid skeleton
           Padding(

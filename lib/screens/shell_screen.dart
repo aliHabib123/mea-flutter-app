@@ -10,6 +10,20 @@ import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 
+// Import drawer screen components
+import 'package:mea_mobile/screens/drawer_screens/about_us_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/annual_leaves_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/complaint_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/contact_us_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/events_reservation_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/insurance_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/media_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/mutual_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/personal_schedule_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/request_form_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/transport_complaint_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/voting_screen.dart';
+
 /// A shell screen that contains the persistent navigation elements and
 /// switches content based on the current route.
 class ShellScreen extends StatefulWidget {
@@ -183,6 +197,44 @@ class _ShellScreenState extends State<ShellScreen>
     print('Navigating to route: $route with pushReplacementNamed');
     Navigator.of(context).pushReplacementNamed(route);
   }
+  
+  // Helper method to build drawer screen content without wrapping it in MEAScreenWrapper
+  // This prevents duplicate navigation elements
+  Widget _buildDrawerScreenContent(Widget screen) {
+    // Check if the screen has a getContent static method
+    if (screen is MutualScreen) {
+      return MutualScreen.getContent();
+    } else if (screen is PersonalScheduleScreen) {
+      return PersonalScheduleScreen.getContent();
+    } else if (screen is RequestFormScreen) {
+      return RequestFormScreen.getContent();
+    } else if (screen is VotingScreen) {
+      return VotingScreen.getContent();
+    } else if (screen is TransportComplaintScreen) {
+      return TransportComplaintScreen.getContent();
+    } else if (screen is ComplaintScreen) {
+      return ComplaintScreen.getContent();
+    } else if (screen is InsuranceScreen) {
+      return InsuranceScreen.getContent();
+    } else if (screen is EventsReservationScreen) {
+      return EventsReservationScreen.getContent();
+    } else if (screen is MediaScreen) {
+      return MediaScreen.getContent();
+    } else if (screen is AnnualLeavesScreen) {
+      return AnnualLeavesScreen.getContent();
+    } else if (screen is AboutUsScreen) {
+      return AboutUsScreen.getContent();
+    } else if (screen is ContactUsScreen) {
+      return ContactUsScreen.getContent();
+    } else {
+      // For screens that don't have a getContent method yet, just return the screen with padding
+      // In the future, we can update all drawer screens to have a getContent method
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: screen,
+      );
+    }
+  }
 
   String _getScreenTitle() {
     // Check if offers tab is selected
@@ -270,29 +322,29 @@ class _ShellScreenState extends State<ShellScreen>
               )
             : const Center(child: Text('Home Screen Content'));
       case '/personal-schedule':
-        return const Center(child: Text('Personal Schedule Content'));
+        return _buildDrawerScreenContent(const PersonalScheduleScreen());
       case '/mutual':
-        return const Center(child: Text('Mutual Content'));
+        return _buildDrawerScreenContent(const MutualScreen());
       case '/request-form':
-        return const Center(child: Text('Request Form Content'));
+        return _buildDrawerScreenContent(const RequestFormScreen());
       case '/voting':
-        return const Center(child: Text('Voting Content'));
+        return _buildDrawerScreenContent(const VotingScreen());
       case '/transport-complaint':
-        return const Center(child: Text('Transport Complaint Content'));
+        return _buildDrawerScreenContent(const TransportComplaintScreen());
       case '/complaint':
-        return const Center(child: Text('Complaint Content'));
+        return _buildDrawerScreenContent(const ComplaintScreen());
       case '/insurance':
-        return const Center(child: Text('Insurance Content'));
+        return _buildDrawerScreenContent(const InsuranceScreen());
       case '/events-reservation':
-        return const Center(child: Text('Events Reservation Content'));
+        return _buildDrawerScreenContent(const EventsReservationScreen());
       case '/media':
-        return const Center(child: Text('Media Content'));
+        return _buildDrawerScreenContent(const MediaScreen());
       case '/annual-leaves':
-        return const Center(child: Text('Annual Leaves Content'));
+        return _buildDrawerScreenContent(const AnnualLeavesScreen());
       case '/about-us':
-        return const Center(child: Text('About Us Content'));
+        return _buildDrawerScreenContent(const AboutUsScreen());
       case '/contact-us':
-        return const Center(child: Text('Contact Us Content'));
+        return _buildDrawerScreenContent(const ContactUsScreen());
       default:
         return const Center(
           child: Text('Screen not found'),

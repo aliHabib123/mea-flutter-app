@@ -4,6 +4,20 @@ import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class MutualScreen extends StatelessWidget {
   const MutualScreen({super.key});
+  
+  // Static method to get just the content without the wrapper
+  // This is used by the ShellScreen to avoid duplicate navigation elements
+  static Widget getContent() {
+    return Center(
+      child: Text(
+        'Mutual Screen',
+        style: GoogleFonts.poppins(
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,15 +25,7 @@ class MutualScreen extends StatelessWidget {
       title: 'MUTUAL',
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
-      child: Center(
-        child: Text(
-          'Mutual Screen',
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
+      child: getContent(),
     );
   }
 }
