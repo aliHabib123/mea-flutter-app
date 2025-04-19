@@ -187,7 +187,10 @@ class _OffersScreenState extends State<OffersScreen> {
         children: [
           // All category option
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 4.0,
+              vertical: 4.0,
+            ),
             child: _buildCategoryChip('ALL', _activeCategoryId == null, () {
               _filterByCategory(null);
             }),
@@ -353,12 +356,12 @@ class _OffersScreenState extends State<OffersScreen> {
                   left: 20, // Moved more to the right
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16, // Further increased horizontal padding
-                      vertical: 8, // Further increased vertical padding
+                      horizontal: 20, // Further increased horizontal padding for pill shape
+                      vertical: 10, // Further increased vertical padding for pill shape
                     ),
                     decoration: BoxDecoration(
                       color: _hexToColor(offer.badgeBgColor),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(30), // Much more rounded corners for pill shape
                     ),
                     child: Text(
                       offer.badgeText,
@@ -373,7 +376,7 @@ class _OffersScreenState extends State<OffersScreen> {
 
               // Company logo on top right, half outside
               Positioned(
-                top: -30, // Moved higher for larger logo
+                top: -15, // Lowered the position of the company logo
                 right: 12,
                 child: Container(
                   width: 80, // Increased width
@@ -521,11 +524,11 @@ class _OffersScreenState extends State<OffersScreen> {
                       top: 20, // Moved lower
                       left: 20, // Moved more to the right
                       child: Container(
-                        width: 80, // Increased width
-                        height: 36, // Increased height
+                        width: 100, // Increased width for pill shape
+                        height: 40, // Increased height for pill shape
                         decoration: BoxDecoration(
                           color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(30), // Match the actual badge's pill shape
                         ),
                         child: _buildShimmerEffect(),
                       ),
@@ -533,7 +536,7 @@ class _OffersScreenState extends State<OffersScreen> {
 
                     // Logo skeleton
                     Positioned(
-                      top: -30, // Moved higher for larger logo
+                      top: -15, // Lowered the position of the company logo to match
                       right: 12,
                       child: Container(
                         width: 80, // Increased width
