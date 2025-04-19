@@ -47,14 +47,20 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: BannerSlider(
-            locationSlug: 'home-page-top',
-            height: 210,
-            onButtonPressed: _handleBannerButtonPress,
-          ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
+              child: BannerSlider(
+                locationSlug: 'home-page-top',
+                height: 200,
+                onButtonPressed: _handleBannerButtonPress,
+              ),
+            ),
+            // Additional content can be added below the banner
+            Expanded(child: Container()),
+          ],
         ),
       ),
     );

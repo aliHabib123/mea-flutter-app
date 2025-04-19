@@ -29,8 +29,7 @@ class _BannerSliderState extends State<BannerSlider> {
   bool _hasError = false;
   String _errorMessage = '';
 
-  // Track the current page index
-  int _currentIndex = 0;
+  // We don't need to track the current page index anymore
 
   @override
   void initState() {
@@ -86,54 +85,39 @@ class _BannerSliderState extends State<BannerSlider> {
       return const SizedBox.shrink(); // No banners to display
     }
 
-    return Column(
-      children: [
-        CarouselSlider.builder(
-          itemCount: _banners.length,
-          options: CarouselOptions(
-            height: widget.height,
-            viewportFraction: 1.0,
-            enlargeCenterPage: false,
-            autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 5),
-            autoPlayAnimationDuration: const Duration(milliseconds: 800),
-            autoPlayCurve: Curves.fastOutSlowIn,
-            pauseAutoPlayOnTouch: true,
-            aspectRatio: 2.0,
-            onPageChanged: (index, reason) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-          ),
-          itemBuilder: (BuildContext context, int index, int realIndex) {
-            return _buildBannerItem(_banners[index]);
-          },
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: _banners.asMap().entries.map((entry) {
-            return Container(
-              width: 8.0,
-              height: 8.0,
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _currentIndex == entry.key
-                    ? AppTheme.meaRed
-                    : Colors.grey.shade300,
-              ),
-            );
-          }).toList(),
-        ),
-      ],
+    // If there's only one banner, just show it without carousel
+    if (_banners.length == 1) {
+      return _buildBannerItem(_banners[0]);
+    }
+    
+    return CarouselSlider.builder(
+      itemCount: _banners.length,
+      options: CarouselOptions(
+        height: widget.height,
+        viewportFraction: 1.0,
+        enlargeCenterPage: false,
+        autoPlay: true,
+        autoPlayInterval: const Duration(seconds: 8), // Slower auto-slide
+        autoPlayAnimationDuration: const Duration(milliseconds: 1200), // Longer animation
+        autoPlayCurve: Curves.easeInOut, // Smoother curve
+        pauseAutoPlayOnTouch: true,
+        aspectRatio: 2.0,
+        // No need to track page changes since we removed the indicators
+        onPageChanged: (index, reason) {},
+        // Add fade effect
+        scrollPhysics: const BouncingScrollPhysics(),
+        pageSnapping: true,
+      ),
+      itemBuilder: (BuildContext context, int index, int realIndex) {
+        return _buildBannerItem(_banners[index]);
+      },
     );
   }
 
   Widget _buildBannerItem(BannerModel banner) {
     return Container(
       width: MediaQuery.of(context).size.width,
+      height: widget.height,
       margin: const EdgeInsets.symmetric(horizontal: 5.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -148,36 +132,33 @@ class _BannerSliderState extends State<BannerSlider> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Stack(
+          fit: StackFit.expand, // Ensure the stack fills its container
           children: [
             // Image
-            Positioned.fill(
-              child: FadeInImage.memoryNetwork(
-                placeholder: kTransparentImage,
-                image: banner.imageUrl,
-                fit: BoxFit.cover,
-                imageErrorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey.shade200,
-                    child: const Center(
-                      child: Icon(Icons.image_not_supported, size: 50),
-                    ),
-                  );
-                },
-              ),
+            FadeInImage.memoryNetwork(
+              placeholder: kTransparentImage,
+              image: banner.imageUrl,
+              fit: BoxFit.cover,
+              imageErrorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: Colors.grey.shade200,
+                  child: const Center(
+                    child: Icon(Icons.image_not_supported, size: 50),
+                  ),
+                );
+              },
             ),
             
             // Gradient overlay
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.1),
-                      Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.6),
-                    ],
-                  ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.1),
+                    Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.6),
+                  ],
                 ),
               ),
             ),
@@ -270,29 +251,38 @@ class _BannerSliderState extends State<BannerSlider> {
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, color: AppTheme.meaRed, size: 40),
-            const SizedBox(height: 8),
-            Text(
-              'Failed to load banners',
-              style: TextStyle(color: Colors.grey.shade700),
-            ),
-            if (_errorMessage.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Text(
-                  _errorMessage,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
-                  textAlign: TextAlign.center,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, color: AppTheme.meaRed, size: 32),
+                const SizedBox(height: 8),
+                Text(
+                  'Failed to load banners',
+                  style: TextStyle(color: Colors.grey.shade700),
                 ),
-              ),
-            TextButton(
-              onPressed: _loadBanners,
-              child: const Text('Retry'),
+                if (_errorMessage.isNotEmpty)
+                  Container(
+                    constraints: BoxConstraints(maxHeight: 60),
+                    margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: SingleChildScrollView(
+                      child: Text(
+                        _errorMessage,
+                        style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                TextButton(
+                  onPressed: _loadBanners,
+                  child: const Text('Retry'),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
