@@ -75,6 +75,8 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody:
+          true, // Allow content to extend behind the bottom navigation bar
       appBar: MEATopNavigationBar(
         user: widget.user,
         showLogo: true,

@@ -119,6 +119,8 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody:
+          true, // Allow content to extend behind the bottom navigation bar
       appBar: MEATopNavigationBar(
         user: _user,
         showLogo: true,

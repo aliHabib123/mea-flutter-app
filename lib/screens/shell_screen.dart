@@ -29,10 +29,7 @@ import 'package:mea_mobile/screens/drawer_screens/voting_screen.dart';
 class ShellScreen extends StatefulWidget {
   final String initialRoute;
 
-  const ShellScreen({
-    super.key,
-    this.initialRoute = '/home',
-  });
+  const ShellScreen({super.key, this.initialRoute = '/home'});
 
   @override
   State<ShellScreen> createState() => _ShellScreenState();
@@ -61,7 +58,7 @@ class _ShellScreenState extends State<ShellScreen>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
+
     // Check for tab index in route arguments after the first frame is rendered
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final args = ModalRoute.of(context)?.settings.arguments;
@@ -69,7 +66,7 @@ class _ShellScreenState extends State<ShellScreen>
         // Set the selected index from the arguments
         setState(() {
           _selectedIndex = args;
-          
+
           // Update the current route based on the selected tab
           if (args == 0) {
             _currentRoute = '/home';
@@ -104,13 +101,13 @@ class _ShellScreenState extends State<ShellScreen>
   void _onBottomNavItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
-      
+
       // Close drawer if open for any tab selection
       if (_isMenuOpen) {
         _isMenuOpen = false;
         _animationController.reverse();
       }
-      
+
       // Map bottom nav index to routes if needed
       if (index == 0) {
         _navigateTo('/home');
@@ -130,36 +127,35 @@ class _ShellScreenState extends State<ShellScreen>
       // Add other bottom nav mappings as needed
     });
   }
-  
+
   // Handle logout
   Future<void> _handleLogout() async {
     // Show loading dialog
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(
-        child: CircularProgressIndicator(
-          color: AppTheme.meaRed,
-        ),
-      ),
+      builder:
+          (context) => const Center(
+            child: CircularProgressIndicator(color: AppTheme.meaRed),
+          ),
     );
 
     try {
       // Perform logout
       await _authService.logout();
-      
+
       // After async operation, check if widget is still mounted
       if (!mounted) return;
-      
+
       // Close loading dialog
       Navigator.of(context).pop();
-      
+
       // Navigate back to landing screen
       Navigator.of(context).pushReplacementNamed('/');
     } catch (e) {
       // Handle logout error
       if (!mounted) return;
-      
+
       // Close loading dialog
       Navigator.of(context).pop();
       ScaffoldMessenger.of(
@@ -174,7 +170,7 @@ class _ShellScreenState extends State<ShellScreen>
       _currentRoute = route;
       _isMenuOpen = false;
       _animationController.reverse();
-      
+
       // Reset selected index when navigating to a non-account screen
       // This ensures the account screen content doesn't remain visible
       if (route == '/home') {
@@ -191,13 +187,13 @@ class _ShellScreenState extends State<ShellScreen>
         _selectedIndex = -1;
       }
     });
-    
+
     // Then use pushReplacementNamed to navigate to the route
     // This prevents navigation stack buildup
     print('Navigating to route: $route with pushReplacementNamed');
     Navigator.of(context).pushReplacementNamed(route);
   }
-  
+
   // Helper method to build drawer screen content without wrapping it in MEAScreenWrapper
   // This prevents duplicate navigation elements
   Widget _buildDrawerScreenContent(Widget screen) {
@@ -229,10 +225,7 @@ class _ShellScreenState extends State<ShellScreen>
     } else {
       // For screens that don't have a getContent method yet, just return the screen with padding
       // In the future, we can update all drawer screens to have a getContent method
-      return Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: screen,
-      );
+      return Padding(padding: const EdgeInsets.all(16.0), child: screen);
     }
   }
 
@@ -241,12 +234,12 @@ class _ShellScreenState extends State<ShellScreen>
     if (_selectedIndex == 2) {
       return 'SPECIAL OFFERS';
     }
-    
+
     // Check if services tab is selected
     if (_selectedIndex == 3) {
       return 'SERVICES';
     }
-    
+
     // Otherwise, get title based on route
     switch (_currentRoute) {
       case '/home':
@@ -285,7 +278,7 @@ class _ShellScreenState extends State<ShellScreen>
     if (_selectedIndex == 2 || _selectedIndex == 3) {
       return false;
     }
-    
+
     // Otherwise, check if current route is home
     return _currentRoute == '/home';
   }
@@ -293,22 +286,19 @@ class _ShellScreenState extends State<ShellScreen>
   Widget _buildCurrentScreen() {
     // Check if account tab is selected
     if (_selectedIndex == 4) {
-      return AccountScreen(
-        user: _user,
-        onLogout: _handleLogout,
-      );
+      return AccountScreen(user: _user, onLogout: _handleLogout);
     }
-    
+
     // Check if offers tab is selected
     if (_selectedIndex == 2) {
       return const OffersScreen();
     }
-    
+
     // Check if services tab is selected
     if (_selectedIndex == 3) {
       return const ServicesScreen();
     }
-    
+
     // Otherwise, show screen based on current route
     // Import screens as needed when implementing actual content
     // For now, we'll use placeholder content
@@ -316,10 +306,8 @@ class _ShellScreenState extends State<ShellScreen>
       case '/home':
         return _isLoading
             ? const Center(
-                child: CircularProgressIndicator(
-                  color: AppTheme.meaRed,
-                ),
-              )
+              child: CircularProgressIndicator(color: AppTheme.meaRed),
+            )
             : const Center(child: Text('Home Screen Content'));
       case '/personal-schedule':
         return _buildDrawerScreenContent(const PersonalScheduleScreen());
@@ -346,15 +334,15 @@ class _ShellScreenState extends State<ShellScreen>
       case '/contact-us':
         return _buildDrawerScreenContent(const ContactUsScreen());
       default:
-        return const Center(
-          child: Text('Screen not found'),
-        );
+        return const Center(child: Text('Screen not found'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody:
+          true, // Allow content to extend behind the bottom navigation bar
       appBar: MEATopNavigationBar(
         user: _user,
         showLogo: true,
@@ -400,9 +388,7 @@ class _ShellScreenState extends State<ShellScreen>
               ),
 
               // Main content
-              Expanded(
-                child: _buildCurrentScreen(),
-              ),
+              Expanded(child: _buildCurrentScreen()),
             ],
           ),
 
@@ -486,9 +472,7 @@ class HomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Home Content'),
-    );
+    return const Center(child: Text('Home Content'));
   }
 }
 
@@ -497,9 +481,7 @@ class PersonalScheduleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Personal Schedule Content'),
-    );
+    return const Center(child: Text('Personal Schedule Content'));
   }
 }
 
@@ -508,9 +490,7 @@ class MutualContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Mutual Content'),
-    );
+    return const Center(child: Text('Mutual Content'));
   }
 }
 
@@ -519,9 +499,7 @@ class RequestFormContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Request Form Content'),
-    );
+    return const Center(child: Text('Request Form Content'));
   }
 }
 
@@ -530,9 +508,7 @@ class VotingContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Voting Content'),
-    );
+    return const Center(child: Text('Voting Content'));
   }
 }
 
@@ -541,9 +517,7 @@ class TransportComplaintContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Transport Complaint Content'),
-    );
+    return const Center(child: Text('Transport Complaint Content'));
   }
 }
 
@@ -552,9 +526,7 @@ class ComplaintContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Complaint Content'),
-    );
+    return const Center(child: Text('Complaint Content'));
   }
 }
 
@@ -563,9 +535,7 @@ class InsuranceContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Insurance Content'),
-    );
+    return const Center(child: Text('Insurance Content'));
   }
 }
 
@@ -574,9 +544,7 @@ class EventsReservationContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Events Reservation Content'),
-    );
+    return const Center(child: Text('Events Reservation Content'));
   }
 }
 
@@ -585,9 +553,7 @@ class MediaContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Media Content'),
-    );
+    return const Center(child: Text('Media Content'));
   }
 }
 
@@ -596,9 +562,7 @@ class AnnualLeavesContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Annual Leaves Content'),
-    );
+    return const Center(child: Text('Annual Leaves Content'));
   }
 }
 
@@ -607,9 +571,7 @@ class AboutUsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('About Us Content'),
-    );
+    return const Center(child: Text('About Us Content'));
   }
 }
 
@@ -618,8 +580,6 @@ class ContactUsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Contact Us Content'),
-    );
+    return const Center(child: Text('Contact Us Content'));
   }
 }

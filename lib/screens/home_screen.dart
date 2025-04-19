@@ -195,6 +195,7 @@ class _HomeScreenState extends State<HomeScreen>
     // We'll use a Stack with a sliding panel instead of a drawer
 
     return Scaffold(
+      //extendBody: true, // Allow content to extend behind the bottom navigation bar
       key: _scaffoldKey,
       // Use only the top navigation bar in the app bar
       appBar: topNavBar,
