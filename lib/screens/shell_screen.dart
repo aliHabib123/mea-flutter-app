@@ -18,7 +18,7 @@ import 'package:mea_mobile/screens/drawer_screens/complaint_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/contact_us_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/events_reservation_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/insurance_screen.dart';
-import 'package:mea_mobile/screens/drawer_screens/media_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/media_screen.dart' as drawer;
 import 'package:mea_mobile/screens/drawer_screens/mutual_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/personal_schedule_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/request_form_screen.dart';
@@ -215,8 +215,8 @@ class _ShellScreenState extends State<ShellScreen>
       return InsuranceScreen.getContent();
     } else if (screen is EventsReservationScreen) {
       return EventsReservationScreen.getContent();
-    } else if (screen is MediaScreen) {
-      return MediaScreen.getContent();
+    } else if (screen is drawer.MediaScreen) {
+      return drawer.MediaScreen.getContent();
     } else if (screen is AnnualLeavesScreen) {
       return AnnualLeavesScreen.getContent();
     } else if (screen is AboutUsScreen) {
@@ -285,19 +285,16 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   Widget _buildCurrentScreen() {
-    // Check if account tab is selected
-    if (_selectedIndex == 4) {
-      return AccountScreen(user: _user, onLogout: _handleLogout);
-    }
-
-    // Check if offers tab is selected
+    // Check if a bottom nav tab is selected
     if (_selectedIndex == 2) {
+      // Offers tab
       return const OffersScreen();
-    }
-
-    // Check if services tab is selected
-    if (_selectedIndex == 3) {
+    } else if (_selectedIndex == 3) {
+      // Services tab
       return const ServicesScreen();
+    } else if (_selectedIndex == 4) {
+      // Account tab
+      return AccountScreen(user: _user, onLogout: _handleLogout);
     }
 
     // Otherwise, show screen based on current route
@@ -327,7 +324,7 @@ class _ShellScreenState extends State<ShellScreen>
       case '/events-reservation':
         return _buildDrawerScreenContent(const EventsReservationScreen());
       case '/media':
-        return _buildDrawerScreenContent(const MediaScreen());
+        return drawer.MediaScreen(); // Fix import conflict by using alias
       case '/annual-leaves':
         return _buildDrawerScreenContent(const AnnualLeavesScreen());
       case '/about-us':
