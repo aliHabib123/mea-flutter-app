@@ -60,42 +60,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _handleOfferTap(int offerId) async {
     print('Offer tapped: $offerId');
-    
+
     // Show loading indicator
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
-    
+
     try {
       // Fetch the offer details
       final offersService = OffersService();
       final offerPagination = await offersService.getOffers();
       final offers = offerPagination.offers;
-      
+
       // Find the offer by ID
       final offer = offers.firstWhere(
         (offer) => offer.id == offerId,
         orElse: () => offers.first,
       );
-      
+
       // Close loading dialog
       if (mounted) Navigator.pop(context);
-      
+
       // Navigate directly to offer details
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => OfferDetailsScreen(offer: offer)),
+          MaterialPageRoute(
+            builder: (context) => OfferDetailsScreen(offer: offer),
+          ),
         );
       }
     } catch (e) {
       // Close loading dialog
       if (mounted) Navigator.pop(context);
-      
+
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading offer details: ${e.toString()}')),
@@ -122,10 +122,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Featured Offers Section
               FeaturedOffers(onOfferTap: _handleOfferTap),
-              
+
               // Featured Service Categories Section
               const FeaturedServiceCategories(),
-              
+
+              // Middle Banner Section
+              Padding(
+                padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
+                child: BannerSlider(
+                  locationSlug: 'home-page-middle',
+                  height: 210,
+                  onButtonPressed: _handleBannerButtonPress,
+                ),
+              ),
+
               // Additional content can be added below
               const SizedBox(height: 24),
             ],
