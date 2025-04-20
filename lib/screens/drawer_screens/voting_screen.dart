@@ -351,150 +351,166 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
         final hasVoted = _votedPolls.contains(poll.id);
         final selectedOptionId = _selectedOptions[poll.id];
         
-        return Container(
-          margin: const EdgeInsets.only(bottom: 24),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Question
-              Text(
-                poll.question,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+        // Add separator before all polls except the first one
+        final isNotFirstPoll = index > 0;
+        
+        return Column(
+          children: [
+            // Add separator line before each poll (except the first one)
+            if (isNotFirstPoll)
+              Container(
+                height: 2,
+                color: Colors.black,
+                margin: const EdgeInsets.only(bottom: 24),
               ),
-              
-              // Description (if available)
-              if (poll.description != null && poll.description!.isNotEmpty) ...
-                [
-                  const SizedBox(height: 8),
+            
+            // Poll content
+            Container(
+              margin: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Question
                   Text(
-                    poll.description!,
+                    poll.question,
                     style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
-              
-              const SizedBox(height: 16),
-              
-              // Options
-              ...poll.options.map((option) {
-                final isSelected = selectedOptionId == option.id;
-                final hasResults = hasVoted || poll.showResults;
-                
-                return GestureDetector(
-                  onTap: () {
-                    if (!hasVoted) {
-                      _selectOption(poll.id, option.id);
-                    }
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        // Radio button
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected ? AppTheme.meaGreen : Colors.grey[400]!,
-                              width: 2,
-                            ),
-                            color: isSelected ? AppTheme.meaGreen : Colors.transparent,
-                          ),
-                          child: isSelected
-                              ? const Center(
-                                  child: Icon(
-                                    Icons.check,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : null,
+                  
+                  // Description (if available)
+                  if (poll.description != null && poll.description!.isNotEmpty) ...
+                    [
+                      const SizedBox(height: 8),
+                      Text(
+                        poll.description!,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: Colors.grey[600],
                         ),
-                        const SizedBox(width: 12),
-                        
-                        // Option text and votes
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Text(
-                                option.text.toUpperCase(),
-                                style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              
-                              // Show votes count if voted or showResults is true
-                              if (hasResults) ...[                                  
-                                const SizedBox(width: 8),
-                                Text(
-                                  option.voteCount > 0 
-                                    ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
-                                    : '0 Votes',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w400,
-                                    color: AppTheme.meaGreen,
-                                  ),
-                                ),
-                              ],
-                              
-                              // Add spacer to push content to the left
-                              const Spacer(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-              
-              // Vote button
-              const SizedBox(height: 16),
-              if (!hasVoted) ...
-                [
-                  ElevatedButton(
-                    onPressed: selectedOptionId != null
-                        ? () => _submitVote(poll.id)
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.meaGreen,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppTheme.meaGreen,
-                      disabledForegroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 32),
-                      textStyle: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.2,
                       ),
-                    ),
-                    child: const Text('VOTE'),
-                  ),
-                ]
-              else ...
-                [
-                  Text(
-                    'Thank you for voting!',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.meaGreen,
-                    ),
-                  ),
+                    ],
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Options
+                  ...poll.options.map((option) {
+                    final isSelected = selectedOptionId == option.id;
+                    final hasResults = hasVoted || poll.showResults;
+                    
+                    return GestureDetector(
+                      onTap: () {
+                        if (!hasVoted) {
+                          _selectOption(poll.id, option.id);
+                        }
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            // Radio button
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected ? AppTheme.meaGreen : Colors.grey[400]!,
+                                  width: 2,
+                                ),
+                                color: isSelected ? AppTheme.meaGreen : Colors.transparent,
+                              ),
+                              child: isSelected
+                                  ? const Center(
+                                      child: Icon(
+                                        Icons.check,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                            const SizedBox(width: 12),
+                            
+                            // Option text and votes
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Text(
+                                    option.text.toUpperCase(),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  
+                                  // Show votes count if voted or showResults is true
+                                  if (hasResults) ...[                                  
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      option.voteCount > 0 
+                                        ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
+                                        : '0 Votes',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppTheme.meaGreen,
+                                      ),
+                                    ),
+                                  ],
+                                  
+                                  // Add spacer to push content to the left
+                                  const Spacer(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  
+                  // Vote button
+                  const SizedBox(height: 16),
+                  if (!hasVoted) ...
+                    [
+                      ElevatedButton(
+                        onPressed: selectedOptionId != null
+                            ? () => _submitVote(poll.id)
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.meaGreen,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: AppTheme.meaGreen,
+                          disabledForegroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 32),
+                          textStyle: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        child: const Text('VOTE'),
+                      ),
+                    ]
+                  else ...
+                    [
+                      Text(
+                        'Thank you for voting!',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.meaGreen,
+                        ),
+                      ),
+                    ],
                 ],
-            ],
-          ),
+              ),
+            ),
+          ],
         );
       },
     );
