@@ -306,7 +306,7 @@ class _ShellScreenState extends State<ShellScreen>
             ? const Center(
               child: CircularProgressIndicator(color: AppTheme.meaRed),
             )
-            : const HomeScreen();
+            : HomeScreen.getContent();
       case '/personal-schedule':
         return _buildDrawerScreenContent(const PersonalScheduleScreen());
       case '/mutual':

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:transparent_image/transparent_image.dart';
 
 class OffersScreen extends StatefulWidget {
@@ -187,10 +189,7 @@ class _OffersScreenState extends State<OffersScreen> {
         children: [
           // All category option
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 4.0,
-              vertical: 4.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
             child: _buildCategoryChip('ALL', _activeCategoryId == null, () {
               _filterByCategory(null);
             }),
@@ -274,21 +273,54 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Widget _buildOffersList() {
+    // Calculate the total number of items: offers + loading indicator (if any) + loyalty banner
+    int totalItems =
+        _offers.length + (_isLoadingMore ? 1 : 0) + 1; // +1 for loyalty banner
+
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(
-        16.0,
-        16.0,
-        16.0,
-        16.0,
-      ), // More top padding for the list
-      itemCount: _offers.length + (_isLoadingMore ? 1 : 0),
+      // Remove horizontal padding to allow edge-to-edge content
+      padding: const EdgeInsets.only(
+        top: 16.0,
+        bottom: 16.0,
+      ), // Keep vertical padding only
+      itemCount: totalItems,
       itemBuilder: (context, index) {
-        if (index == _offers.length) {
+        // Show loading indicator if we're at the end of the offers and loading more
+        if (_isLoadingMore && index == _offers.length) {
           return _buildLoadingIndicator();
         }
+
+        // Show loyalty banner at the end of the list
+        if (index == totalItems - 1) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 16.0, bottom: 74.0),
+            child: BlueInfoBanner(
+              type: BannerType.loyalty,
+              loyaltyPoints: 1500,
+              onStartCollectingPressed: () {
+                // Handle collecting points action
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Start collecting points feature will be available soon!',
+                      style: GoogleFonts.poppins(),
+                    ),
+                    backgroundColor: AppTheme.meaGreen,
+                  ),
+                );
+              },
+            ),
+          );
+        }
+
+        // Show offer card for all other indices
         final offer = _offers[index];
-        return _buildOfferCard(offer);
+        // Add horizontal padding only to the offer cards
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: _buildOfferCard(offer),
+        );
       },
     );
   }
@@ -297,7 +329,7 @@ class _OffersScreenState extends State<OffersScreen> {
     return Container(
       margin: const EdgeInsets.only(
         bottom: 16.0,
-        top: 36.0,
+        top: 24.0,
       ), // Significantly increased top margin for more spacing
       decoration: BoxDecoration(
         // Removed white background color
@@ -313,13 +345,17 @@ class _OffersScreenState extends State<OffersScreen> {
             children: [
               // Image
               ClipRRect(
-                borderRadius: BorderRadius.circular(24), // Increased border radius for more circular appearance
+                borderRadius: BorderRadius.circular(
+                  24,
+                ), // Increased border radius for more circular appearance
                 child: FadeInImage.memoryNetwork(
                   placeholder: kTransparentImage,
                   image: offer.imageUrl,
                   width: double.infinity,
                   height: 210, // Fixed height to match error and loading states
-                  fit: BoxFit.cover, // Changed to cover for better appearance with fixed height
+                  fit:
+                      BoxFit
+                          .cover, // Changed to cover for better appearance with fixed height
                   imageErrorBuilder: (context, error, stackTrace) {
                     return Container(
                       height: 210,
@@ -356,12 +392,16 @@ class _OffersScreenState extends State<OffersScreen> {
                   left: 20, // Moved more to the right
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20, // Further increased horizontal padding for pill shape
-                      vertical: 10, // Further increased vertical padding for pill shape
+                      horizontal:
+                          20, // Further increased horizontal padding for pill shape
+                      vertical:
+                          10, // Further increased vertical padding for pill shape
                     ),
                     decoration: BoxDecoration(
                       color: _hexToColor(offer.badgeBgColor),
-                      borderRadius: BorderRadius.circular(30), // Much more rounded corners for pill shape
+                      borderRadius: BorderRadius.circular(
+                        30,
+                      ), // Much more rounded corners for pill shape
                     ),
                     child: Text(
                       offer.badgeText,
@@ -407,6 +447,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -510,7 +551,9 @@ class _OffersScreenState extends State<OffersScreen> {
                   children: [
                     // Image skeleton
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(24), // Increased to match the actual image
+                      borderRadius: BorderRadius.circular(
+                        24,
+                      ), // Increased to match the actual image
                       child: Container(
                         height: 210, // Updated to match the actual image height
                         width: double.infinity,
@@ -528,7 +571,9 @@ class _OffersScreenState extends State<OffersScreen> {
                         height: 40, // Increased height for pill shape
                         decoration: BoxDecoration(
                           color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(30), // Match the actual badge's pill shape
+                          borderRadius: BorderRadius.circular(
+                            30,
+                          ), // Match the actual badge's pill shape
                         ),
                         child: _buildShimmerEffect(),
                       ),
@@ -536,14 +581,17 @@ class _OffersScreenState extends State<OffersScreen> {
 
                     // Logo skeleton
                     Positioned(
-                      top: -15, // Lowered the position of the company logo to match
+                      top:
+                          -15, // Lowered the position of the company logo to match
                       right: 12,
                       child: Container(
                         width: 80, // Increased width
                         height: 80, // Increased height
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.grey[400], // Darker than the offer image (grey[300])
+                            color:
+                                Colors
+                                    .grey[400], // Darker than the offer image (grey[300])
                             borderRadius: BorderRadius.zero, // Straight edges
                           ),
                           child: _buildShimmerEffect(),

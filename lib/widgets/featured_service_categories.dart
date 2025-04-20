@@ -181,21 +181,27 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
   }
 
   Widget _buildLoadingIndicator() {
+    // Use a fixed height for the loading indicator (one row of items)
+    final double rowHeight = 120.0; // Same height as in _buildServiceCategoriesGrid
+    
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4, // Changed from 5 to 4 items per row
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 0.7, // Adjusted for better proportions with 4 items
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0, bottom: 0),
+      child: SizedBox(
+        height: rowHeight, // Fixed height for one row
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4, // 4 items per row
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 0.7, // Adjusted for better proportions
+          ),
+          itemCount: 4, // Show only 4 skeleton items (one row)
+          itemBuilder: (context, index) {
+            return _buildSkeletonCategory();
+          },
         ),
-        itemCount: 5, // Show 5 skeleton items
-        itemBuilder: (context, index) {
-          return _buildSkeletonCategory();
-        },
       ),
     );
   }
@@ -307,22 +313,37 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
   }
 
   Widget _buildServiceCategoriesGrid() {
+    // Calculate the number of rows needed based on the number of categories
+    final int numRows = (_categories.length / 4).ceil();
+    // Calculate the height of each row (based on the childAspectRatio and item width)
+    final double rowHeight = 120.0; // Approximate height of each row
+    // Calculate the total height needed for the grid
+    final double gridHeight = numRows * rowHeight;
+    
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4, // Changed from 5 to 4 items per row
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 0.7, // Adjusted for better proportions with 4 items
+      padding: const EdgeInsets.only(
+        left: 16.0,
+        right: 16.0,
+        top: 8.0,
+        bottom: 0,
+      ),
+      child: SizedBox(
+        height: gridHeight, // Fixed height based on content
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4, // 4 items per row
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 0.7, // Adjusted for better proportions
+          ),
+          itemCount: _categories.length,
+          itemBuilder: (context, index) {
+            final category = _categories[index];
+            return _buildCategoryItem(category);
+          },
         ),
-        itemCount: _categories.length,
-        itemBuilder: (context, index) {
-          final category = _categories[index];
-          return _buildCategoryItem(category);
-        },
       ),
     );
   }

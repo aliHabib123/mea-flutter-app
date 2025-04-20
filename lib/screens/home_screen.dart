@@ -1,18 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/banner_slider.dart';
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/featured_offers.dart';
 import 'package:mea_mobile/widgets/featured_service_categories.dart';
+import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  // Static method to get just the content without the wrapper
+  // This is used by the ShellScreen to avoid duplicate navigation elements
+  static Widget getContent() {
+    return const HomeContent();
+  }
+
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return const MEAScreenWrapper(
+      title: 'HOME',
+      isHomeScreen: true,
+      selectedIndex: 0,
+      child: HomeContent(),
+    );
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeContent extends StatefulWidget {
+  const HomeContent({super.key});
+
+  @override
+  State<HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<HomeContent> {
   void _handleBannerButtonPress(String buttonLink) {
     print('Banner button pressed: $buttonLink');
 
@@ -105,42 +129,61 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
-                child: BannerSlider(
-                  locationSlug: 'home-page-top',
-                  height: 240,
-                  onButtonPressed: _handleBannerButtonPress,
-                ),
-              ),
-
-              // Featured Offers Section
-              FeaturedOffers(onOfferTap: _handleOfferTap),
-
-              // Featured Service Categories Section
-              const FeaturedServiceCategories(),
-
-              // Middle Banner Section
-              Padding(
-                padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
-                child: BannerSlider(
-                  locationSlug: 'home-page-middle',
-                  height: 210,
-                  onButtonPressed: _handleBannerButtonPress,
-                ),
-              ),
-
-              // Additional content can be added below
-              const SizedBox(height: 24),
-            ],
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
+            child: BannerSlider(
+              locationSlug: 'home-page-top',
+              height: 240,
+              onButtonPressed: _handleBannerButtonPress,
+            ),
           ),
-        ),
+
+          // Featured Offers Section
+          FeaturedOffers(onOfferTap: _handleOfferTap),
+
+          // Featured Service Categories Section
+          const FeaturedServiceCategories(),
+
+          // Add spacing between service categories and middle banner
+          const SizedBox(height: 16),
+
+          // Middle Banner Section
+          Padding(
+            padding: const EdgeInsets.only(top: 16, left: 8, right: 8),
+            child: BannerSlider(
+              locationSlug: 'home-page-middle',
+              height: 210,
+              onButtonPressed: _handleBannerButtonPress,
+            ),
+          ),
+
+          // Additional content can be added below
+          const SizedBox(height: 40),
+
+          // Loyalty Points Banner
+          BlueInfoBanner(
+            type: BannerType.loyalty,
+            loyaltyPoints: 1500,
+            onStartCollectingPressed: () {
+              // Handle collecting points action
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Start collecting points feature will be available soon!',
+                    style: GoogleFonts.poppins(),
+                  ),
+                  backgroundColor: AppTheme.meaGreen,
+                ),
+              );
+            },
+          ),
+
+          // Bottom spacing for navigation bar
+          const SizedBox(height: 90),
+        ],
       ),
     );
   }
