@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
@@ -158,13 +159,13 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 //   'Member-Centric',
                 //   'Our members are at the heart of all our decisions.',
                 // ),
-                const SizedBox(height: 100),
-
-                // Contact section
-                // _buildSectionTitle('Contact Us'),
-                // _buildContactInfo('Email', 'info@measyndicate.com'),
-                // _buildContactInfo('Phone', '+971 4 123 4567'),
-                // _buildContactInfo('Address', 'Dubai, United Arab Emirates'),
+                const SizedBox(height: 40),
+                
+                // Social Media Banner
+                const BlueInfoBanner(
+                  type: BannerType.social,
+                ),
+                
                 const SizedBox(height: 32),
               ],
             ),

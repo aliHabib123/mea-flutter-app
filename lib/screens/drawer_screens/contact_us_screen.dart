@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class ContactUsScreen extends StatelessWidget {
@@ -437,7 +438,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                                   ),
                         ),
                       ),
-                      const SizedBox(height: 120),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -445,8 +446,26 @@ class _ContactUsContentState extends State<ContactUsContent> {
             ),
           ),
 
+          // Loyalty Points Banner
+          BlueInfoBanner(
+            type: BannerType.loyalty,
+            loyaltyPoints: 1500,
+            onStartCollectingPressed: () {
+              // Handle collecting points action
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Start collecting points feature will be available soon!',
+                    style: GoogleFonts.poppins(),
+                  ),
+                  backgroundColor: AppTheme.meaGreen,
+                ),
+              );
+            },
+          ),
+
           // Bottom spacing
-          const SizedBox(height: 40),
+          const SizedBox(height: 90),
         ],
       ),
     );
