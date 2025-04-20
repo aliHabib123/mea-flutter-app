@@ -36,6 +36,7 @@ class MEADrawer extends StatelessWidget {
 
               // Bottom section (e.g., WhatsApp group button)
               _buildBottomSection(context),
+              const SizedBox(height: 140),
             ],
           ),
         ),
@@ -64,12 +65,7 @@ class MEADrawer extends StatelessWidget {
         'size': 40.0,
         'route': '/request-form',
       },
-      {
-        'title': 'VOTING',
-        'icon': 'vote.png',
-        'size': 50.0,
-        'route': '/voting',
-      },
+      {'title': 'VOTING', 'icon': 'vote.png', 'size': 50.0, 'route': '/voting'},
       {
         'title': 'TRANSPORT COMPLAINT',
         'icon': 'transport-complaint.png',
@@ -94,12 +90,7 @@ class MEADrawer extends StatelessWidget {
         'size': 38.0,
         'route': '/events-reservation',
       },
-      {
-        'title': 'MEDIA',
-        'icon': 'news.png',
-        'size': 40.0,
-        'route': '/media',
-      },
+      {'title': 'MEDIA', 'icon': 'news.png', 'size': 40.0, 'route': '/media'},
       {
         'title': 'ANNUAL LEAVES',
         'icon': 'annual-leaves.png',
@@ -171,16 +162,16 @@ class MEADrawer extends StatelessWidget {
         if (onClose != null) {
           onClose!();
         }
-        
+
         // Log which menu item was clicked for debugging
         print('Drawer item clicked: ${item['title']}');
-        
+
         // Navigate directly using pushReplacementNamed to prevent stack buildup
         if (item.containsKey('route')) {
           print('Navigating directly to: ${item['route']}');
           Navigator.of(context).pushReplacementNamed(item['route']);
         }
-        
+
         // Also notify parent about the menu item tap for backward compatibility
         if (onMenuItemTap != null) {
           onMenuItemTap!(item['title']);
@@ -196,8 +187,11 @@ class MEADrawer extends StatelessWidget {
               final availableWidth = constraints.maxWidth;
 
               return Container(
-                width: availableWidth * 0.7, // Reduce width to create more spacing
-                height: availableWidth * 0.7, // Same as width to ensure square shape
+                width:
+                    availableWidth * 0.7, // Reduce width to create more spacing
+                height:
+                    availableWidth *
+                    0.7, // Same as width to ensure square shape
                 margin: const EdgeInsets.all(6.0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20.0),
