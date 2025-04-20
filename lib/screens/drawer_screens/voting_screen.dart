@@ -9,7 +9,7 @@ import 'package:shimmer/shimmer.dart';
 
 class VotingScreen extends StatelessWidget {
   const VotingScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
@@ -23,7 +23,11 @@ class VotingScreen extends StatelessWidget {
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {
         // Use pushReplacementNamed to maintain navigation pattern
-        Navigator.pushReplacementNamed(context, '/home', arguments: {'initialTabIndex': index});
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialTabIndex': index},
+        );
       },
       child: getContent(),
     );
@@ -40,23 +44,24 @@ class VotingScreenContent extends StatefulWidget {
 class _VotingScreenContentState extends State<VotingScreenContent> {
   // Services
   final PollsService _pollsService = PollsService();
-  
+
   // Polls data
   List<PollModel> _polls = [];
   bool _isLoadingPolls = true;
   bool _hasError = false;
   String _errorMessage = '';
-  
+
   // Selected options (for tracking user's selections)
   final Map<int, int> _selectedOptions = {}; // Map of pollId to optionId
-  final Set<int> _votedPolls = {}; // Set of pollIds that the user has already voted on
-  
+  final Set<int> _votedPolls =
+      {}; // Set of pollIds that the user has already voted on
+
   @override
   void initState() {
     super.initState();
     _loadPolls();
   }
-  
+
   // Load polls from API
   Future<void> _loadPolls() async {
     try {
@@ -64,9 +69,9 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
         _isLoadingPolls = true;
         _hasError = false;
       });
-      
+
       final pollPagination = await _pollsService.getPolls();
-      
+
       if (mounted) {
         setState(() {
           _polls = pollPagination.polls;
@@ -83,7 +88,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       }
     }
   }
-  
+
   // Handle option selection
   void _selectOption(int pollId, int optionId) {
     // Only allow selection if the user hasn't voted yet
@@ -93,12 +98,12 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       });
     }
   }
-  
+
   // Submit vote for the selected option (fake implementation)
   Future<void> _submitVote(int pollId) async {
     if (_selectedOptions.containsKey(pollId)) {
       final optionId = _selectedOptions[pollId]!;
-      
+
       // Show loading indicator
       showDialog(
         context: context,
@@ -111,40 +116,46 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
           );
         },
       );
-      
+
       // Simulate network delay
       await Future.delayed(const Duration(seconds: 1));
-      
+
       // Close loading dialog
       if (mounted) {
         Navigator.of(context).pop();
       }
-      
+
       // Update state with fake success
       if (mounted) {
         setState(() {
           _votedPolls.add(pollId);
-          
+
           // Update the vote count and percentage in the UI
           for (final poll in _polls) {
             if (poll.id == pollId) {
               // Get the selected option
-              final selectedOption = poll.options.firstWhere((option) => option.id == optionId);
-              
+              final selectedOption = poll.options.firstWhere(
+                (option) => option.id == optionId,
+              );
+
               // Increment vote count
               selectedOption.voteCount++;
-              
+
               // Recalculate percentages for all options
-              final totalVotes = poll.options.fold<int>(0, (sum, option) => sum + option.voteCount);
+              final totalVotes = poll.options.fold<int>(
+                0,
+                (sum, option) => sum + option.voteCount,
+              );
               for (final option in poll.options) {
-                option.votePercentage = totalVotes > 0 
-                    ? (option.voteCount / totalVotes) * 100 
-                    : 0.0;
+                option.votePercentage =
+                    totalVotes > 0
+                        ? (option.voteCount / totalVotes) * 100
+                        : 0.0;
               }
             }
           }
         });
-        
+
         // Show success message with custom styling
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -155,9 +166,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                 Flexible(
                   child: Text(
                     'Your vote has been submitted successfully!',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -174,7 +183,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       }
     }
   }
-  
+
   // Handle banner button presses
   void _handleBannerButtonPress(String buttonLink) {
     // Handle screen navigation with 'screen:' prefix
@@ -203,9 +212,6 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
 
       // Convert page name to route path
       final routePath = '/$pageName';
-      print('Navigating to route: $routePath');
-
-      // Navigate to the specified page
       Navigator.of(context).pushReplacementNamed(routePath);
     }
   }
@@ -220,7 +226,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
           height: 200,
           onButtonPressed: _handleBannerButtonPress,
         ),
-        
+
         // Main content
         Expanded(
           child: Padding(
@@ -228,21 +234,22 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
                 // Polls content
                 Expanded(
-                  child: _isLoadingPolls
-                      ? _buildLoadingState()
-                      : _hasError
+                  child:
+                      _isLoadingPolls
+                          ? _buildLoadingState()
+                          : _hasError
                           ? _buildErrorState()
                           : _polls.isEmpty
-                              ? _buildEmptyState()
-                              : _buildPollsList(),
+                          ? _buildEmptyState()
+                          : _buildPollsList(),
                 ),
               ],
             ),
           ),
         ),
+        const SizedBox(height: 100),
       ],
     );
   }
@@ -274,25 +281,20 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                   color: Colors.white,
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Options
-                for (int i = 0; i < 3; i++) ...
-                  [
-                    Container(
-                      height: 40,
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 8),
-                      color: Colors.white,
-                    ),
-                  ],
-                
+                for (int i = 0; i < 3; i++) ...[
+                  Container(
+                    height: 40,
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    color: Colors.white,
+                  ),
+                ],
+
                 // Vote button
                 const SizedBox(height: 8),
-                Container(
-                  height: 40,
-                  width: 100,
-                  color: Colors.white,
-                ),
+                Container(height: 40, width: 100, color: Colors.white),
               ],
             ),
           ),
@@ -300,18 +302,14 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       },
     );
   }
-  
+
   // Error state
   Widget _buildErrorState() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: 60,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.error_outline, size: 60, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             _errorMessage,
@@ -335,18 +333,14 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       ),
     );
   }
-  
+
   // Empty state
   Widget _buildEmptyState() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.how_to_vote_outlined,
-            size: 80,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.how_to_vote_outlined, size: 80, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             'No active polls available',
@@ -359,16 +353,13 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
           const SizedBox(height: 8),
           Text(
             'Check back later for new polls',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.grey[500],
-            ),
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[500]),
           ),
         ],
       ),
     );
   }
-  
+
   // Polls list
   Widget _buildPollsList() {
     return ListView.builder(
@@ -378,10 +369,10 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
         final poll = _polls[index];
         final hasVoted = _votedPolls.contains(poll.id);
         final selectedOptionId = _selectedOptions[poll.id];
-        
+
         // Add separator before all polls except the first one
         final isNotFirstPoll = index > 0;
-        
+
         return Column(
           children: [
             // Add separator line before each poll (except the first one)
@@ -391,7 +382,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                 color: Colors.black,
                 margin: const EdgeInsets.only(bottom: 24),
               ),
-            
+
             // Poll content
             Container(
               margin: const EdgeInsets.only(bottom: 24),
@@ -407,27 +398,27 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  
+
                   // Description (if available)
-                  if (poll.description != null && poll.description!.isNotEmpty) ...
-                    [
-                      const SizedBox(height: 8),
-                      Text(
-                        poll.description!,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
+                  if (poll.description != null &&
+                      poll.description!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      poll.description!,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.grey[600],
                       ),
-                    ],
-                  
+                    ),
+                  ],
+
                   const SizedBox(height: 16),
-                  
+
                   // Options
                   ...poll.options.map((option) {
                     final isSelected = selectedOptionId == option.id;
                     final hasResults = hasVoted || poll.showResults;
-                    
+
                     return GestureDetector(
                       onTap: () {
                         if (!hasVoted) {
@@ -446,23 +437,30 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: isSelected ? AppTheme.meaGreen : Colors.grey[400]!,
+                                  color:
+                                      isSelected
+                                          ? AppTheme.meaGreen
+                                          : Colors.grey[400]!,
                                   width: 2,
                                 ),
-                                color: isSelected ? AppTheme.meaGreen : Colors.transparent,
+                                color:
+                                    isSelected
+                                        ? AppTheme.meaGreen
+                                        : Colors.transparent,
                               ),
-                              child: isSelected
-                                  ? const Center(
-                                      child: Icon(
-                                        Icons.check,
-                                        size: 16,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : null,
+                              child:
+                                  isSelected
+                                      ? const Center(
+                                        child: Icon(
+                                          Icons.check,
+                                          size: 16,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                      : null,
                             ),
                             const SizedBox(width: 12),
-                            
+
                             // Option text and votes
                             Expanded(
                               child: Row(
@@ -474,14 +472,14 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                                  
+
                                   // Show votes count if voted or showResults is true
-                                  if (hasResults) ...[                                  
+                                  if (hasResults) ...[
                                     const SizedBox(width: 8),
                                     Text(
-                                      option.voteCount > 0 
-                                        ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
-                                        : '0 Votes',
+                                      option.voteCount > 0
+                                          ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
+                                          : '0 Votes',
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w400,
@@ -489,7 +487,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                                       ),
                                     ),
                                   ],
-                                  
+
                                   // Add spacer to push content to the left
                                   const Spacer(),
                                 ],
@@ -500,41 +498,42 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                       ),
                     );
                   }).toList(),
-                  
+
                   // Vote button
                   const SizedBox(height: 16),
-                  if (!hasVoted) ...
-                    [
-                      ElevatedButton(
-                        onPressed: selectedOptionId != null
-                            ? () => _submitVote(poll.id)
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.meaGreen,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppTheme.meaGreen,
-                          disabledForegroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 32),
-                          textStyle: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.2,
-                          ),
+                  if (!hasVoted) ...[
+                    ElevatedButton(
+                      onPressed:
+                          selectedOptionId != null
+                              ? () => _submitVote(poll.id)
+                              : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaGreen,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppTheme.meaGreen,
+                        disabledForegroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 32,
                         ),
-                        child: const Text('VOTE'),
-                      ),
-                    ]
-                  else ...
-                    [
-                      Text(
-                        'Thank you for voting!',
-                        style: GoogleFonts.poppins(
+                        textStyle: GoogleFonts.poppins(
                           fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.meaGreen,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                    ],
+                      child: const Text('VOTE'),
+                    ),
+                  ] else ...[
+                    Text(
+                      'Thank you for voting!',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.meaGreen,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -544,5 +543,3 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     );
   }
 }
-
-

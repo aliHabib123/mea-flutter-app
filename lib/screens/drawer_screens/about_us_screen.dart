@@ -100,11 +100,35 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 ),
                 const SizedBox(height: 24),
 
+                // Image after company overview
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/banner-test.webp',
+                    width: double.infinity,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
                 // Mission section
                 _buildSectionTitle('Our Mission'),
                 _buildParagraph(
                   'Our mission is to deliver outstanding value to our members through exclusive offers, premium services, and innovative solutions. '
                   'We strive to exceed expectations and create meaningful experiences that enhance the lives of our members.',
+                ),
+                const SizedBox(height: 24),
+
+                // Image after mission section
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/banner-test.webp',
+                    width: double.infinity,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
@@ -117,23 +141,23 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 const SizedBox(height: 24),
 
                 // Values section
-                _buildSectionTitle('Our Values'),
-                _buildValueItem(
-                  'Excellence',
-                  'We pursue excellence in everything we do.',
-                ),
-                _buildValueItem(
-                  'Integrity',
-                  'We operate with honesty and transparency.',
-                ),
-                _buildValueItem(
-                  'Innovation',
-                  'We embrace change and continuously improve.',
-                ),
-                _buildValueItem(
-                  'Member-Centric',
-                  'Our members are at the heart of all our decisions.',
-                ),
+                // _buildSectionTitle('Our Values'),
+                // _buildValueItem(
+                //   'Excellence',
+                //   'We pursue excellence in everything we do.',
+                // ),
+                // _buildValueItem(
+                //   'Integrity',
+                //   'We operate with honesty and transparency.',
+                // ),
+                // _buildValueItem(
+                //   'Innovation',
+                //   'We embrace change and continuously improve.',
+                // ),
+                // _buildValueItem(
+                //   'Member-Centric',
+                //   'Our members are at the heart of all our decisions.',
+                // ),
                 const SizedBox(height: 100),
 
                 // Contact section
