@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -54,13 +55,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadServiceCategories,
-            child: _isLoading
-                ? _buildLoadingState()
-                : _hasError
+            child:
+                _isLoading
+                    ? _buildLoadingState()
+                    : _hasError
                     ? _buildErrorState()
                     : _serviceCategories.isEmpty
-                        ? _buildEmptyState()
-                        : _buildServiceCategoriesGridView(),
+                    ? _buildEmptyState()
+                    : _buildServiceCategoriesGridView(),
           ),
         ),
       ],
@@ -85,6 +87,26 @@ class _ServicesScreenState extends State<ServicesScreen> {
             padding: const EdgeInsets.all(16.0),
             child: _buildServiceCategoriesGrid(),
           ),
+          // Loyalty banner at the bottom
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0, bottom: 90.0),
+            child: BlueInfoBanner(
+              type: BannerType.loyalty,
+              loyaltyPoints: 1500,
+              onStartCollectingPressed: () {
+                // Handle collecting points action
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Start collecting points feature will be available soon!',
+                      style: GoogleFonts.poppins(),
+                    ),
+                    backgroundColor: AppTheme.meaGreen,
+                  ),
+                );
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -93,7 +115,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   Widget _buildLoadingState() {
     return _buildServiceCategoriesSkeleton();
   }
-  
+
   // Skeleton loading for service categories
   Widget _buildServiceCategoriesSkeleton() {
     return SingleChildScrollView(
@@ -108,7 +130,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             color: Colors.grey[300],
             child: _buildShimmerEffect(),
           ),
-          
+
           // Grid skeleton
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -131,7 +153,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       ),
     );
   }
-  
+
   Widget _buildServiceCategorySkeletonItem() {
     return Column(
       children: [
@@ -146,7 +168,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ),
           child: _buildShimmerEffect(),
         ),
-        
+
         // Text skeleton
         Container(
           height: 12,
@@ -161,7 +183,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       ],
     );
   }
-  
+
   // Create a simple shimmer effect using animated opacity
   Widget _buildShimmerEffect() {
     return TweenAnimationBuilder<double>(
@@ -170,9 +192,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(
-            color: Colors.white.withOpacity(0.3),
-          ),
+          child: Container(color: Colors.white.withOpacity(0.3)),
         );
       },
       onEnd: () {
@@ -191,18 +211,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 60,
-              color: Colors.grey,
-            ),
+            const Icon(Icons.error_outline, size: 60, color: Colors.grey),
             const SizedBox(height: 16),
             Text(
               _errorMessage,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -227,18 +240,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.category_outlined,
-              size: 60,
-              color: Colors.grey,
-            ),
+            const Icon(Icons.category_outlined, size: 60, color: Colors.grey),
             const SizedBox(height: 16),
             const Text(
               'No services available at the moment',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -284,16 +290,17 @@ class _ServicesScreenState extends State<ServicesScreen> {
         Container(
           height: 90, // Moderate fixed height for the circle
           width: 90, // Moderate fixed width for the circle
-          margin: const EdgeInsets.only(bottom: 8), // Moderate margin below the circle
+          margin: const EdgeInsets.only(
+            bottom: 8,
+          ), // Moderate margin below the circle
           child: GestureDetector(
             onTap: () {
               // Navigate to service details screen
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ServiceDetailsScreen(
-                    category: category,
-                  ),
+                  builder:
+                      (context) => ServiceDetailsScreen(category: category),
                 ),
               );
             },
@@ -309,29 +316,30 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 ],
               ),
               child: ClipOval(
-                child: (category.imageUrl.isNotEmpty)
-                  ? Image.network(
-                      category.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
+                child:
+                    (category.imageUrl.isNotEmpty)
+                        ? Image.network(
+                          category.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 24, // Smaller icon size
+                              ),
+                            );
+                          },
+                        )
+                        : Container(
                           color: Colors.grey[300],
                           child: const Icon(
                             Icons.image_not_supported,
                             color: Colors.grey,
                             size: 24, // Smaller icon size
                           ),
-                        );
-                      },
-                    )
-                  : Container(
-                      color: Colors.grey[300],
-                      child: const Icon(
-                        Icons.image_not_supported,
-                        color: Colors.grey,
-                        size: 24, // Smaller icon size
-                      ),
-                    ),
+                        ),
               ),
             ),
           ),
@@ -352,6 +360,4 @@ class _ServicesScreenState extends State<ServicesScreen> {
       ],
     );
   }
-
-
 }

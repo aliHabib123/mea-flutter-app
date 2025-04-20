@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/models/service_model.dart';
 import 'package:mea_mobile/models/user_model.dart';
@@ -6,6 +7,7 @@ import 'package:mea_mobile/screens/service_detail_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/services/service_details_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
@@ -270,24 +272,53 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
       },
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Services grid
-              _buildServicesGrid(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Services grid with padding
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Services grid
+                  _buildServicesGrid(),
 
-              // Loading indicator at the bottom when loading more data
-              if (_isLoading && _services.isNotEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16.0),
-                  child: Center(
-                    child: CircularProgressIndicator(color: AppTheme.meaRed),
-                  ),
-                ),
-            ],
-          ),
+                  // Loading indicator at the bottom when loading more data
+                  if (_isLoading && _services.isNotEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.0),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.meaRed,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Loyalty banner at the bottom - full width
+            Padding(
+              padding: const EdgeInsets.only(top: 16.0, bottom: 90.0),
+              child: BlueInfoBanner(
+                type: BannerType.loyalty,
+                loyaltyPoints: 1500,
+                onStartCollectingPressed: () {
+                  // Handle collecting points action
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Start collecting points feature will be available soon!',
+                        style: GoogleFonts.poppins(),
+                      ),
+                      backgroundColor: AppTheme.meaGreen,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
