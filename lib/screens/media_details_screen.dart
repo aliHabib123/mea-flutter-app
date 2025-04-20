@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:share_plus/share_plus.dart';
 
 class MediaDetailsScreen extends StatelessWidget {
   final MediaModel media;
@@ -21,6 +22,12 @@ class MediaDetailsScreen extends StatelessWidget {
     } catch (e) {
       return dateString;
     }
+  }
+
+  // Share media content
+  void _shareMedia(BuildContext context) {
+    final String shareText = '${media.title}\n\n${media.description}\n\nRead more on MEA App';
+    Share.share(shareText);
   }
 
   @override
@@ -67,51 +74,57 @@ class MediaDetailsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Media image
-                    Stack(
-                      children: [
-                        // Image
-                        SizedBox(
-                          width: double.infinity,
-                          height: 250,
-                          child: Image.network(
-                            media.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey[300],
-                                child: const Center(
-                                  child: Icon(Icons.image_not_supported, size: 40),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        
-                        // Date overlay
-                        Positioned(
-                          bottom: 16,
-                          left: 16,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.7),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              _formatDate(media.date),
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                    // Media image with padding
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Stack(
+                        children: [
+                          // Image with rounded corners
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: 250,
+                              child: Image.network(
+                                media.imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.grey[300],
+                                    child: const Center(
+                                      child: Icon(Icons.image_not_supported, size: 40),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          
+                          // Date overlay
+                          Positioned(
+                            bottom: 16,
+                            left: 16,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.7),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                _formatDate(media.date),
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     
                     // Media content
@@ -198,14 +211,6 @@ class MediaDetailsScreen extends StatelessWidget {
         backgroundColor: AppTheme.meaGreen,
         child: const Icon(Icons.share, color: Colors.white),
       ),
-    );
-  }
-
-  void _shareMedia(BuildContext context) {
-    // Placeholder for sharing functionality
-    // Would use share_plus package in a complete implementation
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Sharing: ${media.title}')),
     );
   }
 }

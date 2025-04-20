@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/screens/media_details_screen.dart';
@@ -324,153 +323,126 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   }
 
   Widget _buildMediaCard(MediaModel media) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16, top: 8),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24, top: 8),
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
       ),
-      child: InkWell(
-        onTap: () => _navigateToMediaDetails(media),
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Media image
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              child: Stack(
-                children: [
-                  // Image
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Image.network(
-                      media.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: Colors.grey[300],
-                          child: const Center(
-                            child: Icon(Icons.image_not_supported, size: 40),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  
-                  // Gradient overlay for better text readability
-                  Positioned.fill(
-                    child: Container(
+      clipBehavior: Clip.none,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Media image
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.network(
+                  media.imageUrl,
+                  width: double.infinity,
+                  height: 210,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 210,
+                      width: double.infinity,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withOpacity(0.7),
-                          ],
-                          stops: const [0.6, 1.0],
-                        ),
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(24),
                       ),
+                      child: const Center(
+                        child: Icon(Icons.image_not_supported, size: 50),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              
+              // No category badge as requested
+              
+              // Date at the bottom left
+              Positioned(
+                bottom: 20,
+                left: 20,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    _formatDate(media.date),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  
-                  // Category badge
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.meaGreen,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        media.category.name,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
+                ),
+              ),
+            ],
+          ),
+          
+          // Media content
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  media.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                  
-                  // Date at the bottom left
-                  Positioned(
-                    bottom: 12,
-                    left: 12,
-                    child: Text(
-                      _formatDate(media.date),
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                
+                // Description
+                Text(
+                  media.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                
+                // Read more button (styled like the Book Now button)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ElevatedButton(
+                    onPressed: () => _navigateToMediaDetails(media),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaGreen,
+                      foregroundColor: Colors.white,
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.bold,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 0,
+                      ),
+                      minimumSize: const Size(100, 36),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
+                    child: const Text('READ MORE'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            
-            // Media content
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title
-                  Text(
-                    media.title,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-                  
-                  // Description
-                  Text(
-                    media.description,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: Colors.grey[700],
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 12),
-                  
-                  // Read more button
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: TextButton(
-                      onPressed: () => _navigateToMediaDetails(media),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.meaGreen,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(60, 36),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'READ MORE',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -493,28 +465,25 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   }
 
   Widget _buildSkeletonCard() {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Skeleton image
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            borderRadius: BorderRadius.circular(24),
             child: Container(
-              height: 200,
+              height: 210,
               width: double.infinity,
               color: Colors.grey[300],
+              child: _buildShimmerEffect(),
             ),
           ),
           
           // Skeleton content
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -531,7 +500,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                 
                 // Skeleton description lines
                 Container(
-                  height: 16,
+                  height: 12,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
@@ -540,17 +509,8 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  height: 16,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  height: 16,
-                  width: 200,
+                  height: 12,
+                  width: double.infinity * 0.7,
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(4),
@@ -560,10 +520,10 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                 
                 // Skeleton button
                 Align(
-                  alignment: Alignment.bottomRight,
+                  alignment: Alignment.centerLeft,
                   child: Container(
-                    height: 20,
-                    width: 80,
+                    height: 36,
+                    width: 100,
                     decoration: BoxDecoration(
                       color: Colors.grey[300],
                       borderRadius: BorderRadius.circular(4),
