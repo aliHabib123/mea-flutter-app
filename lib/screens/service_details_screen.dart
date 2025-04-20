@@ -325,20 +325,55 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
   }
 
   Widget _buildServicesGrid() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 20,
-        childAspectRatio: 0.75,
-      ),
-      itemCount: _services.length,
-      itemBuilder: (context, index) {
-        final service = _services[index];
-        return _buildServiceItem(service);
-      },
+    // If there are no services, return an empty container
+    if (_services.isEmpty) {
+      return Container();
+    }
+    
+    // Calculate how many rows we need
+    final int itemCount = _services.length;
+    final int rowCount = (itemCount + 2) ~/ 3; // Ceiling division for partial rows
+    
+    // Create a list of rows, each containing up to 3 items
+    List<Widget> rows = [];
+    
+    for (int i = 0; i < rowCount; i++) {
+      // Calculate start and end indices for this row
+      final int startIdx = i * 3;
+      final int endIdx = (startIdx + 3 <= itemCount) ? startIdx + 3 : itemCount;
+      
+      // Create a row with the items for this row
+      List<Widget> rowItems = [];
+      for (int j = startIdx; j < endIdx; j++) {
+        rowItems.add(
+          Expanded(
+            child: _buildServiceItem(_services[j]),
+          ),
+        );
+      }
+      
+      // Add empty placeholders if needed to maintain layout
+      if (endIdx - startIdx < 3) {
+        for (int k = 0; k < 3 - (endIdx - startIdx); k++) {
+          rowItems.add(Expanded(child: Container()));
+        }
+      }
+      
+      // Add the row with proper spacing
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 20.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: rowItems,
+          ),
+        ),
+      );
+    }
+    
+    // Return a column of rows
+    return Column(
+      children: rows,
     );
   }
 
