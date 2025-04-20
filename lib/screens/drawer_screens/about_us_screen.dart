@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
-    return Center(
-      child: Text(
-        'About Us Screen',
-        style: GoogleFonts.poppins(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
+    return const AboutUsContent();
   }
 
   @override
@@ -24,8 +18,233 @@ class AboutUsScreen extends StatelessWidget {
     return MEAScreenWrapper(
       title: 'ABOUT US',
       selectedIndex: 0,
-      onBottomNavItemTapped: (index) {},
+      onBottomNavItemTapped: (index) {
+        // Use pushReplacementNamed to maintain navigation pattern
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialTabIndex': index},
+        );
+      },
       child: getContent(),
+    );
+  }
+}
+
+class AboutUsContent extends StatefulWidget {
+  const AboutUsContent({super.key});
+
+  @override
+  State<AboutUsContent> createState() => _AboutUsContentState();
+}
+
+class _AboutUsContentState extends State<AboutUsContent> {
+  // Handle banner button presses
+  void _handleBannerButtonPress(String buttonLink) {
+    // Handle screen navigation with 'screen:' prefix
+    if (buttonLink.startsWith('screen:')) {
+      final screenName = buttonLink.substring(7); // Remove 'screen:' prefix
+
+      // Navigate to the specified screen
+      switch (screenName) {
+        case 'about-us':
+          Navigator.of(context).pushReplacementNamed('/about-us');
+          break;
+        case 'offers':
+          Navigator.of(context).pushReplacementNamed('/offers');
+          break;
+        case 'services':
+          Navigator.of(context).pushReplacementNamed('/services');
+          break;
+        // Add more screen cases as needed
+        default:
+          print('Unknown screen: $screenName');
+      }
+    }
+    // Handle screen navigation with 'page:' prefix (alternative format)
+    else if (buttonLink.startsWith('page:')) {
+      final pageName = buttonLink.substring(5); // Remove 'page:' prefix
+
+      // Convert page name to route path
+      final routePath = '/$pageName';
+      print('Navigating to route: $routePath');
+
+      // Navigate to the specified page
+      Navigator.of(context).pushReplacementNamed(routePath);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          // Full-width banner at the top with no rounded corners
+          FullWidthBanner(
+            locationSlug: 'about-us',
+            height: 200,
+            onButtonPressed: _handleBannerButtonPress,
+          ),
+
+          // Main content
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Company overview section
+                // _buildSectionTitle('Company Overview'),
+                _buildParagraph(
+                  'MEA Syndicate is a premier organization dedicated to providing exceptional services and offers to our members. '
+                  'Founded in 2020, we have grown to become a trusted name in the industry, serving thousands of satisfied members across the region.',
+                ),
+                const SizedBox(height: 24),
+
+                // Mission section
+                _buildSectionTitle('Our Mission'),
+                _buildParagraph(
+                  'Our mission is to deliver outstanding value to our members through exclusive offers, premium services, and innovative solutions. '
+                  'We strive to exceed expectations and create meaningful experiences that enhance the lives of our members.',
+                ),
+                const SizedBox(height: 24),
+
+                // Vision section
+                _buildSectionTitle('Our Vision'),
+                _buildParagraph(
+                  'To be the leading membership organization known for excellence, innovation, and member satisfaction. '
+                  'We aim to set new standards in the industry and continuously evolve to meet the changing needs of our members.',
+                ),
+                const SizedBox(height: 24),
+
+                // Values section
+                _buildSectionTitle('Our Values'),
+                _buildValueItem(
+                  'Excellence',
+                  'We pursue excellence in everything we do.',
+                ),
+                _buildValueItem(
+                  'Integrity',
+                  'We operate with honesty and transparency.',
+                ),
+                _buildValueItem(
+                  'Innovation',
+                  'We embrace change and continuously improve.',
+                ),
+                _buildValueItem(
+                  'Member-Centric',
+                  'Our members are at the heart of all our decisions.',
+                ),
+                const SizedBox(height: 100),
+
+                // Contact section
+                // _buildSectionTitle('Contact Us'),
+                // _buildContactInfo('Email', 'info@measyndicate.com'),
+                // _buildContactInfo('Phone', '+971 4 123 4567'),
+                // _buildContactInfo('Address', 'Dubai, United Arab Emirates'),
+                const SizedBox(height: 32),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Helper methods for building UI components
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: GoogleFonts.poppins(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Colors.black,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParagraph(String text) {
+    return Text(
+      text,
+      style: GoogleFonts.poppins(
+        fontSize: 14,
+        color: Colors.black87,
+        height: 1.5,
+      ),
+    );
+  }
+
+  Widget _buildValueItem(String title, String description) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: AppTheme.meaGreen,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.check, color: Colors.white, size: 16),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactInfo(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: GoogleFonts.poppins(fontSize: 16, color: Colors.black87),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
