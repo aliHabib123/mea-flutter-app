@@ -352,20 +352,8 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
         final selectedOptionId = _selectedOptions[poll.id];
         
         return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey[200]!),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          margin: const EdgeInsets.only(bottom: 24),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -405,22 +393,14 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                     }
                   },
                   child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppTheme.meaGreen.withOpacity(0.1) : Colors.grey[100],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isSelected ? AppTheme.meaGreen : Colors.grey[300]!,
-                        width: isSelected ? 2 : 1,
-                      ),
-                    ),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
                         // Radio button
                         Container(
-                          width: 20,
-                          height: 20,
+                          width: 24,
+                          height: 24,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
@@ -433,7 +413,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                               ? const Center(
                                   child: Icon(
                                     Icons.check,
-                                    size: 12,
+                                    size: 16,
                                     color: Colors.white,
                                   ),
                                 )
@@ -443,42 +423,33 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                         
                         // Option text and votes
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
                             children: [
                               Text(
-                                option.text,
+                                option.text.toUpperCase(),
                                 style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                               
-                              // Show results if voted or showResults is true
-                              if (hasResults) ...
-                                [
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${option.voteCount} votes',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          color: Colors.grey[600],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        '${option.votePercentage.toStringAsFixed(1)}%',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppTheme.meaGreen,
-                                        ),
-                                      ),
-                                    ],
+                              // Show votes count if voted or showResults is true
+                              if (hasResults) ...[                                  
+                                const SizedBox(width: 8),
+                                Text(
+                                  option.voteCount > 0 
+                                    ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
+                                    : '0 Votes',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppTheme.meaGreen,
                                   ),
-                                ],
+                                ),
+                              ],
+                              
+                              // Add spacer to push content to the left
+                              const Spacer(),
                             ],
                           ),
                         ),
@@ -499,8 +470,14 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaGreen,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: Colors.grey[300],
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                      disabledBackgroundColor: AppTheme.meaGreen,
+                      disabledForegroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 32),
+                      textStyle: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                     child: const Text('VOTE'),
                   ),
