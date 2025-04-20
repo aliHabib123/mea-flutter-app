@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
@@ -177,8 +178,37 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                               ),
                             ],
                           ),
+                          
+                          const SizedBox(height: 10),
+                          
+                          // Have an account? Sign in text
+                          RichText(
+                            text: TextSpan(
+                              text: "Have an account? ",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.white,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: 'Sign in',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.meaRed,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () {
+                                      // Navigate to sign in screen
+                                      Navigator.pushReplacementNamed(context, '/signin');
+                                    },
+                                ),
+                              ],
+                            ),
+                          ),
 
-                          const SizedBox(height: 30),
+                          const SizedBox(height: 20),
 
                           // Form
                           Form(
