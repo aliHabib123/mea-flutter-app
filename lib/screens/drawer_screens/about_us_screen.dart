@@ -160,12 +160,10 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 //   'Our members are at the heart of all our decisions.',
                 // ),
                 const SizedBox(height: 40),
-                
+
                 // Social Media Banner
-                const BlueInfoBanner(
-                  type: BannerType.social,
-                ),
-                
+                const BlueInfoBanner(type: BannerType.social),
+
                 const SizedBox(height: 32),
               ],
             ),

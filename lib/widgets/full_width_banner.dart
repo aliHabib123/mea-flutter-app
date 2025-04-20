@@ -97,12 +97,9 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
             // Shimmer for the main image area
             Expanded(
               flex: 3,
-              child: Container(
-                width: double.infinity,
-                color: Colors.white,
-              ),
+              child: Container(width: double.infinity, color: Colors.white),
             ),
-            
+
             // Shimmer for content at the bottom
             Expanded(
               flex: 2,
@@ -113,36 +110,36 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     // Title placeholder
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.7,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    
+                    // Container(
+                    //   width: MediaQuery.of(context).size.width * 0.7,
+                    //   height: 24,
+                    //   decoration: BoxDecoration(
+                    //     color: Colors.white,
+                    //     borderRadius: BorderRadius.circular(4),
+                    //   ),
+                    // ),
+                    //const SizedBox(height: 8),
+
                     // Subtitle placeholder
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.5,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    
+                    // Container(
+                    //   width: MediaQuery.of(context).size.width * 0.5,
+                    //   height: 16,
+                    //   decoration: BoxDecoration(
+                    //     color: Colors.white,
+                    //     borderRadius: BorderRadius.circular(4),
+                    //   ),
+                    // ),
+                    // const SizedBox(height: 16),
+
                     // Button placeholder
-                    Container(
-                      width: 120,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
+                    // Container(
+                    //   width: 120,
+                    //   height: 40,
+                    //   decoration: BoxDecoration(
+                    //     color: Colors.white,
+                    //     borderRadius: BorderRadius.circular(4),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -161,10 +158,7 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
       child: Center(
         child: Text(
           _errorMessage,
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: Colors.grey[600],
-          ),
+          style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
           textAlign: TextAlign.center,
         ),
       ),
@@ -204,7 +198,7 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
             width: double.infinity,
             height: widget.height,
           ),
-          
+
           // Banner content (title, subtitle, button)
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -231,7 +225,7 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                
+
                 // Subtitle
                 if (banner.subtitle != null && banner.subtitle!.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -252,10 +246,12 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                
+
                 // Button
-                if (banner.button != null && banner.button!.isNotEmpty && 
-                    banner.buttonLink != null && banner.buttonLink!.isNotEmpty) ...[
+                if (banner.button != null &&
+                    banner.button!.isNotEmpty &&
+                    banner.buttonLink != null &&
+                    banner.buttonLink!.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {

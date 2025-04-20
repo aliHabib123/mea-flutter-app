@@ -199,24 +199,15 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
                         : Expanded(
                           child: Column(
                             children: [
-                              // Banner image - only show when not loading
-                              Image.asset(
-                                'assets/images/service.jpg',
-                                width: double.infinity,
-                                height: 200,
-                                fit: BoxFit.cover,
-                              ),
-
-                              // Services list with refresh indicator
+                              // Services list with refresh indicator and banner
                               Expanded(
                                 child: RefreshIndicator(
                                   onRefresh: () => _loadServices(refresh: true),
-                                  child:
-                                      _hasError && _services.isEmpty
-                                          ? _buildErrorState()
-                                          : _services.isEmpty
-                                          ? _buildEmptyState()
-                                          : _buildServicesGridView(),
+                                  child: _hasError && _services.isEmpty
+                                      ? _buildErrorState()
+                                      : _services.isEmpty
+                                      ? _buildEmptyState()
+                                      : _buildServicesGridViewWithBanner(),
                                 ),
                               ),
                             ],
@@ -262,7 +253,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
     );
   }
 
-  Widget _buildServicesGridView() {
+  Widget _buildServicesGridViewWithBanner() {
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification scrollInfo) {
         if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
@@ -275,6 +266,14 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Banner image at the top of scrollable area
+            Image.asset(
+              'assets/images/service.jpg',
+              width: double.infinity,
+              height: 200,
+              fit: BoxFit.cover,
+            ),
+            
             // Services grid with padding
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -298,7 +297,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
               ),
             ),
 
-            // Loyalty banner at the bottom - full width
+            // Loyalty banner at the bottom - full width, scrolls with content
             Padding(
               padding: const EdgeInsets.only(top: 16.0, bottom: 90.0),
               child: BlueInfoBanner(
