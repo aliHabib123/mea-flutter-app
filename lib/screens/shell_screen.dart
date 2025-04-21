@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account_screen.dart';
+import 'package:mea_mobile/screens/cabin_crew_sales_screen.dart';
 import 'package:mea_mobile/screens/home_screen.dart';
 import 'package:mea_mobile/screens/offers_screen.dart';
 import 'package:mea_mobile/screens/services_screen.dart';
@@ -112,6 +113,10 @@ class _ShellScreenState extends State<ShellScreen>
       // Map bottom nav index to routes if needed
       if (index == 0) {
         _navigateTo('/home');
+      } else if (index == 1) {
+        // Explore tab - update the selected index and show the cabin crew sales screen directly
+        print('Explore tab clicked');
+        // No need to navigate, the _buildCurrentScreen method will show CabinCrewSalesScreen
       } else if (index == 2) {
         // Offers tab - update the selected index and show the offers screen directly
         print('Offers tab clicked');
@@ -176,6 +181,8 @@ class _ShellScreenState extends State<ShellScreen>
       // This ensures the account screen content doesn't remain visible
       if (route == '/home') {
         _selectedIndex = 0; // Home tab
+      } else if (route.contains('cabin-crew-sales')) {
+        _selectedIndex = 1; // Explore tab
       } else if (route.contains('offers')) {
         _selectedIndex = 2; // Offers tab
       } else if (route.contains('services')) {
@@ -231,6 +238,11 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   String _getScreenTitle() {
+    // Check if explore tab is selected
+    if (_selectedIndex == 1) {
+      return 'CABIN CREW SALES';
+    }
+
     // Check if offers tab is selected
     if (_selectedIndex == 2) {
       return 'SPECIAL OFFERS';
@@ -245,6 +257,8 @@ class _ShellScreenState extends State<ShellScreen>
     switch (_currentRoute) {
       case '/home':
         return '';
+      case '/cabin-crew-sales':
+        return 'CABIN CREW SALES';
       case '/personal-schedule':
         return 'PERSONAL SCHEDULE';
       case '/mutual':
@@ -286,7 +300,10 @@ class _ShellScreenState extends State<ShellScreen>
 
   Widget _buildCurrentScreen() {
     // Check if a bottom nav tab is selected
-    if (_selectedIndex == 2) {
+    if (_selectedIndex == 1) {
+      // Explore tab (Cabin Crew Sales)
+      return const CabinCrewSalesScreen();
+    } else if (_selectedIndex == 2) {
       // Offers tab
       return const OffersScreen();
     } else if (_selectedIndex == 3) {
@@ -307,6 +324,8 @@ class _ShellScreenState extends State<ShellScreen>
               child: CircularProgressIndicator(color: AppTheme.meaRed),
             )
             : HomeScreen.getContent();
+      case '/cabin-crew-sales':
+        return CabinCrewSalesScreen.getContent();
       case '/personal-schedule':
         return _buildDrawerScreenContent(const PersonalScheduleScreen());
       case '/mutual':
