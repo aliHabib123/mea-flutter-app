@@ -4,6 +4,7 @@ import 'package:mea_mobile/models/reservation_model.dart';
 import 'package:mea_mobile/services/reservation/reservation_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:shimmer/shimmer.dart';
 
 class EventsReservationScreen extends StatelessWidget {
@@ -278,7 +279,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   
-                  // Seat map image
+                  // Seat map image with zoom functionality
                   Text(
                     'Seat Map',
                     style: GoogleFonts.poppins(
@@ -287,24 +288,50 @@ class EventReservationDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      event.seatmapImageUrl,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 200,
-                          color: Colors.grey[200],
-                          child: const Center(
-                            child: Icon(
-                              Icons.image_not_supported,
-                              color: Colors.grey,
-                              size: 40,
+                  GestureDetector(
+                    onTap: () => _openZoomableSeatmap(context),
+                    child: Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            event.seatmapImageUrl,
+                            fit: BoxFit.contain,
+                            height: 200,
+                            width: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 200,
+                                color: Colors.grey[200],
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.image_not_supported,
+                                    color: Colors.grey,
+                                    size: 40,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        // Zoom indicator
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.6),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Icon(
+                              Icons.zoom_in,
+                              color: Colors.white,
+                              size: 20,
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -324,6 +351,15 @@ class EventReservationDetailScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _openZoomableSeatmap(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SeatmapZoomScreen(imageUrl: event.seatmapImageUrl),
       ),
     );
   }
@@ -365,6 +401,61 @@ class EventReservationDetailScreen extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+/// A screen that displays a zoomable seatmap image
+class SeatmapZoomScreen extends StatelessWidget {
+  final String imageUrl;
+
+  const SeatmapZoomScreen({super.key, required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Seat Map',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        backgroundColor: AppTheme.meaBlue,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Container(
+        color: Colors.black,
+        child: PhotoView(
+          imageProvider: NetworkImage(imageUrl),
+          minScale: PhotoViewComputedScale.contained,
+          maxScale: PhotoViewComputedScale.covered * 2,
+          initialScale: PhotoViewComputedScale.contained,
+          backgroundDecoration: const BoxDecoration(
+            color: Colors.black,
+          ),
+          loadingBuilder: (context, event) => Center(
+            child: CircularProgressIndicator(
+              value: event?.expectedTotalBytes != null
+                  ? (event!.cumulativeBytesLoaded / event.expectedTotalBytes!)
+                  : null,
+              color: AppTheme.meaRed,
+            ),
+          ),
+          errorBuilder: (context, error, stackTrace) => Container(
+            color: Colors.grey[900],
+            child: const Center(
+              child: Icon(
+                Icons.image_not_supported,
+                color: Colors.white,
+                size: 50,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
