@@ -1,22 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class TransportComplaintScreen extends StatelessWidget {
   const TransportComplaintScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
-    return Center(
-      child: Text(
-        'Transport Complaint Screen',
-        style: GoogleFonts.poppins(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
+    return const TransportComplaintContent();
   }
 
   @override
@@ -26,6 +19,400 @@ class TransportComplaintScreen extends StatelessWidget {
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
       child: getContent(),
+    );
+  }
+}
+
+class TransportComplaintContent extends StatefulWidget {
+  const TransportComplaintContent({super.key});
+
+  @override
+  State<TransportComplaintContent> createState() =>
+      _TransportComplaintContentState();
+}
+
+class _TransportComplaintContentState extends State<TransportComplaintContent>
+    with SingleTickerProviderStateMixin {
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _driverNameController = TextEditingController();
+  final TextEditingController _dateController = TextEditingController();
+  final TextEditingController _timeController = TextEditingController();
+  final TextEditingController _flightNumberController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+
+  late TabController _tabController;
+  bool _isInbound = true; // Track which tab is selected
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      setState(() {
+        _isInbound = _tabController.index == 0;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _driverNameController.dispose();
+    _dateController.dispose();
+    _timeController.dispose();
+    _flightNumberController.dispose();
+    _descriptionController.dispose();
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _submitComplaint() {
+    if (_formKey.currentState!.validate()) {
+      // TODO: Implement API call to submit transport complaint
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${_isInbound ? 'Inbound' : 'Outbound'} transport complaint submitted successfully',
+          ),
+        ),
+      );
+
+      // Clear form
+      _driverNameController.clear();
+      _dateController.clear();
+      _timeController.clear();
+      _flightNumberController.clear();
+      _descriptionController.clear();
+    }
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, now.month, now.day),
+    );
+    if (picked != null) {
+      setState(() {
+        _dateController.text = "${picked.day}/${picked.month}/${picked.year}";
+      });
+    }
+  }
+
+  Future<void> _selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (picked != null) {
+      setState(() {
+        _timeController.text = picked.format(context);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header section with navy background - full width
+            Container(
+              width: double.infinity,
+              color: AppTheme.meaBlue,
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'WE HEAR YOU OUT!',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Do you have\na complaint?',
+                    style: GoogleFonts.poppins(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Tab bar for inbound/outbound selection
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 16.0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    child: GestureDetector(
+                      onTap: () {
+                        _tabController.animateTo(0);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color:
+                              _isInbound ? AppTheme.meaGreen : Colors.grey[200],
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(4),
+                            bottomLeft: Radius.circular(4),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'INBOUND',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: _isInbound ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 120,
+                    child: GestureDetector(
+                      onTap: () {
+                        _tabController.animateTo(1);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color:
+                              !_isInbound
+                                  ? AppTheme.meaGreen
+                                  : Colors.grey[200],
+                          borderRadius: const BorderRadius.only(
+                            topRight: Radius.circular(4),
+                            bottomRight: Radius.circular(4),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'OUTBOUND',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: !_isInbound ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Form fields section with padding
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Driver's Name field
+                  TextFormField(
+                    controller: _driverNameController,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    decoration: InputDecoration(
+                      labelText: 'Driver\'s Name',
+                      labelStyle: GoogleFonts.poppins(fontSize: 14),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      prefixText: '*',
+                      prefixStyle: const TextStyle(color: Colors.red),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter driver\'s name';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Date and Time fields in a row
+                  Row(
+                    children: [
+                      // Date field (half width)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => _selectDate(context),
+                          child: AbsorbPointer(
+                            child: TextFormField(
+                              controller: _dateController,
+                              style: GoogleFonts.poppins(fontSize: 14),
+                              decoration: InputDecoration(
+                                labelText: 'Date',
+                                labelStyle: GoogleFonts.poppins(fontSize: 14),
+                                border: const OutlineInputBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                prefixText: '*',
+                                prefixStyle: const TextStyle(color: Colors.red),
+                                suffixIcon: const Icon(
+                                  Icons.calendar_today,
+                                  size: 18,
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please select a date';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      // Time field (half width)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => _selectTime(context),
+                          child: AbsorbPointer(
+                            child: TextFormField(
+                              controller: _timeController,
+                              style: GoogleFonts.poppins(fontSize: 14),
+                              decoration: InputDecoration(
+                                labelText: 'Time',
+                                labelStyle: GoogleFonts.poppins(fontSize: 14),
+                                border: const OutlineInputBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                prefixText: '*',
+                                prefixStyle: const TextStyle(color: Colors.red),
+                                suffixIcon: const Icon(
+                                  Icons.access_time,
+                                  size: 18,
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please select a time';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Flight Number field
+                  TextFormField(
+                    controller: _flightNumberController,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    decoration: InputDecoration(
+                      labelText: 'Flight Number',
+                      labelStyle: GoogleFonts.poppins(fontSize: 14),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      prefixText: '*',
+                      prefixStyle: const TextStyle(color: Colors.red),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter flight number';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Description field (multi-line)
+                  TextFormField(
+                    controller: _descriptionController,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    decoration: InputDecoration(
+                      labelText: 'Description',
+                      labelStyle: GoogleFonts.poppins(fontSize: 14),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      prefixText: '*',
+                      prefixStyle: const TextStyle(color: Colors.red),
+                      alignLabelWithHint: true,
+                    ),
+                    maxLines: 8,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a description';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Submit button
+                  SizedBox(
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _submitComplaint,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(4)),
+                        ),
+                      ),
+                      child: Text(
+                        'SUBMIT COMPLAINT',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+            const SizedBox(height: 140),
+          ],
+        ),
+      ),
     );
   }
 }
