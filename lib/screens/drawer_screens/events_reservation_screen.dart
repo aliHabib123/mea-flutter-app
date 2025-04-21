@@ -9,7 +9,7 @@ import 'package:shimmer/shimmer.dart';
 
 class EventsReservationScreen extends StatelessWidget {
   const EventsReservationScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
@@ -31,7 +31,8 @@ class EventsReservationContent extends StatefulWidget {
   const EventsReservationContent({super.key});
 
   @override
-  State<EventsReservationContent> createState() => _EventsReservationContentState();
+  State<EventsReservationContent> createState() =>
+      _EventsReservationContentState();
 }
 
 class _EventsReservationContentState extends State<EventsReservationContent> {
@@ -135,7 +136,7 @@ class _EventsReservationContentState extends State<EventsReservationContent> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 1.0,
+        childAspectRatio: 0.8, // Adjusted to accommodate title below image
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -144,54 +145,48 @@ class _EventsReservationContentState extends State<EventsReservationContent> {
         final event = events[index];
         return GestureDetector(
           onTap: () => _navigateToEventDetail(event),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Event image
-                Image.network(
-                  event.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Center(
-                        child: Icon(
-                          Icons.image_not_supported,
-                          color: Colors.grey,
-                          size: 40,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Event image - in a ClipRRect for rounded corners
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: 1.0, // Square image
+                  child: Image.network(
+                    event.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.grey[200],
+                        child: const Center(
+                          child: Icon(
+                            Icons.image_not_supported,
+                            color: Colors.grey,
+                            size: 40,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                // Title overlay at the bottom
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    color: Colors.black.withOpacity(0.7),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 12,
-                    ),
-                    child: Text(
-                      event.title,
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
+              ),
+              // Title below image
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text(
+                  event.title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -219,13 +214,10 @@ class EventReservationDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           event.title,
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
+          style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500),
         ),
-        backgroundColor: AppTheme.meaBlue,
-        foregroundColor: Colors.white,
+        // backgroundColor: AppTheme.meaBlue,
+        // foregroundColor: Colors.white,
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -252,7 +244,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                 },
               ),
             ),
-            
+
             // Event details
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -268,7 +260,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  
+
                   // Description
                   Text(
                     event.description,
@@ -278,15 +270,15 @@ class EventReservationDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Seat map image with zoom functionality
-                  Text(
-                    'Seat Map',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  // Text(
+                  //   'Seat Map',
+                  //   style: GoogleFonts.poppins(
+                  //     fontSize: 18,
+                  //     fontWeight: FontWeight.w600,
+                  //   ),
+                  // ),
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () => _openZoomableSeatmap(context),
@@ -294,24 +286,27 @@ class EventReservationDetailScreen extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            event.seatmapImageUrl,
-                            fit: BoxFit.contain,
-                            height: 200,
+                          child: Container(
                             width: double.infinity,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                height: 200,
-                                color: Colors.grey[200],
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.image_not_supported,
-                                    color: Colors.grey,
-                                    size: 40,
+                            constraints: const BoxConstraints(minHeight: 200),
+                            child: Image.network(
+                              event.seatmapImageUrl,
+                              fit: BoxFit.fitWidth,
+                              width: double.infinity,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  height: 200,
+                                  color: Colors.grey[200],
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.image_not_supported,
+                                      color: Colors.grey,
+                                      size: 40,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
                         ),
                         // Zoom indicator
@@ -335,15 +330,15 @@ class EventReservationDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Available tables
-                  Text(
-                    'Available Tables',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  // Text(
+                  //   'Available Tables',
+                  //   style: GoogleFonts.poppins(
+                  //     fontSize: 18,
+                  //     fontWeight: FontWeight.w600,
+                  //   ),
+                  // ),
                   const SizedBox(height: 8),
                   _buildTablesList(event.tables),
                 ],
@@ -359,48 +354,39 @@ class EventReservationDetailScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SeatmapZoomScreen(imageUrl: event.seatmapImageUrl),
+        builder:
+            (context) => SeatmapZoomScreen(imageUrl: event.seatmapImageUrl),
       ),
     );
   }
 
   Widget _buildTablesList(List<ReservationTableModel> tables) {
-    return Column(
-      children: [
-        for (var i = 0; i < tables.length; i++)
-          Column(
-            children: [
-              ListTile(
-                title: Text(
-                  tables[i].name,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                subtitle: Text(
-                  'Capacity: ${tables[i].capacity} seats',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                  ),
-                ),
-                trailing: ElevatedButton(
-                  onPressed: () {
-                    // Handle table reservation
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.meaRed,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text('Reserve'),
-                ),
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        childAspectRatio: 2.5,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+      ),
+      itemCount: tables.length,
+      itemBuilder: (context, index) {
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Text(
+              tables[index].name,
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w500,
+                decoration: TextDecoration.underline,
+                fontSize: 14,
               ),
-              if (i < tables.length - 1) const Divider(),
-            ],
+              textAlign: TextAlign.center,
+            ),
           ),
-      ],
+        );
+      },
     );
   }
 }
@@ -417,10 +403,7 @@ class SeatmapZoomScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Seat Map',
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
+          style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500),
         ),
         backgroundColor: AppTheme.meaBlue,
         foregroundColor: Colors.white,
@@ -433,27 +416,29 @@ class SeatmapZoomScreen extends StatelessWidget {
           minScale: PhotoViewComputedScale.contained,
           maxScale: PhotoViewComputedScale.covered * 2,
           initialScale: PhotoViewComputedScale.contained,
-          backgroundDecoration: const BoxDecoration(
-            color: Colors.black,
-          ),
-          loadingBuilder: (context, event) => Center(
-            child: CircularProgressIndicator(
-              value: event?.expectedTotalBytes != null
-                  ? (event!.cumulativeBytesLoaded / event.expectedTotalBytes!)
-                  : null,
-              color: AppTheme.meaRed,
-            ),
-          ),
-          errorBuilder: (context, error, stackTrace) => Container(
-            color: Colors.grey[900],
-            child: const Center(
-              child: Icon(
-                Icons.image_not_supported,
-                color: Colors.white,
-                size: 50,
+          backgroundDecoration: const BoxDecoration(color: Colors.black),
+          loadingBuilder:
+              (context, event) => Center(
+                child: CircularProgressIndicator(
+                  value:
+                      event?.expectedTotalBytes != null
+                          ? (event!.cumulativeBytesLoaded /
+                              event.expectedTotalBytes!)
+                          : null,
+                  color: AppTheme.meaRed,
+                ),
               ),
-            ),
-          ),
+          errorBuilder:
+              (context, error, stackTrace) => Container(
+                color: Colors.grey[900],
+                child: const Center(
+                  child: Icon(
+                    Icons.image_not_supported,
+                    color: Colors.white,
+                    size: 50,
+                  ),
+                ),
+              ),
         ),
       ),
     );
