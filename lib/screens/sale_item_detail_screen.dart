@@ -179,65 +179,31 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title and price
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: GoogleFonts.poppins(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '\$${item.price}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.meaBlue,
-                        ),
-                      ),
-                    ],
-                  ),
-                      
-                  const SizedBox(height: 8),
-                  
-                  // Category
-                  if (item.category != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        item.category!.name,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ),
-                  
-                  const SizedBox(height: 16),
-                  
-                  // Description
+                  // Price (moved above title and made red)
                   Text(
-                    'Description',
+                    '\$${item.price}',
                     style: GoogleFonts.poppins(
-                      fontSize: 18,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.meaRed,
                     ),
                   ),
+                  
+                  const SizedBox(height: 4),
+                  
+                  // Title (decreased font size)
+                  Text(
+                    item.title,
+                    style: GoogleFonts.poppins(
+                      fontSize: 20, // Decreased from 24
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                      
+                  const SizedBox(height: 16),
+                  
+                  // Removed 'Description' heading as requested
                   const SizedBox(height: 8),
                   Text(
                     item.description,
@@ -249,24 +215,7 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
                   
                   const SizedBox(height: 24),
                   
-                  // Location
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: AppTheme.meaRed,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        item.location,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Location removed as requested
                   
                   const SizedBox(height: 32),
                   
@@ -281,69 +230,64 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
                   ),
                   const SizedBox(height: 16),
                   
-                  // WhatsApp button
-                  ElevatedButton.icon(
-                    onPressed: () => _launchWhatsApp(item.contactPhone),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF25D366), // WhatsApp green
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  // Buttons side by side
+                  Row(
+                    children: [
+                      // WhatsApp button
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => _launchWhatsApp(item.contactPhone),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF25D366), // WhatsApp green
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(0, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          icon: Image.asset(
+                            'assets/icons/whatsapp.png',
+                            width: 20,
+                            height: 20,
+                          ),
+                          label: Text(
+                            'WhatsApp',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    icon: const Icon(Icons.chat),
-                    label: Text(
-                      'Contact via WhatsApp',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
+                      
+                      const SizedBox(width: 12),
+                      
+                      // Call button
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _launchPhone(item.contactPhone),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.meaBlue,
+                            side: const BorderSide(color: AppTheme.meaBlue),
+                            minimumSize: const Size(0, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          icon: const Icon(Icons.phone, size: 18),
+                          label: Text(
+                            'Call',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                   
-                  const SizedBox(height: 12),
-                  
-                  // Call button
-                  OutlinedButton.icon(
-                    onPressed: () => _launchPhone(item.contactPhone),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.meaBlue,
-                      side: const BorderSide(color: AppTheme.meaBlue),
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    icon: const Icon(Icons.phone),
-                    label: Text(
-                      'Call Seller',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 12),
-                  
-                  // Email button
-                  OutlinedButton.icon(
-                    onPressed: () => _launchEmail(item.contactEmail),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.meaRed,
-                      side: const BorderSide(color: AppTheme.meaRed),
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    icon: const Icon(Icons.email),
-                    label: Text(
-                      'Email Seller',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  // Email button removed as requested
                 ],
               ),
             ),
