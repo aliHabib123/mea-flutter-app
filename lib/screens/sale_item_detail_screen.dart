@@ -40,21 +40,6 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
     }
   }
 
-  Future<void> _launchEmail(String email) async {
-    final emailUrl = "mailto:$email";
-    final uri = Uri.parse(emailUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not launch email app'),
-        ),
-      );
-    }
-  }
-
   Future<void> _launchPhone(String phoneNumber) async {
     final phoneUrl = "tel:$phoneNumber";
     final uri = Uri.parse(phoneUrl);

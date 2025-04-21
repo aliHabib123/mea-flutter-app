@@ -5,8 +5,8 @@ import 'package:mea_mobile/screens/sale_item_detail_screen.dart';
 import 'package:mea_mobile/services/sale_box/sale_box_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'dart:developer' as developer;
+import 'package:shimmer/shimmer.dart';
 
 /// A screen that displays cabin crew sales information
 class CabinCrewSalesScreen extends StatelessWidget {
@@ -38,7 +38,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
   final SaleBoxService _saleBoxService = SaleBoxService();
   late Future<Map<String, dynamic>> _saleItemsFuture;
   int _currentPage = 1;
-  final int _perPage = 4; // Show 4 items per page as requested
+  final int _perPage = 10; // Show 4 items per page as requested
   bool _isLoadingMore = false;
   List<SaleItemModel> _allItems = [];
   int _totalPages = 1;
@@ -47,22 +47,22 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
   @override
   void initState() {
     super.initState();
-    // Initialize with an empty future that will be replaced when data is loaded
-    _saleItemsFuture = Future.value({
-      'items': <SaleItemModel>[],
-      'current_page': 1,
-      'last_page': 1,
-      'total': 0,
-    });
+    // Set _saleItemsFuture to the actual loading function
     _loadSaleItems();
   }
 
   Future<void> _loadSaleItems({bool loadMore = false}) async {
-    if (loadMore) {
-      if (_currentPage > _totalPages) return;
+    if (!loadMore) {
+      // For initial load, update the future that the FutureBuilder is watching
+      setState(() {
+        _saleItemsFuture = _fetchSaleItems(loadMore: false);
+      });
+    } else if (_currentPage <= _totalPages) {
       setState(() {
         _isLoadingMore = true;
       });
+    } else {
+      return;
     }
 
     try {
@@ -105,11 +105,33 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
   // No need for featured items as they'll come in order from the API
 
   Future<void> _loadNextPage() async {
-    if (!_isLoadingMore && _currentPage < _totalPages) {
-      setState(() {
-        _currentPage++;
-      });
-      await _loadSaleItems(loadMore: true);
+    if (_isLoadingMore || _currentPage >= _totalPages) return;
+    _currentPage++;
+    await _loadSaleItems(loadMore: true);
+  }
+
+  // Separate the actual API call from state management
+  Future<Map<String, dynamic>> _fetchSaleItems({bool loadMore = false}) async {
+    try {
+      final response = await SaleBoxService().getSaleItems(
+        page: loadMore ? _currentPage : 1,
+      );
+
+      if (!loadMore) {
+        _allItems = response['items'];
+        _currentPage = response['current_page'];
+        _totalPages = response['last_page'];
+      } else {
+        _allItems.addAll(response['items']);
+        setState(() {
+          _isLoadingMore = false;
+        });
+      }
+
+      return response;
+    } catch (e) {
+      developer.log('Error loading sale items: $e');
+      rethrow;
     }
   }
 
@@ -129,19 +151,6 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
           _scrollController.jumpTo(scrollPosition > 0 ? scrollPosition : 0);
         }
       });
-    }
-  }
-
-  Future<void> _launchWhatsApp(String phoneNumber) async {
-    final whatsappUrl = "https://wa.me/$phoneNumber";
-    final uri = Uri.parse(whatsappUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not launch WhatsApp')));
     }
   }
 
@@ -178,12 +187,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     _allItems.isEmpty) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32.0),
-                      child: CircularProgressIndicator(color: AppTheme.meaRed),
-                    ),
-                  );
+                  return _buildShimmerLoading();
                 }
 
                 if (snapshot.hasError && _allItems.isEmpty) {
@@ -198,7 +202,14 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
                   );
                 }
 
-                if (_allItems.isEmpty) {
+                // Always show shimmer when loading
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return _buildShimmerLoading();
+                }
+
+                // Only show "No items" when we have completed loading and there are truly no items
+                if (_allItems.isEmpty &&
+                    snapshot.connectionState != ConnectionState.waiting) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32.0),
@@ -257,6 +268,69 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
             // Bottom padding to avoid overlap with navigation bar
             const SizedBox(height: 90),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Shimmer loading effect for skeleton UI
+  Widget _buildShimmerLoading() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.9,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+          ),
+          itemCount: 4, // Show 4 skeleton items
+          itemBuilder: (context, index) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Skeleton image
+                  Container(
+                    height: 150,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(8),
+                        topRight: Radius.circular(8),
+                      ),
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  // Skeleton title
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: 12,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(height: 8),
+                        Container(width: 80, height: 12, color: Colors.white),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
