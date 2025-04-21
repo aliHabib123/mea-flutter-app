@@ -42,6 +42,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
   bool _isLoadingMore = false;
   List<SaleItemModel> _allItems = [];
   int _totalPages = 1;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -58,7 +59,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
 
   Future<void> _loadSaleItems({bool loadMore = false}) async {
     if (loadMore) {
-      if (_currentPage >= _totalPages) return;
+      if (_currentPage > _totalPages) return;
       setState(() {
         _isLoadingMore = true;
       });
@@ -105,16 +106,30 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
 
   Future<void> _loadNextPage() async {
     if (!_isLoadingMore && _currentPage < _totalPages) {
-      _currentPage++;
+      setState(() {
+        _currentPage++;
+      });
       await _loadSaleItems(loadMore: true);
     }
   }
 
   Future<void> _refreshItems() async {
+    // Save current scroll position
+    final double scrollPosition = _scrollController.position.pixels;
+
     setState(() {
       _currentPage = 1;
     });
     await _loadSaleItems();
+
+    // Restore scroll position after a small delay to allow rebuild
+    if (mounted) {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (_scrollController.hasClients) {
+          _scrollController.jumpTo(scrollPosition > 0 ? scrollPosition : 0);
+        }
+      });
+    }
   }
 
   Future<void> _launchWhatsApp(String phoneNumber) async {
@@ -146,7 +161,10 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
     return RefreshIndicator(
       onRefresh: _refreshItems,
       color: AppTheme.meaRed,
+      displacement: 0, // Minimize displacement when refreshing
+      edgeOffset: 0, // Start refresh indicator at the very top
       child: SingleChildScrollView(
+        controller: _scrollController,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -246,12 +264,12 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
 
   Widget _buildSaleItemsGrid() {
     return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.9, // Adjusted for new layout without price
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -264,13 +282,13 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              // boxShadow: [
+              //   BoxShadow(
+              //     color: Colors.black.withOpacity(0.1),
+              //     blurRadius: 4,
+              //     offset: const Offset(0, 2),
+              //   ),
+              // ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,33 +296,49 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
                 // Item image
                 Stack(
                   children: [
-                    ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(8),
-                        topRight: Radius.circular(8),
+                    Container(
+                      height: 150, // Increased fixed height
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(8),
+                          topRight: Radius.circular(8),
+                        ),
+                        //color: Colors.grey[200],
                       ),
-                      child: Image.network(
-                        item.imageUrls.first,
-                        height: 120,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 120,
-                            color: Colors.grey[300],
-                            child: const Center(
-                              child: Icon(
-                                Icons.error_outline,
-                                color: Colors.grey,
-                                size: 30,
-                              ),
-                            ),
-                          );
-                        },
+                      child: Center(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(8),
+                            topRight: Radius.circular(8),
+                          ),
+                          child: Image.network(
+                            item.imageUrls.first,
+                            height: 150,
+                            width: double.infinity,
+                            fit:
+                                BoxFit
+                                    .contain, // Changed to contain for proper centering
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                height: 150,
+                                color: Colors.grey[300],
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.error_outline,
+                                    color: Colors.grey,
+                                    size: 30,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ),
 
                     // Featured badge
+                    // Commented out as requested
+                    /*
                     if (item.isFeatured)
                       Positioned(
                         top: 8,
@@ -328,70 +362,31 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
                           ),
                         ),
                       ),
+                    */
                   ],
                 ),
 
                 // Item details
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.all(1.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        item.title,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      Text(
-                        '\$${item.price}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.meaRed,
+                      Center(
+                        child: Text(
+                          item.title,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.normal,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
 
+                      // Removed price and other elements as requested
                       const SizedBox(height: 8),
-
-                      // Contact buttons
-                      Row(
-                        children: [
-                          // WhatsApp button
-                          IconButton(
-                            onPressed: () => _launchWhatsApp(item.contactPhone),
-                            icon: Icon(
-                              Icons.chat,
-                              color: Colors.green,
-                              size: 20,
-                            ),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                          ),
-
-                          const Spacer(),
-
-                          // View details text button
-                          GestureDetector(
-                            onTap: () => _navigateToItemDetail(item),
-                            child: Text(
-                              'View Details',
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                color: AppTheme.meaBlue,
-                                fontWeight: FontWeight.w500,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
