@@ -12,7 +12,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 
 class PersonalScheduleScreen extends StatelessWidget {
   const PersonalScheduleScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
@@ -69,17 +69,18 @@ class PersonalScheduleContent extends StatefulWidget {
   const PersonalScheduleContent({super.key});
 
   @override
-  State<PersonalScheduleContent> createState() => _PersonalScheduleContentState();
+  State<PersonalScheduleContent> createState() =>
+      _PersonalScheduleContentState();
 }
 
 class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   final ApiService _apiService = ApiService();
   final _formKey = GlobalKey<FormState>();
-  
+
   // Form controllers
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-  
+
   // State variables
   List<PersonalSchedule> _schedules = [];
   bool _isLoading = true;
@@ -89,7 +90,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   File? _selectedImage;
   int _selectedMonth = DateTime.now().month;
   int _selectedYear = DateTime.now().year;
-  
+
   final PageController _pageController = PageController();
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -115,30 +116,32 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
     try {
       final data = await _apiService.get('/api/personal-schedules');
-      
+
       // Check if widget is still mounted before updating state
       if (!mounted) return;
-      
+
       if (data != null && data['success'] == true && data['data'] != null) {
         final List<dynamic> schedulesJson = data['data'];
         setState(() {
-          _schedules = schedulesJson
-              .map((json) => PersonalSchedule.fromJson(json))
-              .toList();
+          _schedules =
+              schedulesJson
+                  .map((json) => PersonalSchedule.fromJson(json))
+                  .toList();
           _isLoading = false;
         });
       } else {
         setState(() {
-          _errorMessage = data != null && data['message'] != null 
-              ? data['message'] 
-              : 'No schedules found';
+          _errorMessage =
+              data != null && data['message'] != null
+                  ? data['message']
+                  : 'No schedules found';
           _isLoading = false;
         });
       }
     } catch (e) {
       // Check if widget is still mounted before updating state
       if (!mounted) return;
-      
+
       setState(() {
         _errorMessage = 'Error: ${e.toString()}';
         _isLoading = false;
@@ -194,25 +197,26 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             _selectedImage = null;
             _isUploading = false;
           });
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Schedule uploaded successfully')),
           );
-          
+
           // Refresh the schedules list
           _fetchSchedules();
         } else {
           setState(() {
             _isUploading = false;
-            _errorMessage = data != null && data['message'] != null 
-                ? data['message'] 
-                : 'Failed to upload schedule';
+            _errorMessage =
+                data != null && data['message'] != null
+                    ? data['message']
+                    : 'Failed to upload schedule';
           });
         }
       } catch (e) {
         // Check if widget is still mounted before updating state
         if (!mounted) return;
-        
+
         setState(() {
           _isUploading = false;
           _errorMessage = 'Error: ${e.toString()}';
@@ -249,21 +253,24 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Schedule Viewer Section
-          _buildScheduleViewer(),
-          
-          const SizedBox(height: 24),
-          
-          // Upload Form Section
-          _buildUploadForm(),
-          
-          // Bottom padding to avoid overlap with navigation bar
-          const SizedBox(height: 100),
-        ],
+    return Container(
+      color: Colors.white,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Schedule Viewer Section
+            _buildScheduleViewer(),
+
+            const SizedBox(height: 20),
+
+            // Upload Form Section
+            _buildUploadForm(),
+
+            // Bottom padding to avoid overlap with navigation bar
+            const SizedBox(height: 200),
+          ],
+        ),
       ),
     );
   }
@@ -284,10 +291,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           padding: const EdgeInsets.all(32.0),
           child: Text(
             _errorMessage!,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              color: Colors.red,
-            ),
+            style: GoogleFonts.poppins(fontSize: 16, color: Colors.red),
           ),
         ),
       );
@@ -299,9 +303,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           padding: const EdgeInsets.all(32.0),
           child: Text(
             'No schedules found. Upload your first schedule below.',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-            ),
+            style: GoogleFonts.poppins(fontSize: 16),
             textAlign: TextAlign.center,
           ),
         ),
@@ -331,12 +333,15 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               IconButton(
                 onPressed: _nextSchedule,
                 icon: const Icon(Icons.arrow_forward_ios),
-                color: _currentIndex < _schedules.length - 1 ? Colors.black : Colors.grey,
+                color:
+                    _currentIndex < _schedules.length - 1
+                        ? Colors.black
+                        : Colors.grey,
               ),
             ],
           ),
         ),
-        
+
         // Schedule image slider
         Container(
           height: 400,
@@ -358,17 +363,18 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               );
             },
             itemCount: _schedules.length,
-            loadingBuilder: (context, event) => Center(
-              child: CircularProgressIndicator(
-                value: event == null
-                    ? 0
-                    : event.cumulativeBytesLoaded / (event.expectedTotalBytes ?? 1),
-                color: AppTheme.meaRed,
-              ),
-            ),
-            backgroundDecoration: const BoxDecoration(
-              color: Colors.white,
-            ),
+            loadingBuilder:
+                (context, event) => Center(
+                  child: CircularProgressIndicator(
+                    value:
+                        event == null
+                            ? 0
+                            : event.cumulativeBytesLoaded /
+                                (event.expectedTotalBytes ?? 1),
+                    color: AppTheme.meaRed,
+                  ),
+                ),
+            backgroundDecoration: const BoxDecoration(color: Colors.white),
             pageController: _pageController,
             onPageChanged: (index) {
               setState(() {
@@ -378,7 +384,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           ),
         ),
         const SizedBox(height: 8),
-        if (_schedules[_currentIndex].notes != null && 
+        if (_schedules[_currentIndex].notes != null &&
             _schedules[_currentIndex].notes!.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -408,39 +414,37 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Image selection
             GestureDetector(
               onTap: _pickImage,
               child: Container(
-                height: 120,
+                height: 90,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(0),
                 ),
-                child: _selectedImage != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: Image.file(
-                          _selectedImage!,
-                          fit: BoxFit.cover,
+                child:
+                    _selectedImage != null
+                        ? ClipRRect(
+                          borderRadius: BorderRadius.circular(0),
+                          child: Image.file(_selectedImage!, fit: BoxFit.cover),
+                        )
+                        : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // const Icon(Icons.add_photo_alternate, size: 40),
+                            // const SizedBox(height: 8),
+                            Text(
+                              'Choose image',
+                              style: GoogleFonts.poppins(fontSize: 14),
+                            ),
+                          ],
                         ),
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_photo_alternate, size: 40),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Choose image',
-                            style: GoogleFonts.poppins(fontSize: 14),
-                          ),
-                        ],
-                      ),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Title field
             TextFormField(
               controller: _titleController,
@@ -448,8 +452,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               decoration: InputDecoration(
                 labelText: 'Title',
                 labelStyle: GoogleFonts.poppins(fontSize: 14),
-                border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                border: const OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -459,7 +468,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Month and Year fields in a row
             Row(
               children: [
@@ -470,8 +479,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                     decoration: InputDecoration(
                       labelText: 'Month',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     items: List.generate(12, (index) {
                       final month = index + 1;
@@ -500,8 +514,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                     decoration: InputDecoration(
                       labelText: 'Year',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     items: List.generate(5, (index) {
                       final year = DateTime.now().year - 2 + index;
@@ -525,22 +544,27 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // Notes field
-            TextFormField(
-              controller: _notesController,
-              style: GoogleFonts.poppins(fontSize: 14),
-              decoration: InputDecoration(
-                labelText: 'Notes',
-                labelStyle: GoogleFonts.poppins(fontSize: 14),
-                border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                alignLabelWithHint: true,
-              ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 24),
-            
+            // TextFormField(
+            //   controller: _notesController,
+            //   style: GoogleFonts.poppins(fontSize: 14),
+            //   decoration: InputDecoration(
+            //     labelText: 'Notes',
+            //     labelStyle: GoogleFonts.poppins(fontSize: 14),
+            //     border: const OutlineInputBorder(
+            //       borderRadius: BorderRadius.zero,
+            //     ),
+            //     contentPadding: const EdgeInsets.symmetric(
+            //       horizontal: 12,
+            //       vertical: 12,
+            //     ),
+            //     alignLabelWithHint: true,
+            //   ),
+            //   maxLines: 3,
+            // ),
+            // const SizedBox(height: 24),
+
             // Upload button
             SizedBox(
               height: 50,
@@ -553,15 +577,16 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                     borderRadius: BorderRadius.all(Radius.circular(4)),
                   ),
                 ),
-                child: _isUploading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : Text(
-                        'ATTACH',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                child:
+                    _isUploading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : Text(
+                          'ATTACH',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
               ),
             ),
           ],
