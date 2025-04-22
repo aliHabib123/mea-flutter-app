@@ -48,8 +48,8 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final Map<String, bool> _hasError = {};
 
   // Dropdown values
-  String? _selectedBloodType;
-  String? _selectedGender;
+  Map<String, String>? _selectedBloodType;
+  Map<String, String>? _selectedGender;
 
   // Profile picture
   File? _profilePictureFile;
@@ -75,10 +75,31 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     super.dispose();
   }
 
+  // Helper method to get the title map from the internal value
+  Map<String, String>? _getTitleMap(String value) {
+    final List<Map<String, String>> titleOptions = [
+      {'display': 'Cabin Crew', 'value': 'cabin-crew'},
+      {'display': 'Supervisor', 'value': 'supervisor'},
+      {'display': 'ILM', 'value': 'ilm'},
+    ];
+    
+    for (var option in titleOptions) {
+      if (option['value'] == value) {
+        return option;
+      }
+    }
+    
+    return null;
+  }
+  
+  // We don't need the helper methods for blood type and gender
+  // since we're using the Map<String, String> directly in the dropdowns
+
   // Validate all dropdowns
   bool _validateDropdowns() {
     bool isValid = true;
     setState(() {
+      // Title validation
       if (_titleController.text.isEmpty) {
         _hasError['title'] = true;
         isValid = false;
@@ -86,6 +107,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         _hasError['title'] = false;
       }
       
+      // Blood Type validation
       if (_selectedBloodType == null) {
         _hasError['bloodType'] = true;
         isValid = false;
@@ -93,6 +115,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         _hasError['bloodType'] = false;
       }
       
+      // Gender validation
       if (_selectedGender == null) {
         _hasError['gender'] = true;
         isValid = false;
@@ -100,6 +123,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         _hasError['gender'] = false;
       }
       
+      // Profile Picture validation
       if (_profilePicturePath == null) {
         _hasError['profilePicture'] = true;
         isValid = false;
@@ -311,25 +335,22 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Title dropdown
                                     Expanded(
-                                      child: CustomDropdown<String>(
+                                      child: CustomDropdown<Map<String, String>>(
                                         hint: '*Title',
-                                        value:
-                                            _titleController.text.isEmpty
-                                                ? null
-                                                : _titleController.text,
+                                        value: _titleController.text.isEmpty
+                                            ? null
+                                            : _getTitleMap(_titleController.text),
                                         items: [
-                                          'Mr.',
-                                          'Mrs.',
-                                          'Ms.',
-                                          'Dr.',
-                                          'Prof.',
+                                          {'display': 'Cabin Crew', 'value': 'cabin-crew'},
+                                          {'display': 'Supervisor', 'value': 'supervisor'},
+                                          {'display': 'ILM', 'value': 'ilm'},
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item,
+                                        itemAsString: (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
-                                            _titleController.text = value ?? '';
+                                            _titleController.text = value != null ? value['value']! : '';
                                             _hasError['title'] = value == null;
                                           });
                                         },
@@ -338,23 +359,23 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: CustomDropdown<String>(
+                                      child: CustomDropdown<Map<String, String>>(
                                         hint: '*Blood Type',
                                         value: _selectedBloodType,
                                         items: [
-                                          'A+',
-                                          'A-',
-                                          'B+',
-                                          'B-',
-                                          'AB+',
-                                          'AB-',
-                                          'O+',
-                                          'O-',
+                                          {'display': 'A Positive', 'value': 'A+'},
+                                          {'display': 'A Negative', 'value': 'A-'},
+                                          {'display': 'B Positive', 'value': 'B+'},
+                                          {'display': 'B Negative', 'value': 'B-'},
+                                          {'display': 'AB Positive', 'value': 'AB+'},
+                                          {'display': 'AB Negative', 'value': 'AB-'},
+                                          {'display': 'O Positive', 'value': 'O+'},
+                                          {'display': 'O Negative', 'value': 'O-'},
                                         ],
                                         hasError:
                                             _hasError['bloodType'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item,
+                                        itemAsString: (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedBloodType = value;
@@ -374,13 +395,17 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Gender dropdown
                                     Expanded(
-                                      child: CustomDropdown<String>(
+                                      child: CustomDropdown<Map<String, String>>(
                                         hint: '*Gender',
                                         value: _selectedGender,
-                                        items: ['Male', 'Female', 'Other'],
+                                        items: [
+                                          {'display': 'Male', 'value': 'male'},
+                                          {'display': 'Female', 'value': 'female'},
+                                          {'display': 'Other', 'value': 'other'},
+                                        ],
                                         hasError: _hasError['gender'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item,
+                                        itemAsString: (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedGender = value;
@@ -616,12 +641,13 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     });
 
     // Validate form fields
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
+    final formValid = _formKey.currentState!.validate();
+    
     // Validate dropdowns
-    if (!_validateDropdowns()) {
+    final dropdownsValid = _validateDropdowns();
+    
+    // Return if any validation fails
+    if (!formValid || !dropdownsValid) {
       return;
     }
 
