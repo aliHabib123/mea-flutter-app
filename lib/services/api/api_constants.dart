@@ -4,9 +4,9 @@ class ApiConstants {
   // Using ngrok for secure tunneling to localhost
   // Replace this URL with your actual ngrok URL when testing
   // Example: static const String baseUrl = 'https://abc123.ngrok.io';
-  //static const String baseUrl = 'https://12fe-109-110-105-53.ngrok-free.app';
+  static const String baseUrl = 'https://12fe-109-110-105-53.ngrok-free.app';
   //static const String baseUrl = 'https://klevatech.co/mea/public';
-  static const String baseUrl = 'https://mea.thirteencube.com';
+  //static const String baseUrl = 'https://mea.thirteencube.com';
   // Uncomment and use this for more dynamic handling if needed
   /*
   static String get baseUrl {

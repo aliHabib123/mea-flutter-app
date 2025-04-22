@@ -1,3 +1,5 @@
+import 'package:mea_mobile/models/user_type_model.dart';
+
 /// Model representing a user in the application
 class UserModel {
   final int id;
@@ -7,7 +9,9 @@ class UserModel {
   final String? staffNumber;
   final String? address;
   final String? mobile;
-  final String userType;
+  final int? userTypeId;
+  final String userTypeString; // For backward compatibility
+  final UserTypeModel? userType; // New field for the user_type object
   final List<String> roles;
   final List<String> permissions;
   final String? profilePicture;
@@ -21,7 +25,9 @@ class UserModel {
     this.staffNumber,
     this.address,
     this.mobile,
-    required this.userType,
+    this.userTypeId,
+    required this.userTypeString,
+    this.userType,
     required this.roles,
     required this.permissions,
     this.profilePicture,
@@ -60,6 +66,12 @@ class UserModel {
       }
     }
     
+    // Handle user_type object or id
+    UserTypeModel? userTypeObj;
+    if (json['user_type'] is Map<String, dynamic>) {
+      userTypeObj = UserTypeModel.fromJson(json['user_type']);
+    }
+    
     return UserModel(
       id: json['id'],
       name: json['name'],
@@ -68,7 +80,9 @@ class UserModel {
       staffNumber: json['staff_number'],
       address: json['address'],
       mobile: json['mobile'],
-      userType: json['user_type'] ?? json['user_type_id']?.toString() ?? 'unknown',
+      userTypeId: json['user_type_id'],
+      userTypeString: userTypeObj?.name ?? json['user_type']?.toString() ?? json['user_type_id']?.toString() ?? 'unknown',
+      userType: userTypeObj,
       roles: roles,
       permissions: permissions,
       profilePicture: json['profile_picture'],
@@ -86,7 +100,9 @@ class UserModel {
       'staff_number': staffNumber,
       'address': address,
       'mobile': mobile,
-      'user_type': userType,
+      'user_type_id': userTypeId,
+      'user_type_string': userTypeString,
+      'user_type': userType?.toJson(),
       'roles': roles,
       'permissions': permissions,
     };
@@ -101,9 +117,13 @@ class UserModel {
     String? staffNumber,
     String? address,
     String? mobile,
-    String? userType,
+    int? userTypeId,
+    String? userTypeString,
+    UserTypeModel? userType,
     List<String>? roles,
     List<String>? permissions,
+    String? profilePicture,
+    String? profilePictureUrl,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -113,9 +133,13 @@ class UserModel {
       staffNumber: staffNumber ?? this.staffNumber,
       address: address ?? this.address,
       mobile: mobile ?? this.mobile,
+      userTypeId: userTypeId ?? this.userTypeId,
+      userTypeString: userTypeString ?? this.userTypeString,
       userType: userType ?? this.userType,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
+      profilePicture: profilePicture ?? this.profilePicture,
+      profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
     );
   }
 }

@@ -177,15 +177,20 @@ class AuthService {
         files: files.isNotEmpty ? files : null,
       );
       
-      // Save token and user data
+      // Extract user data and token from the response
       final token = response['access_token'];
-      final user = UserModel.fromJson(response['user']);
+      final userData = response['user'];
       
+      // Parse the user data with the user_type object
+      final user = UserModel.fromJson(userData);
+      
+      // Save token and user data
       await _saveToken(token);
       await _saveUser(user);
       
       return user;
     } catch (e) {
+      debugPrint('Registration error: $e');
       rethrow;
     }
   }
@@ -210,7 +215,16 @@ class AuthService {
       
       // Extract token and user data
       final token = response['access_token'];
-      final user = UserModel.fromJson(response['user']);
+      final userData = response['user'];
+      
+      // Parse the user data with the user_type object
+      final user = UserModel.fromJson(userData);
+      
+      // Log user type information for debugging
+      debugPrint('User type: ${user.userTypeString}');
+      if (user.userType != null) {
+        debugPrint('User type details: ${user.userType!.name} - ${user.userType!.description}');
+      }
       
       // Save token and user data
       await _saveToken(token);
