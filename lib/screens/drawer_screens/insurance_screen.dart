@@ -101,7 +101,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
     try {
       // Load categories
       final categories = await _insuranceService.getInsuranceCategories();
-      
+
       // Set active category to first one if not already set
       if (_activeCategoryId == null && categories.isNotEmpty) {
         _activeCategoryId = categories.first.id;
@@ -129,9 +129,8 @@ class _InsuranceContentState extends State<InsuranceContent> {
         });
       } else {
         setState(() {
-          _categories =
-              categories; // Still set categories even if no insurances
-          _errorMessage = data['message'] ?? 'No insurances found';
+          _categories = categories; // Still set categories even if empty
+          _errorMessage = data['message'] ?? 'Nothing found';
           _isLoading = false;
         });
       }
@@ -325,8 +324,134 @@ class _InsuranceContentState extends State<InsuranceContent> {
     );
   }
 
+  // Shimmer effect for skeleton loading
+  Widget _buildShimmerEffect() {
+    // Create a simple shimmer effect using animated opacity
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.5, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Container(color: Colors.white.withOpacity(0.3)),
+        );
+      },
+      onEnd: () {
+        // Restart the animation by forcing a rebuild
+        if (mounted) {
+          setState(() {});
+        }
+      },
+    );
+  }
+
   Widget _buildLoadingState() {
-    return const Center(child: CircularProgressIndicator());
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        children: [
+          // Table header (same as the actual table)
+          Container(
+            width: double.infinity,
+            color: AppTheme.meaBlue,
+            padding: const EdgeInsets.symmetric(
+              vertical: 12.0,
+              horizontal: 16.0,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'NAME',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'LOCATION',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'PHONE',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Skeleton rows
+          for (int i = 0; i < 8; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.0),
+              child: Container(
+                decoration: BoxDecoration(color: Colors.grey[300]),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12.0,
+                  horizontal: 16.0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Container(
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 3,
+                      child: Container(
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: Container(
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: _buildShimmerEffect(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildErrorState() {
@@ -376,7 +501,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
             Icon(Icons.info_outline, color: Colors.blue, size: 48),
             SizedBox(height: 16),
             Text(
-              'No insurances found',
+              'Nothing found',
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
@@ -476,7 +601,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
               child: Text(
                 insurance.name.toUpperCase(),
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -486,7 +611,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
               child: Text(
                 insurance.location ?? '-',
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -496,7 +621,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
               child: Text(
                 insurance.phoneNumber,
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.right,
