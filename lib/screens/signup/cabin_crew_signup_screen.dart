@@ -33,9 +33,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final _addressController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
-  final _usernameController = TextEditingController();
+  // Username field removed as requested
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  // Confirm password field removed as requested
 
   // Signature controller
   final SignatureController _signatureController = SignatureController(
@@ -68,9 +68,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     _emailController.dispose();
     _mobileController.dispose();
     _signatureController.dispose();
-    _usernameController.dispose();
+    // Username controller removed
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    // Confirm password controller removed
     _scrollController.dispose();
     super.dispose();
   }
@@ -519,12 +519,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
 
                                 const SizedBox(height: 8),
 
-                                // Username
-                                _buildTextField(
-                                  controller: _usernameController,
-                                  label: 'Username',
-                                  isRequired: true,
-                                ),
+                                // Username field removed as requested
 
                                 const SizedBox(height: 8),
 
@@ -543,32 +538,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     alignment: Alignment.centerLeft,
                                     child: Text(
                                       'Password must be at least 6 characters',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        color: Colors.white70,
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(height: 8),
-
-                                // Confirm Password
-                                _buildPasswordField(
-                                  controller: _confirmPasswordController,
-                                  label: 'Confirm Password',
-                                  isRequired: true,
-                                  confirmPasswordController: _passwordController,
-                                ),
-                                
-                                // Confirm password hint
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4, left: 8),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      'Must match the password above',
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: Colors.white70,
@@ -667,13 +636,16 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         name: _fullNameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        passwordConfirmation: _confirmPasswordController.text,
+        passwordConfirmation: _passwordController.text, // Using password as confirmation since confirm field was removed
         staffNumber: _staffNoController.text,
-        username: _usernameController.text,
+        username: _emailController.text, // Using email as username since username field was removed
         mobile: _mobileController.text,
         address: _addressController.text,
         profilePicture: profilePictureBytes,
         signature: _signatureImage,
+        gender: _selectedGender?['value'],
+        bloodType: _selectedBloodType?['value'],
+        title: _titleController.text,
       );
 
       // Close loading dialog
@@ -709,9 +681,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             if (errors.containsKey('email')) {
               _hasError['email'] = true;
             }
-            if (errors.containsKey('username')) {
-              _hasError['username'] = true;
-            }
+            // Username validation removed
             if (errors.containsKey('staff_number')) {
               _hasError['staffNo'] = true;
             }
@@ -720,7 +690,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             }
             if (errors.containsKey('password')) {
               _hasError['password'] = true;
-              _hasError['confirmPassword'] = true;
             }
             
             // Scroll to the top of the form to show validation errors
@@ -984,15 +953,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             return '';
           }
           
-          // Password confirmation validation
-          if (isConfirmPassword && 
-              value != confirmPasswordController.text) {
-            setState(() {
-              _hasError[fieldKey] = true;
-            });
-            return '';
-          }
-          
           setState(() {
             _hasError[fieldKey] = false;
           });
@@ -1003,11 +963,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             setState(() {
               _hasError[fieldKey] = false;
             });
-          }
-          
-          // If this is the main password and it changed, also validate the confirm password
-          if (!isConfirmPassword && _confirmPasswordController.text.isNotEmpty) {
-            _formKey.currentState?.validate();
           }
         },
       ),

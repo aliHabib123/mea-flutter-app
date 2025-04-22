@@ -144,6 +144,9 @@ class AuthService {
     required String address,
     required Uint8List? profilePicture,
     required Uint8List? signature,
+    String? gender,
+    String? bloodType,
+    String? title,
   }) async {
     // Prepare fields for multipart form data
     final fields = {
@@ -151,12 +154,23 @@ class AuthService {
       'email': email,
       'password': password,
       'password_confirmation': passwordConfirmation,
-      'user_type': 'cabin-crew',
+      'user_type': title ?? 'cabin-crew', // Use title as user_type if provided, otherwise default to 'cabin-crew'
       'staff_number': staffNumber,
       'username': username,
       'mobile': mobile,
       'address': address,
     };
+    
+    // Add optional fields if provided
+    if (gender != null) {
+      fields['gender'] = gender;
+    }
+    
+    if (bloodType != null) {
+      fields['blood_type'] = bloodType;
+    }
+    
+    // Note: title is now used as user_type instead of being sent separately
     
     // Prepare files for multipart form data if they exist
     final files = <String, Uint8List>{};
