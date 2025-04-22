@@ -12,8 +12,9 @@ class UserModel {
   final int? userTypeId;
   final String userTypeString; // For backward compatibility
   final UserTypeModel? userType; // New field for the user_type object
-  final List<String> roles;
-  final List<String> permissions;
+  final List<String>? roles; // Optional roles list
+  final List<String>? permissions; // Optional permissions list
+  final List<String> canAccess; // List of routes the user can access
   final String? profilePicture;
   final String? profilePictureUrl;
   
@@ -28,16 +29,17 @@ class UserModel {
     this.userTypeId,
     required this.userTypeString,
     this.userType,
-    required this.roles,
-    required this.permissions,
+    this.roles, // Now optional
+    this.permissions, // Now optional
+    required this.canAccess,
     this.profilePicture,
     this.profilePictureUrl,
   });
   
   /// Create a user model from JSON
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    // Extract roles from the roles array
-    List<String> roles = [];
+    // Extract roles from the roles array (if present)
+    List<String>? roles;
     if (json['roles'] != null) {
       try {
         roles = (json['roles'] as List)
@@ -51,8 +53,8 @@ class UserModel {
       }
     }
     
-    // Extract permissions from the permissions array
-    List<String> permissions = [];
+    // Extract permissions from the permissions array (if present)
+    List<String>? permissions;
     if (json['permissions'] != null) {
       try {
         permissions = (json['permissions'] as List)
@@ -72,6 +74,12 @@ class UserModel {
       userTypeObj = UserTypeModel.fromJson(json['user_type']);
     }
     
+    // Extract can_access array
+    List<String> canAccess = [];
+    if (json['can_access'] != null && json['can_access'] is List) {
+      canAccess = List<String>.from(json['can_access']);
+    }
+    
     return UserModel(
       id: json['id'],
       name: json['name'],
@@ -85,6 +93,7 @@ class UserModel {
       userType: userTypeObj,
       roles: roles,
       permissions: permissions,
+      canAccess: canAccess,
       profilePicture: json['profile_picture'],
       profilePictureUrl: json['profile_picture_url'],
     );
@@ -105,6 +114,7 @@ class UserModel {
       'user_type': userType?.toJson(),
       'roles': roles,
       'permissions': permissions,
+      'can_access': canAccess,
     };
   }
   
@@ -122,6 +132,7 @@ class UserModel {
     UserTypeModel? userType,
     List<String>? roles,
     List<String>? permissions,
+    List<String>? canAccess,
     String? profilePicture,
     String? profilePictureUrl,
   }) {
@@ -138,6 +149,7 @@ class UserModel {
       userType: userType ?? this.userType,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
+      canAccess: canAccess ?? this.canAccess,
       profilePicture: profilePicture ?? this.profilePicture,
       profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
     );

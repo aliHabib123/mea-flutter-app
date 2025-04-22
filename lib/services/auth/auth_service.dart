@@ -177,12 +177,23 @@ class AuthService {
         files: files.isNotEmpty ? files : null,
       );
       
-      // Extract user data and token from the response
+      // Extract token, user data, and can_access array
       final token = response['access_token'];
       final userData = response['user'];
       
-      // Parse the user data with the user_type object
-      final user = UserModel.fromJson(userData);
+      // Create a merged data object that includes both user data and can_access
+      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(userData);
+      
+      // Add can_access array to the merged data if it exists in the response
+      if (response.containsKey('can_access') && response['can_access'] is List) {
+        mergedData['can_access'] = response['can_access'];
+      }
+      
+      // Parse the user data with the user_type object and can_access array
+      final user = UserModel.fromJson(mergedData);
+      
+      // Log access information for debugging
+      debugPrint('User can access: ${user.canAccess.join(', ')}');
       
       // Save token and user data
       await _saveToken(token);
@@ -213,18 +224,27 @@ class AuthService {
         data: data,
       );
       
-      // Extract token and user data
+      // Extract token, user data, and can_access array
       final token = response['access_token'];
       final userData = response['user'];
       
-      // Parse the user data with the user_type object
-      final user = UserModel.fromJson(userData);
+      // Create a merged data object that includes both user data and can_access
+      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(userData);
       
-      // Log user type information for debugging
+      // Add can_access array to the merged data if it exists in the response
+      if (response.containsKey('can_access') && response['can_access'] is List) {
+        mergedData['can_access'] = response['can_access'];
+      }
+      
+      // Parse the user data with the user_type object and can_access array
+      final user = UserModel.fromJson(mergedData);
+      
+      // Log user type and access information for debugging
       debugPrint('User type: ${user.userTypeString}');
       if (user.userType != null) {
         debugPrint('User type details: ${user.userType!.name} - ${user.userType!.description}');
       }
+      debugPrint('User can access: ${user.canAccess.join(', ')}');
       
       // Save token and user data
       await _saveToken(token);

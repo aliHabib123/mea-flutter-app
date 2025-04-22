@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 
@@ -46,70 +47,112 @@ class MEADrawer extends StatelessWidget {
 
   List<Widget> _buildMenuItems(BuildContext context) {
     // Menu items with their icons, sizes, and target routes
-    final menuItems = [
+    final allMenuItems = [
       {
         'title': 'PERSONAL SCHEDULE',
         'icon': 'calendar.png',
         'size': 40.0,
         'route': '/personal-schedule',
+        'access_key': 'personal-schedule',
       },
       {
         'title': 'MUTUAL',
         'icon': 'mutual.png',
         'size': 40.0,
         'route': '/mutual',
+        'access_key': 'mutual',
       },
       {
         'title': 'REQUEST FORM',
         'icon': 'draw.png',
         'size': 40.0,
         'route': '/request-form',
+        'access_key': 'request-form',
       },
-      {'title': 'VOTING', 'icon': 'vote.png', 'size': 50.0, 'route': '/voting'},
+      {
+        'title': 'VOTING', 
+        'icon': 'vote.png', 
+        'size': 50.0, 
+        'route': '/voting',
+        'access_key': 'voting',
+      },
       {
         'title': 'TRANSPORT COMPLAINT',
         'icon': 'transport-complaint.png',
         'size': 36.0,
         'route': '/transport-complaint',
+        'access_key': 'transport-complaint',
       },
       {
         'title': 'COMPLAINT',
         'icon': 'complaint.png',
         'size': 40.0,
         'route': '/complaint',
+        'access_key': 'complaint',
       },
       {
         'title': 'INSURANCE',
         'icon': 'insurance.png',
         'size': 40.0,
         'route': '/insurance',
+        'access_key': 'insurance',
       },
       {
         'title': 'EVENTS RESERVATION',
         'icon': 'events-reservation.png',
         'size': 38.0,
         'route': '/events-reservation',
+        'access_key': 'events-reservation',
       },
-      {'title': 'MEDIA', 'icon': 'news.png', 'size': 40.0, 'route': '/media'},
+      {
+        'title': 'MEDIA', 
+        'icon': 'news.png', 
+        'size': 40.0, 
+        'route': '/media',
+        'access_key': 'media',
+      },
       {
         'title': 'ANNUAL LEAVES',
         'icon': 'annual-leaves.png',
         'size': 40.0,
         'route': '/annual-leaves',
+        'access_key': 'annual-leaves',
       },
       {
         'title': 'ABOUT US',
         'icon': 'about-us.png',
         'size': 60.0,
         'route': '/about-us',
+        'access_key': 'about-us',
       },
       {
         'title': 'CONTACT US',
         'icon': 'contact-us.png',
         'size': 50.0,
         'route': '/contact-us',
+        'access_key': 'contact-us',
       },
     ];
+    
+    // Filter menu items based on user's canAccess permissions
+    final List<Map<String, dynamic>> menuItems = [];
+    
+    if (user != null && user!.canAccess.isNotEmpty) {
+      // Only show menu items that the user has access to
+      for (final item in allMenuItems) {
+        final String accessKey = item['access_key'] as String;
+        if (user!.canAccess.contains(accessKey)) {
+          menuItems.add(item);
+        }
+      }
+      
+      // Log which menu items are accessible
+      debugPrint('Showing ${menuItems.length} menu items out of ${allMenuItems.length}');
+    } else {
+      // If no user or no canAccess data, show all menu items
+      menuItems.addAll(allMenuItems);
+      debugPrint('No access restrictions found, showing all menu items');
+    }
 
     // Calculate number of rows needed (3 items per row)
     final int rowCount = (menuItems.length / 3).ceil();
