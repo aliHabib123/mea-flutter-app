@@ -49,19 +49,21 @@ class ApiService {
       return response.data;
     } else {
       String errorMessage = 'Unknown error occurred';
-      
+
       // Try to extract a meaningful error message
       if (response.data is Map) {
         // Check for a direct message field
         if (response.data['message'] != null) {
           errorMessage = response.data['message'].toString();
-        } 
+        }
         // Check for error field (common in 401 responses)
         else if (response.data['error'] != null) {
           errorMessage = response.data['error'].toString();
         }
         // Check for the first validation error message
-        else if (response.statusCode == 422 || response.statusCode == 400 || response.statusCode == 401) {
+        else if (response.statusCode == 422 ||
+            response.statusCode == 400 ||
+            response.statusCode == 401) {
           // Look for validation errors directly in the response
           for (var entry in response.data.entries) {
             if (entry.value is List && entry.value.isNotEmpty) {
@@ -72,9 +74,9 @@ class ApiService {
               break;
             }
           }
-          
+
           // If no message found, check if errors are nested under 'errors' key
-          if (errorMessage == 'Unknown error occurred' && 
+          if (errorMessage == 'Unknown error occurred' &&
               response.data['errors'] is Map) {
             for (var entry in response.data['errors'].entries) {
               if (entry.value is List && entry.value.isNotEmpty) {
@@ -88,7 +90,7 @@ class ApiService {
           }
         }
       }
-      
+
       throw ApiException(
         statusCode: response.statusCode ?? 0,
         message: errorMessage,
@@ -193,19 +195,21 @@ class ApiService {
     if (e.response != null) {
       // The server responded with a status code outside the 2xx range
       String errorMessage = 'Server error occurred';
-      
+
       // Try to extract a meaningful error message
       if (e.response!.data is Map) {
         // Check for a direct message field
         if (e.response!.data['message'] != null) {
           errorMessage = e.response!.data['message'].toString();
-        } 
+        }
         // Check for error field (common in 401 responses)
         else if (e.response!.data['error'] != null) {
           errorMessage = e.response!.data['error'].toString();
         }
         // Check for the first validation error message
-        else if (e.response!.statusCode == 422 || e.response!.statusCode == 400 || e.response!.statusCode == 401) {
+        else if (e.response!.statusCode == 422 ||
+            e.response!.statusCode == 400 ||
+            e.response!.statusCode == 401) {
           // Look for validation errors directly in the response
           for (var entry in e.response!.data.entries) {
             if (entry.value is List && entry.value.isNotEmpty) {
@@ -216,9 +220,9 @@ class ApiService {
               break;
             }
           }
-          
+
           // If no message found, check if errors are nested under 'errors' key
-          if (errorMessage == 'Server error occurred' && 
+          if (errorMessage == 'Server error occurred' &&
               e.response!.data['errors'] is Map) {
             for (var entry in e.response!.data['errors'].entries) {
               if (entry.value is List && entry.value.isNotEmpty) {
@@ -232,14 +236,14 @@ class ApiService {
           }
         }
       }
-      
+
       // For debugging purposes
       if (kDebugMode) {
         print(' content-type: ${e.response!.headers.map['content-type']}');
         print('Response Text:');
         print('${e.response!.data}');
       }
-      
+
       return ApiException(
         statusCode: e.response!.statusCode ?? 500,
         message: errorMessage,
