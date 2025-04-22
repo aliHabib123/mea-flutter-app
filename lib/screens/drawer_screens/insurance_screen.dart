@@ -30,14 +30,21 @@ class Insurance {
   final int id;
   final String name;
   final String phoneNumber;
+  final String? location;
 
-  Insurance({required this.id, required this.name, required this.phoneNumber});
+  Insurance({
+    required this.id,
+    required this.name,
+    required this.phoneNumber,
+    this.location,
+  });
 
   factory Insurance.fromJson(Map<String, dynamic> json) {
     return Insurance(
       id: json['id'],
       name: json['name'],
       phoneNumber: json['phone_number'],
+      location: json['location'],
     );
   }
 }
@@ -60,7 +67,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
   int? _activeCategoryId;
   int _currentPage = 1;
   int _lastPage = 1;
-  
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -94,6 +101,11 @@ class _InsuranceContentState extends State<InsuranceContent> {
     try {
       // Load categories
       final categories = await _insuranceService.getInsuranceCategories();
+      
+      // Set active category to first one if not already set
+      if (_activeCategoryId == null && categories.isNotEmpty) {
+        _activeCategoryId = categories.first.id;
+      }
 
       // Load insurances
       final data = await _insuranceService.getInsurances(
@@ -106,17 +118,19 @@ class _InsuranceContentState extends State<InsuranceContent> {
       if (data['success'] == true && data['data'] != null) {
         final List<dynamic> insurancesJson = data['data'];
         final pagination = data['pagination'] as Map<String, dynamic>?;
-        
+
         setState(() {
           _categories = categories;
-          _insurances = insurancesJson.map((json) => Insurance.fromJson(json)).toList();
+          _insurances =
+              insurancesJson.map((json) => Insurance.fromJson(json)).toList();
           _currentPage = pagination?['current_page'] ?? 1;
           _lastPage = pagination?['last_page'] ?? 1;
           _isLoading = false;
         });
       } else {
         setState(() {
-          _categories = categories; // Still set categories even if no insurances
+          _categories =
+              categories; // Still set categories even if no insurances
           _errorMessage = data['message'] ?? 'No insurances found';
           _isLoading = false;
         });
@@ -152,9 +166,11 @@ class _InsuranceContentState extends State<InsuranceContent> {
       if (data['success'] == true && data['data'] != null) {
         final List<dynamic> insurancesJson = data['data'];
         final pagination = data['pagination'] as Map<String, dynamic>?;
-        
+
         setState(() {
-          _insurances.addAll(insurancesJson.map((json) => Insurance.fromJson(json)).toList());
+          _insurances.addAll(
+            insurancesJson.map((json) => Insurance.fromJson(json)).toList(),
+          );
           _currentPage = pagination?['current_page'] ?? (_currentPage + 1);
           _lastPage = pagination?['last_page'] ?? _lastPage;
           _isLoadingMore = false;
@@ -174,14 +190,14 @@ class _InsuranceContentState extends State<InsuranceContent> {
 
   void _filterByCategory(int? categoryId) {
     if (_activeCategoryId == categoryId) return;
-    
+
     setState(() {
       _activeCategoryId = categoryId;
       _insurances = [];
       _currentPage = 1;
       _isLoading = true; // Show loading state when changing category
     });
-    
+
     _loadData();
   }
 
@@ -204,20 +220,24 @@ class _InsuranceContentState extends State<InsuranceContent> {
         child: Column(
           children: [
             // Add spacing above tabs
-            const SizedBox(height: 20),
-            
+            const SizedBox(height: 8),
+
             // Category filter tabs
             _buildCategoryFilters(),
-            
+
+            // Add spacing below tabs
+            const SizedBox(height: 16),
+
             // Insurances list
             Expanded(
-              child: _isLoading
-                  ? _buildLoadingState()
-                  : _hasError
+              child:
+                  _isLoading
+                      ? _buildLoadingState()
+                      : _hasError
                       ? _buildErrorState()
                       : _insurances.isEmpty
-                          ? _buildEmptyState()
-                          : _buildInsurancesList(),
+                      ? _buildEmptyState()
+                      : _buildInsurancesList(),
             ),
           ],
         ),
@@ -237,14 +257,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          // All category option
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
-            child: _buildCategoryChip('ALL', _activeCategoryId == null, () {
-              _filterByCategory(null);
-            }),
-          ),
-          // Other categories
+          // Categories
           ..._categories.map((category) {
             return Padding(
               padding: const EdgeInsets.symmetric(
@@ -313,9 +326,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _buildErrorState() {
@@ -338,10 +349,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
             Text(
               _errorMessage ?? 'Unknown error occurred',
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.grey[700],
-              ),
+              style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[700]),
             ),
             SizedBox(height: 24),
             ElevatedButton(
@@ -399,7 +407,18 @@ class _InsuranceContentState extends State<InsuranceContent> {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'INSURANCE COMPANY',
+                    'NAME',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'LOCATION',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -410,7 +429,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'HOTLINE',
+                    'PHONE',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -459,6 +478,16 @@ class _InsuranceContentState extends State<InsuranceContent> {
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(
+                insurance.location ?? '-',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
