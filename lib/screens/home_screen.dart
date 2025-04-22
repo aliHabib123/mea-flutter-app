@@ -5,6 +5,7 @@ import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/banner_slider.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
+import 'package:mea_mobile/widgets/crew_sales_box.dart';
 import 'package:mea_mobile/widgets/featured_offers.dart';
 import 'package:mea_mobile/widgets/featured_service_categories.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -160,8 +161,10 @@ class _HomeContentState extends State<HomeContent> {
             ),
           ),
 
-          // Additional content can be added below
-          const SizedBox(height: 40),
+          // Crew Sales Box Section
+          const SizedBox(height: 24),
+          const CrewSalesBox(),
+          // const SizedBox(height: 24),
 
           // Loyalty Points Banner
           BlueInfoBanner(
