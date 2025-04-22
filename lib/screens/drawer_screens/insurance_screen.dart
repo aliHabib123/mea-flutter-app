@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/models/insurance_category_model.dart';
+import 'package:mea_mobile/services/insurance/insurance_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,54 +50,139 @@ class InsuranceContent extends StatefulWidget {
 }
 
 class _InsuranceContentState extends State<InsuranceContent> {
-  final ApiService _apiService = ApiService();
+  final InsuranceService _insuranceService = InsuranceService();
   List<Insurance> _insurances = [];
+  List<InsuranceCategoryModel> _categories = [];
   bool _isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasError = false;
   String? _errorMessage;
+  int? _activeCategoryId;
+  int _currentPage = 1;
+  int _lastPage = 1;
+  
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _fetchInsurances();
+    _loadData();
+    _scrollController.addListener(_scrollListener);
   }
 
-  Future<void> _fetchInsurances() async {
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      _loadMoreInsurances();
+    }
+  }
+
+  Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
+      _hasError = false;
       _errorMessage = null;
     });
 
     try {
-      final data = await _apiService.get('/api/insurances');
+      // Load categories
+      final categories = await _insuranceService.getInsuranceCategories();
 
-      // Check if widget is still mounted before updating state
+      // Load insurances
+      final data = await _insuranceService.getInsurances(
+        categoryId: _activeCategoryId,
+        page: 1,
+      );
+
       if (!mounted) return;
 
-      if (data != null && data['success'] == true && data['data'] != null) {
+      if (data['success'] == true && data['data'] != null) {
         final List<dynamic> insurancesJson = data['data'];
+        final pagination = data['pagination'] as Map<String, dynamic>?;
+        
         setState(() {
-          _insurances =
-              insurancesJson.map((json) => Insurance.fromJson(json)).toList();
+          _categories = categories;
+          _insurances = insurancesJson.map((json) => Insurance.fromJson(json)).toList();
+          _currentPage = pagination?['current_page'] ?? 1;
+          _lastPage = pagination?['last_page'] ?? 1;
           _isLoading = false;
         });
       } else {
         setState(() {
-          _errorMessage =
-              data != null && data['message'] != null
-                  ? data['message']
-                  : 'No insurances found';
+          _categories = categories; // Still set categories even if no insurances
+          _errorMessage = data['message'] ?? 'No insurances found';
           _isLoading = false;
         });
       }
     } catch (e) {
-      // Check if widget is still mounted before updating state
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Error: ${e.toString()}';
+        _hasError = true;
+        _errorMessage = e.toString();
         _isLoading = false;
       });
     }
+  }
+
+  Future<void> _loadMoreInsurances() async {
+    if (_isLoadingMore || _currentPage >= _lastPage) {
+      return;
+    }
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    try {
+      final data = await _insuranceService.getInsurances(
+        categoryId: _activeCategoryId,
+        page: _currentPage + 1,
+      );
+
+      if (!mounted) return;
+
+      if (data['success'] == true && data['data'] != null) {
+        final List<dynamic> insurancesJson = data['data'];
+        final pagination = data['pagination'] as Map<String, dynamic>?;
+        
+        setState(() {
+          _insurances.addAll(insurancesJson.map((json) => Insurance.fromJson(json)).toList());
+          _currentPage = pagination?['current_page'] ?? (_currentPage + 1);
+          _lastPage = pagination?['last_page'] ?? _lastPage;
+          _isLoadingMore = false;
+        });
+      } else {
+        setState(() {
+          _isLoadingMore = false;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingMore = false;
+      });
+    }
+  }
+
+  void _filterByCategory(int? categoryId) {
+    if (_activeCategoryId == categoryId) return;
+    
+    setState(() {
+      _activeCategoryId = categoryId;
+      _insurances = [];
+      _currentPage = 1;
+      _isLoading = true; // Show loading state when changing category
+    });
+    
+    _loadData();
   }
 
   void _callInsurance(String phoneNumber) async {
@@ -114,48 +200,189 @@ class _InsuranceContentState extends State<InsuranceContent> {
     return Container(
       color: Colors.white,
       child: RefreshIndicator(
-        onRefresh: _fetchInsurances,
-        child: _buildContent(),
+        onRefresh: _loadData,
+        child: Column(
+          children: [
+            // Add spacing above tabs
+            const SizedBox(height: 20),
+            
+            // Category filter tabs
+            _buildCategoryFilters(),
+            
+            // Insurances list
+            Expanded(
+              child: _isLoading
+                  ? _buildLoadingState()
+                  : _hasError
+                      ? _buildErrorState()
+                      : _insurances.isEmpty
+                          ? _buildEmptyState()
+                          : _buildInsurancesList(),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildContent() {
-    if (_isLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32.0),
-          child: CircularProgressIndicator(),
-        ),
-      );
+  Widget _buildCategoryFilters() {
+    // Show skeleton loading when categories are loading
+    if (_isLoading && _categories.isEmpty) {
+      return _buildCategorySkeleton();
     }
 
-    if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32.0),
+    return Container(
+      height: 36, // Container height for vertical space
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          // All category option
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+            child: _buildCategoryChip('ALL', _activeCategoryId == null, () {
+              _filterByCategory(null);
+            }),
+          ),
+          // Other categories
+          ..._categories.map((category) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 4.0,
+                vertical: 4.0,
+              ),
+              child: _buildCategoryChip(
+                category.name.toUpperCase(),
+                _activeCategoryId == category.id,
+                () => _filterByCategory(category.id),
+              ),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryChip(String label, bool isSelected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 28,
+        margin: const EdgeInsets.symmetric(vertical: 0),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        decoration: BoxDecoration(
+          color: isSelected ? AppTheme.meaGreen : Colors.grey[200],
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
           child: Text(
-            _errorMessage!,
-            style: GoogleFonts.poppins(fontSize: 16, color: Colors.red),
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Colors.black87,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+            ),
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
 
-    if (_insurances.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32.0),
-          child: Text(
-            'No insurance providers found.',
-            style: GoogleFonts.poppins(fontSize: 16),
-            textAlign: TextAlign.center,
+  Widget _buildCategorySkeleton() {
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: List.generate(
+          5,
+          (index) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+            child: Container(
+              width: 80,
+              height: 28,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
 
+  Widget _buildLoadingState() {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, color: Colors.red, size: 48),
+            SizedBox(height: 16),
+            Text(
+              'Error loading insurances',
+              style: GoogleFonts.poppins(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              _errorMessage ?? 'Unknown error occurred',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+            SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _loadData,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.meaRed,
+                foregroundColor: Colors.white,
+              ),
+              child: Text('Try Again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.info_outline, color: Colors.blue, size: 48),
+            SizedBox(height: 16),
+            Text(
+              'No insurances found',
+              style: GoogleFonts.poppins(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInsurancesList() {
     return SingleChildScrollView(
+      controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         children: [
@@ -201,6 +428,13 @@ class _InsuranceContentState extends State<InsuranceContent> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1.0),
               child: _buildInsuranceRow(insurance),
+            ),
+
+          // Loading more indicator
+          if (_isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Center(child: CircularProgressIndicator()),
             ),
 
           // Bottom padding
