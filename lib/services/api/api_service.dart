@@ -56,12 +56,19 @@ class ApiService {
         if (response.data['message'] != null) {
           errorMessage = response.data['message'].toString();
         } 
+        // Check for error field (common in 401 responses)
+        else if (response.data['error'] != null) {
+          errorMessage = response.data['error'].toString();
+        }
         // Check for the first validation error message
-        else if (response.statusCode == 422 || response.statusCode == 400) {
+        else if (response.statusCode == 422 || response.statusCode == 400 || response.statusCode == 401) {
           // Look for validation errors directly in the response
           for (var entry in response.data.entries) {
             if (entry.value is List && entry.value.isNotEmpty) {
               errorMessage = entry.value.first.toString();
+              break;
+            } else if (entry.value is String) {
+              errorMessage = entry.value.toString();
               break;
             }
           }
@@ -72,6 +79,9 @@ class ApiService {
             for (var entry in response.data['errors'].entries) {
               if (entry.value is List && entry.value.isNotEmpty) {
                 errorMessage = entry.value.first.toString();
+                break;
+              } else if (entry.value is String) {
+                errorMessage = entry.value.toString();
                 break;
               }
             }
@@ -190,12 +200,19 @@ class ApiService {
         if (e.response!.data['message'] != null) {
           errorMessage = e.response!.data['message'].toString();
         } 
+        // Check for error field (common in 401 responses)
+        else if (e.response!.data['error'] != null) {
+          errorMessage = e.response!.data['error'].toString();
+        }
         // Check for the first validation error message
-        else if (e.response!.statusCode == 422 || e.response!.statusCode == 400) {
+        else if (e.response!.statusCode == 422 || e.response!.statusCode == 400 || e.response!.statusCode == 401) {
           // Look for validation errors directly in the response
           for (var entry in e.response!.data.entries) {
             if (entry.value is List && entry.value.isNotEmpty) {
               errorMessage = entry.value.first.toString();
+              break;
+            } else if (entry.value is String) {
+              errorMessage = entry.value.toString();
               break;
             }
           }
@@ -206,6 +223,9 @@ class ApiService {
             for (var entry in e.response!.data['errors'].entries) {
               if (entry.value is List && entry.value.isNotEmpty) {
                 errorMessage = entry.value.first.toString();
+                break;
+              } else if (entry.value is String) {
+                errorMessage = entry.value.toString();
                 break;
               }
             }
