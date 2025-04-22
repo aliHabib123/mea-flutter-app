@@ -107,10 +107,10 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
         _hasError['title'] = false;
       }
       
-      // Blood Type validation
+      // Blood Type validation (now optional)
       if (_selectedBloodType == null) {
-        _hasError['bloodType'] = true;
-        isValid = false;
+        // No validation error for missing blood type
+        _hasError['bloodType'] = false;
       } else {
         _hasError['bloodType'] = false;
       }
@@ -123,10 +123,10 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
         _hasError['gender'] = false;
       }
       
-      // Profile Picture validation
+      // Profile Picture validation (now optional)
       if (_profilePicturePath == null) {
-        _hasError['profilePicture'] = true;
-        isValid = false;
+        // No validation error for missing profile picture
+        _hasError['profilePicture'] = false;
       } else {
         _hasError['profilePicture'] = false;
       }
@@ -246,8 +246,8 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
                                     Expanded(
                                       child: _buildTextField(
                                         controller: _staffNoController,
-                                        label: 'Employee ID',
-                                        isRequired: true,
+                                        label: 'Staff No',
+                                        isRequired: false,
                                       ),
                                     ),
                                     const SizedBox(width: 10),
@@ -301,7 +301,7 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
                                                   child: Text(
                                                     _profilePictureFile != null
                                                         ? 'Change'
-                                                        : '*Profile Picture',
+                                                        : 'Profile Picture',
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 14,
                                                       color: Colors.white70,
@@ -360,7 +360,7 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
                                     // Blood Type dropdown
                                     Expanded(
                                       child: CustomDropdown<Map<String, String>>(
-                                        hint: '*Blood Type',
+                                        hint: 'Blood Type',
                                         value: _selectedBloodType,
                                         items: [
                                           {'display': 'A Positive', 'value': 'A+'},
