@@ -5,6 +5,7 @@ import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:shimmer/shimmer.dart';
 
 class FeaturedServiceCategories extends StatefulWidget {
   // Optional callback for when a category is tapped
@@ -354,7 +355,7 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Circular image
+          // Circular image with shimmer effect during loading
           Container(
             width: 75,
             height: 75,
@@ -363,15 +364,39 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
               border: Border.all(color: Colors.grey[300]!, width: 1),
             ),
             child: ClipOval(
-              child: Image.network(
-                category.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[200],
-                    child: const Icon(Icons.category, color: Colors.grey),
-                  );
-                },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Shimmer background that shows while image is loading
+                  Shimmer.fromColors(
+                    baseColor: Colors.grey.shade300,
+                    highlightColor: Colors.grey.shade100,
+                    child: Container(color: Colors.white),
+                  ),
+                  // Actual image that fades in when loaded
+                  Image.network(
+                    category.imageUrl,
+                    fit: BoxFit.cover,
+                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      if (wasSynchronouslyLoaded || frame != null) {
+                        return AnimatedOpacity(
+                          opacity: 1.0,
+                          duration: const Duration(milliseconds: 500),
+                          curve: Curves.easeOut,
+                          child: child,
+                        );
+                      } else {
+                        return Container();
+                      }
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.grey[200],
+                        child: const Icon(Icons.category, color: Colors.grey),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),

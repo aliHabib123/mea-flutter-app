@@ -5,6 +5,7 @@ import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:shimmer/shimmer.dart';
 
 class FeaturedOffers extends StatefulWidget {
   final Function(int offerId)? onOfferTap;
@@ -467,21 +468,45 @@ class _FeaturedOffersState extends State<FeaturedOffers>
         child: Stack(
           clipBehavior: Clip.none, // Allow children to overflow
           children: [
-            // Offer image
+            // Offer image with shimmer effect during loading
             Positioned.fill(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(
-                  offer.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Center(
-                        child: Icon(Icons.image_not_supported, size: 50),
-                      ),
-                    );
-                  },
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Shimmer background that shows while image is loading
+                    Shimmer.fromColors(
+                      baseColor: Colors.grey.shade300,
+                      highlightColor: Colors.grey.shade100,
+                      child: Container(color: Colors.white),
+                    ),
+                    // Actual image that fades in when loaded
+                    Image.network(
+                      offer.imageUrl,
+                      fit: BoxFit.cover,
+                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                        if (wasSynchronouslyLoaded || frame != null) {
+                          return AnimatedOpacity(
+                            opacity: 1.0,
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.easeOut,
+                            child: child,
+                          );
+                        } else {
+                          return Container();
+                        }
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.grey[200],
+                          child: const Center(
+                            child: Icon(Icons.image_not_supported, size: 50),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -517,7 +542,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                 ),
               ),
 
-            // Company logo on top right, half outside
+            // Company logo on top right, half outside with shimmer effect
             if (offer.companyLogoUrl.isNotEmpty)
               Positioned(
                 top: -15, // Adjusted to move logo lower
@@ -525,16 +550,41 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                 child: SizedBox(
                   width: 60, // Smaller width to match skeleton
                   height: 60, // Smaller height, keeping it square
-                  child: Image.network(
-                    offer.companyLogoUrl,
-                    fit:
-                        BoxFit
-                            .cover, // Changed to cover to ensure image fills the space
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Center(
-                        child: Icon(Icons.business, size: 36),
-                      );
-                    },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // Shimmer background that shows while logo is loading
+                        Shimmer.fromColors(
+                          baseColor: Colors.grey.shade300,
+                          highlightColor: Colors.grey.shade100,
+                          child: Container(color: Colors.white),
+                        ),
+                        // Actual logo that fades in when loaded
+                        Image.network(
+                          offer.companyLogoUrl,
+                          fit: BoxFit.cover,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            if (wasSynchronouslyLoaded || frame != null) {
+                              return AnimatedOpacity(
+                                opacity: 1.0,
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.easeOut,
+                                child: child,
+                              );
+                            } else {
+                              return Container();
+                            }
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Center(
+                              child: Icon(Icons.business, size: 36),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

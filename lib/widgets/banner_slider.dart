@@ -144,19 +144,32 @@ class _BannerSliderState extends State<BannerSlider> {
         child: Stack(
           fit: StackFit.expand, // Ensure the stack fills its container
           children: [
-            // Image
-            FadeInImage.memoryNetwork(
-              placeholder: kTransparentImage,
-              image: banner.imageUrl,
-              fit: BoxFit.cover,
-              imageErrorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: Colors.grey.shade200,
-                  child: const Center(
-                    child: Icon(Icons.image_not_supported, size: 50),
-                  ),
-                );
-              },
+            // Image with shimmer effect during loading
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                // Shimmer background that shows while image is loading
+                Shimmer.fromColors(
+                  baseColor: Colors.grey.shade300,
+                  highlightColor: Colors.grey.shade100,
+                  child: Container(color: Colors.white),
+                ),
+                // Actual image that fades in when loaded
+                FadeInImage.memoryNetwork(
+                  placeholder: kTransparentImage,
+                  image: banner.imageUrl,
+                  fit: BoxFit.cover,
+                  fadeInDuration: const Duration(milliseconds: 500),
+                  imageErrorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey.shade200,
+                      child: const Center(
+                        child: Icon(Icons.image_not_supported, size: 50),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
 
             // No gradient overlay
