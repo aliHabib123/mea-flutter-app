@@ -4,6 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
+import 'package:mea_mobile/screens/signup/pilot_signup_screen.dart';
+import 'package:mea_mobile/screens/signup/organization1_signup_screen.dart';
+import 'package:mea_mobile/screens/signup/organization2_signup_screen.dart';
+import 'package:mea_mobile/screens/signup/organization3_signup_screen.dart';
+import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 
 class SignUpTypeScreen extends StatelessWidget {
   const SignUpTypeScreen({super.key});
@@ -62,9 +67,9 @@ class SignUpTypeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 10),
-                    
+
                     // Have an account? Sign in text
                     RichText(
                       text: TextSpan(
@@ -82,11 +87,15 @@ class SignUpTypeScreen extends StatelessWidget {
                               color: AppTheme.meaRed,
                               decoration: TextDecoration.underline,
                             ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                // Navigate to sign in screen
-                                Navigator.pushReplacementNamed(context, '/signin');
-                              },
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () {
+                                    // Navigate to sign in screen
+                                    Navigator.pushReplacementNamed(
+                                      context,
+                                      '/signin',
+                                    );
+                                  },
                           ),
                         ],
                       ),
@@ -124,9 +133,11 @@ class SignUpTypeScreen extends StatelessWidget {
                           'PILOT',
                           AppAssets.pilotIcon,
                           () {
-                            // Will be implemented later
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Coming soon')),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const PilotSignUpScreen(),
+                              ),
                             );
                           },
                         ),
@@ -137,9 +148,26 @@ class SignUpTypeScreen extends StatelessWidget {
                           'ORGANIZATION 1',
                           AppAssets.cabinCrewIcon,
                           () {
-                            // Will be implemented later
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Coming soon')),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const Organization1SignUpScreen(),
+                              ),
+                            );
+                          },
+                        ),
+
+                        // Organization 3 option
+                        _buildUserTypeCard(
+                          context,
+                          'ORGANIZATION 2',
+                          AppAssets.pilotIcon,
+                          () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const Organization2SignUpScreen(),
+                              ),
                             );
                           },
                         ),
@@ -148,24 +176,13 @@ class SignUpTypeScreen extends StatelessWidget {
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 3',
-                          AppAssets.pilotIcon,
-                          () {
-                            // Will be implemented later
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Coming soon')),
-                            );
-                          },
-                        ),
-
-                        // Orga 3 option
-                        _buildUserTypeCard(
-                          context,
-                          'ORGA 3',
                           AppAssets.cabinCrewIcon,
                           () {
-                            // Will be implemented later
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Coming soon')),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const Organization3SignUpScreen(),
+                              ),
                             );
                           },
                         ),
@@ -176,9 +193,11 @@ class SignUpTypeScreen extends StatelessWidget {
                           'OTHERS',
                           AppAssets.pilotIcon,
                           () {
-                            // Will be implemented later
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Coming soon')),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const OthersSignUpScreen(),
+                              ),
                             );
                           },
                         ),
