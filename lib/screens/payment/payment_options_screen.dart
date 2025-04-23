@@ -34,28 +34,6 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
     super.initState();
   }
 
-  // This method will be called when the payment is completed
-  void _checkPaymentStatus() async {
-    // In a real app, you would implement polling to check payment status
-    // For now, we'll simulate a successful payment after 5 seconds
-
-    if (!mounted) return;
-
-    // Show loading dialog
-    LoadingDialog.show(context, message: 'Checking payment status...');
-
-    // Simulate checking payment status
-    await Future.delayed(const Duration(seconds: 5));
-
-    if (!mounted) return;
-
-    // Close loading dialog
-    Navigator.of(context, rootNavigator: true).pop();
-
-    // Process registration (assuming payment was successful)
-    _onPaymentSuccess();
-  }
-
   void _onPaymentSuccess() {
     // Process registration after successful payment
     _processRegistration();
@@ -245,89 +223,157 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
           child: Column(
             children: [
               // USD Option
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedCurrency = 'USD';
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color:
-                        _selectedCurrency == 'USD'
-                            ? AppTheme.meaRed.withAlpha(76)
-                            : Colors.transparent,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(10),
-                      topRight: Radius.circular(10),
-                    ),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(10),
+                    topRight: Radius.circular(10),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'USD',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
+                  onTap: () {
+                    setState(() {
+                      _selectedCurrency = 'USD';
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: _selectedCurrency == 'USD'
+                          ? Colors.white.withAlpha((0.08 * 255).toInt())
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: _selectedCurrency == 'USD'
+                            ? AppTheme.meaRed
+                            : Colors.white30,
+                        width: _selectedCurrency == 'USD' ? 2.5 : 1.0,
                       ),
-                      Text(
-                        '\$100.00',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                      boxShadow: _selectedCurrency == 'USD'
+                          ? [
+                              BoxShadow(
+                                color: AppTheme.meaRed.withAlpha((0.18 * 255).toInt()),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : [],
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(10),
+                        topRight: Radius.circular(10),
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              _selectedCurrency == 'USD'
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              color: _selectedCurrency == 'USD'
+                                  ? AppTheme.meaRed
+                                  : Colors.white54,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              'USD',
+                              style: GoogleFonts.poppins(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '24100.00',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-
               Divider(height: 1, color: Colors.white30),
-
               // LBP Option
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedCurrency = 'LBP';
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color:
-                        _selectedCurrency == 'LBP'
-                            ? AppTheme.meaRed.withAlpha(76)
-                            : Colors.transparent,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(10),
-                      bottomRight: Radius.circular(10),
-                    ),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(10),
+                    bottomRight: Radius.circular(10),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'LBP',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
+                  onTap: () {
+                    setState(() {
+                      _selectedCurrency = 'LBP';
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: _selectedCurrency == 'LBP'
+                          ? Colors.white.withAlpha((0.08 * 255).toInt())
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: _selectedCurrency == 'LBP'
+                            ? AppTheme.meaRed
+                            : Colors.white30,
+                        width: _selectedCurrency == 'LBP' ? 2.5 : 1.0,
                       ),
-                      Text(
-                        '5,000.00 LBP',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                      boxShadow: _selectedCurrency == 'LBP'
+                          ? [
+                              BoxShadow(
+                                color: AppTheme.meaRed.withAlpha((0.18 * 255).toInt()),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : [],
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(10),
+                        bottomRight: Radius.circular(10),
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              _selectedCurrency == 'LBP'
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              color: _selectedCurrency == 'LBP'
+                                  ? AppTheme.meaRed
+                                  : Colors.white54,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              'LBP',
+                              style: GoogleFonts.poppins(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '5,000.00 LBP',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
