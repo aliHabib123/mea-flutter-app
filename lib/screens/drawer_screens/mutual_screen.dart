@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:another_flushbar/flushbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
@@ -99,9 +100,12 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
 
       final dateStr =
           "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
-      final timeStr = _flightTime != null
-          ? _flightTime!.hour.toString().padLeft(2, '0') + ':' + _flightTime!.minute.toString().padLeft(2, '0')
-          : '';
+      final timeStr =
+          _flightTime != null
+              ? _flightTime!.hour.toString().padLeft(2, '0') +
+                  ':' +
+                  _flightTime!.minute.toString().padLeft(2, '0')
+              : '';
 
       final fields = {
         'flight_date': dateStr,
@@ -119,10 +123,22 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
         files: files,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mutual created successfully!')),
-      );
-      Navigator.of(context).pop(true);
+      // ignore: use_build_context_synchronously
+      Flushbar(
+        message: 'Mutual created successfully!',
+        backgroundColor: AppTheme.meaGreen,
+        duration: const Duration(milliseconds: 700),
+        flushbarPosition: FlushbarPosition.TOP,
+        margin: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(8),
+        icon: const Icon(Icons.check_circle, color: Colors.white),
+        messageColor: Colors.white,
+        onStatusChanged: (status) {
+          if (status == FlushbarStatus.DISMISSED) {
+            Navigator.of(context).pop(true);
+          }
+        },
+      ).show(context);
     } catch (e) {
       ScaffoldMessenger.of(
         context,
@@ -249,7 +265,8 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                   ),
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.done,
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator:
+                      (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 18),
                 // Image
@@ -325,6 +342,7 @@ class MutualItem {
   final String flightNo;
   final String description;
   final String? imageUrl;
+  final String? phone;
 
   MutualItem({
     required this.name,
@@ -335,6 +353,7 @@ class MutualItem {
     required this.flightNo,
     required this.description,
     this.imageUrl,
+    this.phone,
   });
 }
 
@@ -372,6 +391,7 @@ class _MutualContentState extends State<MutualContent> {
             flightNo: item['flight_number'] ?? '',
             description: item['description'] ?? '',
             imageUrl: item['image'],
+            phone: item['phone'],
           ),
         )
         .toList();
@@ -384,31 +404,40 @@ class _MutualContentState extends State<MutualContent> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.add),
-                label: const Text('Create Mutual'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.meaBlue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  textStyle: GoogleFonts.poppins(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const CreateMutualScreen(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ElevatedButton.icon(
+                  // icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Create Mutual'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.meaRed,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 5,
+                      horizontal: 10,
                     ),
-                  );
-                  setState(() {}); // Refresh list after possible creation
-                },
-              ),
+                    textStyle: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    minimumSize: const Size(0, 30),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const CreateMutualScreen(),
+                      ),
+                    );
+                    setState(() {}); // Refresh list after possible creation
+                  },
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -450,6 +479,19 @@ class _MutualContentState extends State<MutualContent> {
     );
   }
 
+  String _mapUserType(String userType) {
+    switch (userType.toLowerCase()) {
+      case 'cabin-crew':
+        return 'Cabin Crew';
+      case 'ilm':
+        return 'ILM';
+      case 'supervisor':
+        return 'Supervisor';
+      default:
+        return userType;
+    }
+  }
+
   Widget _buildMutualCard(int index, MutualItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
@@ -489,7 +531,7 @@ class _MutualContentState extends State<MutualContent> {
                 const SizedBox(height: 8),
 
                 // Title row
-                _buildInfoRow('TITLE', item.title),
+                _buildInfoRow('TITLE', _mapUserType(item.title)),
                 const SizedBox(height: 8),
 
                 // Date row
@@ -514,7 +556,7 @@ class _MutualContentState extends State<MutualContent> {
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        _launchWhatsApp('971527237615');
+                        _launchWhatsApp(item.phone!);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.meaGreen,
