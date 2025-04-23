@@ -110,25 +110,12 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
     });
 
     try {
-      // Generate random external ID
-      final random = Random();
-      final externalId = 100000 + random.nextInt(900000);
-
-      // Set amount based on selected currency
-      final amount = _selectedCurrency == 'USD' ? 100.00 : 5000.00;
-
       // Prepare payment request
       final Map<String, dynamic> paymentData = {
-        "amount": amount,
+        "name": widget.userData['name'],
+        "phone": widget.userData['mobile'],
+        "email": widget.userData['email'],
         "currency": _selectedCurrency,
-        "invoice": "Payment for MEA Cabin Crew Registration",
-        "externalId": externalId,
-        "successCallbackUrl":
-            "${ApiConstants.baseUrl}/api/whish-pay/success-callback",
-        "failureCallbackUrl":
-            "${ApiConstants.baseUrl}/api/whish-pay/failure-callback",
-        "successRedirectUrl": "${ApiConstants.baseUrl}/payment-success",
-        "failureRedirectUrl": "${ApiConstants.baseUrl}/payment-failure",
       };
 
       debugPrint('Payment request: ${jsonEncode(paymentData)}');
@@ -239,28 +226,22 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: _selectedCurrency == 'USD'
-                          ? Colors.white.withAlpha((0.08 * 255).toInt())
-                          : Colors.transparent,
+                      color:
+                          _selectedCurrency == 'USD'
+                              ? const Color(0xFFEFEFEF)
+                              : Colors.white,
                       border: Border.all(
-                        color: _selectedCurrency == 'USD'
-                            ? AppTheme.meaRed
-                            : Colors.white30,
-                        width: _selectedCurrency == 'USD' ? 2.5 : 1.0,
+                        color: Colors.grey.shade300,
+                        width: 1.0,
                       ),
-                      boxShadow: _selectedCurrency == 'USD'
-                          ? [
-                              BoxShadow(
-                                color: AppTheme.meaRed.withAlpha((0.18 * 255).toInt()),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : [],
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(10),
-                        topRight: Radius.circular(10),
-                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -271,17 +252,15 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                               _selectedCurrency == 'USD'
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_unchecked,
-                              color: _selectedCurrency == 'USD'
-                                  ? AppTheme.meaRed
-                                  : Colors.white54,
+                              color: Colors.black,
                             ),
                             const SizedBox(width: 12),
                             Text(
                               'USD',
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                color: Colors.black,
                               ),
                             ),
                           ],
@@ -289,9 +268,9 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                         Text(
                           '24100.00',
                           style: GoogleFonts.poppins(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Colors.black,
                           ),
                         ),
                       ],
@@ -304,10 +283,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(10),
-                    bottomRight: Radius.circular(10),
-                  ),
+                  borderRadius: BorderRadius.zero,
                   onTap: () {
                     setState(() {
                       _selectedCurrency = 'LBP';
@@ -317,28 +293,22 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: _selectedCurrency == 'LBP'
-                          ? Colors.white.withAlpha((0.08 * 255).toInt())
-                          : Colors.transparent,
+                      color:
+                          _selectedCurrency == 'LBP'
+                              ? const Color(0xFFEFEFEF)
+                              : Colors.white,
                       border: Border.all(
-                        color: _selectedCurrency == 'LBP'
-                            ? AppTheme.meaRed
-                            : Colors.white30,
-                        width: _selectedCurrency == 'LBP' ? 2.5 : 1.0,
+                        color: Colors.grey.shade300,
+                        width: 1.0,
                       ),
-                      boxShadow: _selectedCurrency == 'LBP'
-                          ? [
-                              BoxShadow(
-                                color: AppTheme.meaRed.withAlpha((0.18 * 255).toInt()),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : [],
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(10),
-                        bottomRight: Radius.circular(10),
-                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -349,17 +319,15 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                               _selectedCurrency == 'LBP'
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_unchecked,
-                              color: _selectedCurrency == 'LBP'
-                                  ? AppTheme.meaRed
-                                  : Colors.white54,
+                              color: Colors.black,
                             ),
                             const SizedBox(width: 12),
                             Text(
                               'LBP',
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                color: Colors.black,
                               ),
                             ),
                           ],
@@ -367,9 +335,9 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                         Text(
                           '5,000.00 LBP',
                           style: GoogleFonts.poppins(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Colors.black,
                           ),
                         ),
                       ],

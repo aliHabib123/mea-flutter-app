@@ -81,16 +81,16 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       {'display': 'Supervisor', 'value': 'supervisor'},
       {'display': 'ILM', 'value': 'ilm'},
     ];
-    
+
     for (var option in titleOptions) {
       if (option['value'] == value) {
         return option;
       }
     }
-    
+
     return null;
   }
-  
+
   // We don't need the helper methods for blood type and gender
   // since we're using the Map<String, String> directly in the dropdowns
 
@@ -105,7 +105,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       } else {
         _hasError['title'] = false;
       }
-      
+
       // Blood Type validation
       if (_selectedBloodType == null) {
         _hasError['bloodType'] = true;
@@ -113,7 +113,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       } else {
         _hasError['bloodType'] = false;
       }
-      
+
       // Gender validation
       if (_selectedGender == null) {
         _hasError['gender'] = true;
@@ -121,7 +121,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       } else {
         _hasError['gender'] = false;
       }
-      
+
       // Profile Picture validation
       if (_profilePicturePath == null) {
         _hasError['profilePicture'] = true;
@@ -129,7 +129,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       } else {
         _hasError['profilePicture'] = false;
       }
-      
+
       if (!_hasSignature) {
         _hasError['signature'] = true;
         isValid = false;
@@ -137,7 +137,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         _hasError['signature'] = false;
       }
     });
-    
+
     return isValid;
   }
 
@@ -201,9 +201,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                               ),
                             ],
                           ),
-                          
+
                           const SizedBox(height: 10),
-                          
+
                           // Have an account? Sign in text
                           RichText(
                             text: TextSpan(
@@ -221,11 +221,15 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     color: AppTheme.meaRed,
                                     decoration: TextDecoration.underline,
                                   ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () {
-                                      // Navigate to sign in screen
-                                      Navigator.pushReplacementNamed(context, '/signin');
-                                    },
+                                  recognizer:
+                                      TapGestureRecognizer()
+                                        ..onTap = () {
+                                          // Navigate to sign in screen
+                                          Navigator.pushReplacementNamed(
+                                            context,
+                                            '/signin',
+                                          );
+                                        },
                                 ),
                               ],
                             ),
@@ -334,22 +338,37 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Title dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
                                         hint: '*Title',
-                                        value: _titleController.text.isEmpty
-                                            ? null
-                                            : _getTitleMap(_titleController.text),
+                                        value:
+                                            _titleController.text.isEmpty
+                                                ? null
+                                                : _getTitleMap(
+                                                  _titleController.text,
+                                                ),
                                         items: [
-                                          {'display': 'Cabin Crew', 'value': 'cabin-crew'},
-                                          {'display': 'Supervisor', 'value': 'supervisor'},
+                                          {
+                                            'display': 'Cabin Crew',
+                                            'value': 'cabin-crew',
+                                          },
+                                          {
+                                            'display': 'Supervisor',
+                                            'value': 'supervisor',
+                                          },
                                           {'display': 'ILM', 'value': 'ilm'},
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item['display']!,
+                                        itemAsString:
+                                            (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
-                                            _titleController.text = value != null ? value['value']! : '';
+                                            _titleController.text =
+                                                value != null
+                                                    ? value['value']!
+                                                    : '';
                                             _hasError['title'] = value == null;
                                           });
                                         },
@@ -358,23 +377,26 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
                                         hint: '*Blood Type',
                                         value: _selectedBloodType,
                                         items: [
-                                          {'display': 'A Positive', 'value': 'A+'},
-                                          {'display': 'A Negative', 'value': 'A-'},
-                                          {'display': 'B Positive', 'value': 'B+'},
-                                          {'display': 'B Negative', 'value': 'B-'},
-                                          {'display': 'AB Positive', 'value': 'AB+'},
-                                          {'display': 'AB Negative', 'value': 'AB-'},
-                                          {'display': 'O Positive', 'value': 'O+'},
-                                          {'display': 'O Negative', 'value': 'O-'},
+                                          {'display': 'A+', 'value': 'A+'},
+                                          {'display': 'A-', 'value': 'A-'},
+                                          {'display': 'B+', 'value': 'B+'},
+                                          {'display': 'B-', 'value': 'B-'},
+                                          {'display': 'AB+', 'value': 'AB+'},
+                                          {'display': 'AB-', 'value': 'AB-'},
+                                          {'display': 'O+', 'value': 'O+'},
+                                          {'display': 'O-', 'value': 'O-'},
                                         ],
                                         hasError:
                                             _hasError['bloodType'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item['display']!,
+                                        itemAsString:
+                                            (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedBloodType = value;
@@ -394,17 +416,26 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   children: [
                                     // Gender dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
                                         hint: '*Gender',
                                         value: _selectedGender,
                                         items: [
                                           {'display': 'Male', 'value': 'male'},
-                                          {'display': 'Female', 'value': 'female'},
-                                          {'display': 'Other', 'value': 'other'},
+                                          {
+                                            'display': 'Female',
+                                            'value': 'female',
+                                          },
+                                          {
+                                            'display': 'Other',
+                                            'value': 'other',
+                                          },
                                         ],
                                         hasError: _hasError['gender'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item['display']!,
+                                        itemAsString:
+                                            (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedGender = value;
@@ -519,7 +550,6 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Username field removed as requested
-
                                 const SizedBox(height: 8),
 
                                 // Password
@@ -529,10 +559,13 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                   isRequired: true,
                                   confirmPasswordController: null,
                                 ),
-                                
+
                                 // Password requirements hint
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4, left: 8),
+                                  padding: const EdgeInsets.only(
+                                    top: 4,
+                                    left: 8,
+                                  ),
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
@@ -549,7 +582,8 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                 const SizedBox(height: 30),
 
                                 // Display validation errors if any
-                                if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                                if (_validationErrors != null &&
+                                    _validationErrors!.isNotEmpty)
                                   ValidationErrorDisplay(
                                     errors: _validationErrors!,
                                     onDismiss: () {
@@ -558,7 +592,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                       });
                                     },
                                   ),
-                                
+
                                 // Register Button
                                 SizedBox(
                                   width: double.infinity,
@@ -610,25 +644,23 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
 
     // Validate form fields
     final formValid = _formKey.currentState!.validate();
-    
+
     // Validate dropdowns
     final dropdownsValid = _validateDropdowns();
-    
+
     // Return if any validation fails
     if (!formValid || !dropdownsValid) {
       return;
     }
 
     // Show loading dialog while preparing data
-    LoadingDialog.show(
-      context,
-      message: 'Preparing registration data...',
-    );
+    LoadingDialog.show(context, message: 'Preparing registration data...');
 
     try {
       // Convert profile picture to Uint8List
-      final Uint8List profilePictureBytes = await _profilePictureFile!.readAsBytes();
-      
+      final Uint8List profilePictureBytes =
+          await _profilePictureFile!.readAsBytes();
+
       // Prepare user data to be saved
       final Map<String, dynamic> userData = {
         'name': _fullNameController.text,
@@ -643,24 +675,25 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         'bloodType': _selectedBloodType?['value'],
         'title': _titleController.text,
       };
-      
+
       // Close loading dialog
       LoadingDialog.hide(context);
-      
+
       // Navigate to payment options screen
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PaymentOptionsScreen(
-            userData: userData,
-            userType: 'cabin_crew',
-          ),
+          builder:
+              (context) => PaymentOptionsScreen(
+                userData: userData,
+                userType: userData['title'] ?? 'other',
+              ),
         ),
       );
     } catch (e) {
       // Close loading dialog
       LoadingDialog.hide(context);
-      
+
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -702,9 +735,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
           (context) => AlertDialog(
             backgroundColor: Colors.white,
             titlePadding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
@@ -712,16 +743,15 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                 children: [
                   Text(
                     'Draw Your Signature',
-                    style: GoogleFonts.poppins(color: Colors.black, fontSize: 18),
+                    style: GoogleFonts.poppins(
+                      color: Colors.black,
+                      fontSize: 18,
+                    ),
                     textAlign: TextAlign.left,
                   ),
                   InkWell(
                     onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.close,
-                      color: AppTheme.meaRed,
-                      size: 24,
-                    ),
+                    child: Icon(Icons.close, color: AppTheme.meaRed, size: 24),
                   ),
                 ],
               ),
@@ -846,7 +876,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       ),
     );
   }
-  
+
   // Special field for password with additional validation
   Widget _buildPasswordField({
     required TextEditingController controller,
@@ -856,13 +886,14 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   }) {
     final fieldKey = label.toLowerCase().replaceAll(' ', '_');
     final isConfirmPassword = confirmPasswordController != null;
-    
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.black.withAlpha(128),
-        border: _hasError[fieldKey] == true
-            ? Border.all(color: Colors.red, width: 1.0)
-            : null,
+        border:
+            _hasError[fieldKey] == true
+                ? Border.all(color: Colors.red, width: 1.0)
+                : null,
       ),
       child: TextFormField(
         controller: controller,
@@ -891,7 +922,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             });
             return '';
           }
-          
+
           // Password length validation
           if (!isConfirmPassword && value != null && value.length < 6) {
             setState(() {
@@ -899,7 +930,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
             });
             return '';
           }
-          
+
           setState(() {
             _hasError[fieldKey] = false;
           });
