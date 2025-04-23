@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -351,14 +352,13 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                                 ),
                                         items: [
                                           {
-                                            'display': 'Cabin Crew',
-                                            'value': 'cabin-crew',
+                                            'display': 'Pilot',
+                                            'value': 'pilot',
                                           },
                                           {
-                                            'display': 'Supervisor',
-                                            'value': 'supervisor',
+                                            'display': 'Copilot',
+                                            'value': 'copilot',
                                           },
-                                          {'display': 'ILM', 'value': 'ilm'},
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
@@ -654,106 +654,55 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       return;
     }
 
-    // Show loading dialog with animation
-    LoadingDialog.show(context, message: 'Processing your registration...');
+    // Show loading dialog while preparing data
+    LoadingDialog.show(context, message: 'Preparing registration data...');
 
     try {
       // Convert profile picture to Uint8List
-      final Uint8List profilePictureBytes =
-          await _profilePictureFile!.readAsBytes();
+      final Uint8List? profilePictureBytes =
+          _profilePictureFile != null
+              ? await _profilePictureFile!.readAsBytes()
+              : null;
 
-      // Register user using auth service
-      final authService = AuthService();
-      await authService.registerCabinCrew(
-        name: _fullNameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-        passwordConfirmation:
-            _passwordController
-                .text, // Using password as confirmation since confirm field was removed
-        staffNumber: _staffNoController.text,
-        username:
-            _emailController
-                .text, // Using email as username since username field was removed
-        mobile: _mobileController.text,
-        address: _addressController.text,
-        profilePicture: profilePictureBytes,
-        signature: _signatureImage,
-        gender: _selectedGender?['value'],
-        bloodType: _selectedBloodType?['value'],
-        title: _titleController.text,
-      );
+      // Prepare user data map
+      final Map<String, dynamic> userData = {
+        'name': _fullNameController.text,
+        'email': _emailController.text,
+        'password': _passwordController.text,
+        'passwordConfirmation': _passwordController.text,
+        'staffNumber': _staffNoController.text,
+        'username': _emailController.text,
+        'mobile': _mobileController.text,
+        'address': _addressController.text,
+        'profilePicture': profilePictureBytes,
+        'signature': _signatureImage,
+        'gender': _selectedGender?['value'],
+        'bloodType': _selectedBloodType?['value'],
+        'title': _titleController.text,
+      };
 
-      // Close loading dialog
       LoadingDialog.hide(context);
 
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful!'),
-          backgroundColor: Colors.green,
+      // Navigate to payment options screen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) =>
+                  PaymentOptionsScreen(userData: userData, userType: 'pilot'),
         ),
       );
-
-      // Navigate to home screen and remove all previous routes
-      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
     } catch (e) {
       // Close loading dialog
       LoadingDialog.hide(context);
 
-      if (e is ApiException) {
-        // Handle validation errors
-        if (e.isValidationError) {
-          final errors = e.validationErrors;
-
-          // For debugging
-          print('Validation errors: $errors');
-
-          // Update UI with validation errors
-          setState(() {
-            _validationErrors = errors;
-
-            // Mark fields with errors
-            if (errors.containsKey('email')) {
-              _hasError['email'] = true;
-            }
-            // Username validation removed
-            if (errors.containsKey('staff_number')) {
-              _hasError['staffNo'] = true;
-            }
-            if (errors.containsKey('mobile')) {
-              _hasError['mobile'] = true;
-            }
-            if (errors.containsKey('password')) {
-              _hasError['password'] = true;
-            }
-
-            // Scroll to the top of the form to show validation errors
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (_scrollController.hasClients) {
-                _scrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeOut,
-                );
-              }
-            });
-          });
-        } else {
-          // Show general API error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message), backgroundColor: Colors.red),
-          );
-        }
-      } else {
-        // Show unexpected error
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('An unexpected error occurred. Please try again.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error preparing registration: \\${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
