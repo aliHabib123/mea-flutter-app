@@ -6,6 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:shimmer/shimmer.dart';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:image_picker/image_picker.dart';
 
 class MutualScreen extends StatelessWidget {
   const MutualScreen({super.key});
@@ -18,11 +21,228 @@ class MutualScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MEAScreenWrapper(
-      title: 'MUTUAL',
-      selectedIndex: 0,
-      onBottomNavItemTapped: (index) {},
-      child: getContent(),
+    return Scaffold(
+      body: MEAScreenWrapper(
+        title: 'MUTUAL',
+        selectedIndex: 0,
+        onBottomNavItemTapped: (index) {},
+        child: getContent(),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const CreateMutualScreen()),
+          );
+          // Optionally: trigger a refresh in MutualContent if result == true
+        },
+        backgroundColor: AppTheme.meaBlue,
+        child: const Icon(Icons.add, color: Colors.white, size: 32),
+      ),
+    );
+  }
+}
+
+class CreateMutualScreen extends StatefulWidget {
+  const CreateMutualScreen({super.key});
+
+  @override
+  State<CreateMutualScreen> createState() => _CreateMutualScreenState();
+}
+
+class _CreateMutualScreenState extends State<CreateMutualScreen> {
+  final _formKey = GlobalKey<FormState>();
+  DateTime? _flightDate;
+  TimeOfDay? _flightTime;
+  final _flightNumberController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  File? _imageFile;
+  bool _isLoading = false;
+
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (picked != null) {
+      setState(() {
+        _imageFile = File(picked.path);
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate() || _flightDate == null || _flightTime == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all required fields.')));
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      final authService = AuthService();
+      await authService.getToken(); // Ensure user is authenticated
+      final apiService = ApiService();
+
+      final dateStr = "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
+      final timeStr = _flightTime!.format(context);
+
+      final fields = {
+        'flight_date': dateStr,
+        'flight_time': timeStr,
+        'flight_number': _flightNumberController.text.trim(),
+        'description': _descriptionController.text.trim(),
+      };
+      Map<String, Uint8List>? files;
+      if (_imageFile != null) {
+        files = {
+          'image': await _imageFile!.readAsBytes(),
+        };
+      }
+      await apiService.postMultipart(
+        '/api/mutuals',
+        fields: fields,
+        files: files,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Mutual created successfully!')));
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to create mutual: $e')));
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _flightNumberController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create Mutual')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Flight Date
+                Text('Flight Date *', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (picked != null) setState(() => _flightDate = picked);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade400),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      _flightDate == null ? 'Select date' : "${_flightDate!.year}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}",
+                      style: GoogleFonts.poppins(fontSize: 15, color: Colors.black87),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Flight Time
+                Text('Flight Time *', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.now(),
+                    );
+                    if (picked != null) setState(() => _flightTime = picked);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade400),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      _flightTime == null ? 'Select time' : _flightTime!.format(context),
+                      style: GoogleFonts.poppins(fontSize: 15, color: Colors.black87),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Flight Number
+                TextFormField(
+                  controller: _flightNumberController,
+                  decoration: InputDecoration(
+                    labelText: 'Flight Number *',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 18),
+                // Description
+                TextFormField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(
+                    labelText: 'Description *',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                  minLines: 3,
+                  maxLines: 5,
+                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 18),
+                // Image
+                Text('Image (optional)', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _pickImage,
+                      icon: const Icon(Icons.upload),
+                      label: const Text('Choose Image'),
+                    ),
+                    const SizedBox(width: 12),
+                    if (_imageFile != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.file(_imageFile!, width: 80, height: 80, fit: BoxFit.cover),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                // Submit Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaBlue,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text('Submit', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
