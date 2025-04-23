@@ -343,6 +343,7 @@ class AuthService {
     String? bloodType,
     File? profilePictureFile,
     Uint8List? signatureBytes,
+    bool clearSignature = false,
   }) async {
     try {
       debugPrint('Starting profile update process...');
@@ -370,6 +371,12 @@ class AuthService {
 
       if (bloodType != null && bloodType.isNotEmpty) {
         data['blood_type'] = bloodType;
+      }
+      
+      // Handle signature clearing explicitly
+      if (clearSignature) {
+        debugPrint('Adding clear_signature=true to request');
+        data['clear_signature'] = 'true';
       }
 
       // Use Dio directly for better control

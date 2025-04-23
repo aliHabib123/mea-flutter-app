@@ -51,6 +51,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Uint8List? _signatureImage;
   String? _signatureUrl;
   bool _hasSignature = false;
+  bool _signatureChanged = false;
 
   bool _isLoading = true;
   UserModel? _user;
@@ -132,12 +133,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _clearSignature() async {
-    _signatureController.clear();
     setState(() {
-      _hasSignature = false;
+      _signatureController.clear();
       _signatureImage = null;
-      _signatureUrl = null; // Clear URL when signature is cleared
+      _hasSignature = false;
+      _signatureUrl = null; // Clear the URL as well
+      _signatureChanged = true; // Mark that signature has been changed (cleared)
     });
+    debugPrint('Signature cleared: hasSignature=$_hasSignature, signatureUrl=$_signatureUrl');
   }
 
   Future<void> _saveSignature() async {
@@ -155,8 +158,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     setState(() {
       _signatureImage = signature;
       _hasSignature = true;
+      _signatureChanged = true; // Mark that signature has been changed
       _signatureUrl = null; // Clear URL when new signature is created
     });
+    
+    debugPrint('Signature saved: ${_signatureImage?.length} bytes');
   }
 
   Widget _buildSectionHeader(String title) {
@@ -841,8 +847,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     fit: BoxFit.contain,
                                   ),
                                 )
-                              else if (_signatureUrl != null)
-                                // Show signature from URL
+                              else if (_signatureUrl != null && !_signatureChanged)
+                                // Show signature from URL only if it hasn't been changed/cleared
                                 Container(
                                   width: double.infinity,
                                   height: 200,
@@ -905,7 +911,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         foregroundColor: Colors.red,
                                       ),
                                     ),
-                                    if (!_hasSignature && _signatureUrl == null)
+                                    if (!_hasSignature && (_signatureUrl == null || _signatureChanged))
                                       TextButton.icon(
                                         onPressed: _saveSignature,
                                         icon: const Icon(Icons.check),
@@ -945,6 +951,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   debugPrint('Has profile picture: ${_profilePictureFile != null}');
                                   debugPrint('Has signature: $_hasSignature');
                                   
+                                  // Determine if we need to clear the signature
+                                  final shouldClearSignature = _signatureChanged && !_hasSignature;
+                                  debugPrint('Should clear signature: $shouldClearSignature');
+                                  
                                   // Update profile
                                   final updatedUser = await _authService.updateUserProfile(
                                     name: _nameController.text,
@@ -954,8 +964,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     gender: _selectedGender,
                                     bloodType: _selectedBloodType,
                                     profilePictureFile: _profilePictureFile,
-                                    signatureBytes: _hasSignature ? _signatureImage : null,
+                                    signatureBytes: (_hasSignature && _signatureChanged) ? _signatureImage : null,
+                                    clearSignature: shouldClearSignature,
                                   );
+                                  
+                                  debugPrint('Sending signature: ${(_hasSignature && _signatureChanged) ? 'Yes' : 'No'}');
                                   
                                   debugPrint('Profile updated successfully: ${updatedUser.name}');
                                   
