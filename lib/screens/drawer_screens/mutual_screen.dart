@@ -21,24 +21,34 @@ class MutualScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: MEAScreenWrapper(
-        title: 'MUTUAL',
-        selectedIndex: 0,
-        onBottomNavItemTapped: (index) {},
-        child: getContent(),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const CreateMutualScreen()),
-          );
-          // Optionally: trigger a refresh in MutualContent if result == true
-        },
-        backgroundColor: AppTheme.meaBlue,
-        child: const Icon(Icons.add, color: Colors.white, size: 32),
-      ),
+    return Stack(
+      children: [
+        MEAScreenWrapper(
+          title: 'MUTUAL',
+          selectedIndex: 0,
+          onBottomNavItemTapped: (index) {},
+          child: getContent(),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 24),
+            child: FloatingActionButton(
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CreateMutualScreen(),
+                  ),
+                );
+                // Optionally: trigger a refresh in MutualContent if result == true
+              },
+              backgroundColor: AppTheme.meaBlue,
+              child: const Icon(Icons.add, color: Colors.white, size: 32),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -61,7 +71,10 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
     if (picked != null) {
       setState(() {
         _imageFile = File(picked.path);
@@ -70,8 +83,12 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _flightDate == null || _flightTime == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all required fields.')));
+    if (!_formKey.currentState!.validate() ||
+        _flightDate == null ||
+        _flightTime == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all required fields.')),
+      );
       return;
     }
     setState(() => _isLoading = true);
@@ -80,7 +97,8 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
       await authService.getToken(); // Ensure user is authenticated
       final apiService = ApiService();
 
-      final dateStr = "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
+      final dateStr =
+          "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
       final timeStr = _flightTime!.format(context);
 
       final fields = {
@@ -91,9 +109,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
       };
       Map<String, Uint8List>? files;
       if (_imageFile != null) {
-        files = {
-          'image': await _imageFile!.readAsBytes(),
-        };
+        files = {'image': await _imageFile!.readAsBytes()};
       }
       await apiService.postMultipart(
         '/api/mutuals',
@@ -101,10 +117,14 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
         files: files,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Mutual created successfully!')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Mutual created successfully!')),
+      );
       Navigator.of(context).pop(true);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to create mutual: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to create mutual: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -130,33 +150,49 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Flight Date
-                Text('Flight Date *', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                Text(
+                  'Flight Date *',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                ),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,
                       initialDate: DateTime.now(),
-                      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                      firstDate: DateTime.now().subtract(
+                        const Duration(days: 1),
+                      ),
                       lastDate: DateTime.now().add(const Duration(days: 365)),
                     );
                     if (picked != null) setState(() => _flightDate = picked);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 12,
+                    ),
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey.shade400),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      _flightDate == null ? 'Select date' : "${_flightDate!.year}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}",
-                      style: GoogleFonts.poppins(fontSize: 15, color: Colors.black87),
+                      _flightDate == null
+                          ? 'Select date'
+                          : "${_flightDate!.year}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}",
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        color: Colors.black87,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 18),
                 // Flight Time
-                Text('Flight Time *', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                Text(
+                  'Flight Time *',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                ),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: () async {
@@ -167,14 +203,22 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                     if (picked != null) setState(() => _flightTime = picked);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 12,
+                    ),
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey.shade400),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      _flightTime == null ? 'Select time' : _flightTime!.format(context),
-                      style: GoogleFonts.poppins(fontSize: 15, color: Colors.black87),
+                      _flightTime == null
+                          ? 'Select time'
+                          : _flightTime!.format(context),
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        color: Colors.black87,
+                      ),
                     ),
                   ),
                 ),
@@ -184,9 +228,12 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                   controller: _flightNumberController,
                   decoration: InputDecoration(
                     labelText: 'Flight Number *',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator:
+                      (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 18),
                 // Description
@@ -194,15 +241,21 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                   controller: _descriptionController,
                   decoration: InputDecoration(
                     labelText: 'Description *',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
                   minLines: 3,
                   maxLines: 5,
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator:
+                      (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 18),
                 // Image
-                Text('Image (optional)', style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                Text(
+                  'Image (optional)',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -215,7 +268,12 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                     if (_imageFile != null)
                       ClipRRect(
                         borderRadius: BorderRadius.circular(6),
-                        child: Image.file(_imageFile!, width: 80, height: 80, fit: BoxFit.cover),
+                        child: Image.file(
+                          _imageFile!,
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                   ],
                 ),
@@ -229,13 +287,23 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                       backgroundColor: AppTheme.meaBlue,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : Text('Submit', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600)),
+                    child:
+                        _isLoading
+                            ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                            : Text(
+                              'Submit',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                   ),
                 ),
               ],
@@ -320,8 +388,10 @@ class _MutualContentState extends State<MutualContent> {
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: List.generate(3, (i) => _buildShimmerMutualCard(i + 1))
-                  ..add(const SizedBox(height: 100)),
+                children: List.generate(
+                  3,
+                  (i) => _buildShimmerMutualCard(i + 1),
+                )..add(const SizedBox(height: 100)),
               ),
             );
           } else if (snapshot.hasError) {
@@ -455,16 +525,37 @@ class _MutualContentState extends State<MutualContent> {
                                             fit: BoxFit.contain,
                                             width: double.infinity,
                                             height: double.infinity,
-                                            loadingBuilder: (ctx, child, progress) {
-                                              if (progress == null) return child;
+                                            loadingBuilder: (
+                                              ctx,
+                                              child,
+                                              progress,
+                                            ) {
+                                              if (progress == null)
+                                                return child;
                                               return Center(
-                                                child: CircularProgressIndicator(value: progress.expectedTotalBytes != null ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes! : null),
+                                                child: CircularProgressIndicator(
+                                                  value:
+                                                      progress.expectedTotalBytes !=
+                                                              null
+                                                          ? progress
+                                                                  .cumulativeBytesLoaded /
+                                                              progress
+                                                                  .expectedTotalBytes!
+                                                          : null,
+                                                ),
                                               );
                                             },
-                                            errorBuilder: (ctx, error, stack) => Container(
-                                              color: Colors.grey[900],
-                                              child: const Center(child: Icon(Icons.broken_image, color: Colors.white)),
-                                            ),
+                                            errorBuilder:
+                                                (ctx, error, stack) =>
+                                                    Container(
+                                                      color: Colors.grey[900],
+                                                      child: const Center(
+                                                        child: Icon(
+                                                          Icons.broken_image,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    ),
                                           ),
                                         ),
                                       ),
@@ -472,8 +563,13 @@ class _MutualContentState extends State<MutualContent> {
                                         top: 40,
                                         right: 30,
                                         child: IconButton(
-                                          icon: const Icon(Icons.close, color: Colors.white, size: 32),
-                                          onPressed: () => Navigator.of(context).pop(),
+                                          icon: const Icon(
+                                            Icons.close,
+                                            color: Colors.white,
+                                            size: 32,
+                                          ),
+                                          onPressed:
+                                              () => Navigator.of(context).pop(),
                                         ),
                                       ),
                                     ],
@@ -542,7 +638,10 @@ class _MutualContentState extends State<MutualContent> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 10.0,
+            ),
             color: AppTheme.meaBlue,
             child: Shimmer.fromColors(
               baseColor: Colors.grey[300]!,
@@ -559,19 +658,21 @@ class _MutualContentState extends State<MutualContent> {
             padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: List.generate(7, (i) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(
-                    height: 16,
-                    width: double.infinity,
-                    color: Colors.white,
+              children: List.generate(
+                7,
+                (i) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12.0),
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.grey[300]!,
+                    highlightColor: Colors.grey[100]!,
+                    child: Container(
+                      height: 16,
+                      width: double.infinity,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ))
-              ..add(
+              )..add(
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Shimmer.fromColors(

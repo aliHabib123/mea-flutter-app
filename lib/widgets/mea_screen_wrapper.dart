@@ -33,6 +33,8 @@ class MEAScreenWrapper extends StatefulWidget {
   /// Callback when the search field is submitted.
   final Function(String)? onSearch;
 
+  final Widget? floatingActionButton;
+
   const MEAScreenWrapper({
     super.key,
     required this.title,
@@ -42,6 +44,7 @@ class MEAScreenWrapper extends StatefulWidget {
     this.onBottomNavItemTapped,
     this.user,
     this.onSearch,
+    this.floatingActionButton,
   });
 
   @override
@@ -83,6 +86,7 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
         showNotification: true,
         showProfilePicture: true,
       ),
+      floatingActionButton: widget.floatingActionButton,
       bottomNavigationBar: MEABottomNavigationBar(
         selectedIndex: widget.selectedIndex,
         onItemTapped: widget.onBottomNavItemTapped ?? (index) {},
