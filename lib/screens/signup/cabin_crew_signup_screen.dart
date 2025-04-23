@@ -8,8 +8,7 @@ import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -573,7 +572,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                       ),
                                     ),
                                     child: Text(
-                                      'PAY TO REGISTER',
+                                      'CONTINUE TO PAYMENT',
                                       style: GoogleFonts.poppins(
                                         fontSize: 20,
                                         height: 1.2,
@@ -620,107 +619,55 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
       return;
     }
 
-    // Show loading dialog with animation
+    // Show loading dialog while preparing data
     LoadingDialog.show(
       context,
-      message: 'Processing your registration...',
+      message: 'Preparing registration data...',
     );
 
     try {
       // Convert profile picture to Uint8List
       final Uint8List profilePictureBytes = await _profilePictureFile!.readAsBytes();
       
-      // Register user using auth service
-      final authService = AuthService();
-      await authService.registerCabinCrew(
-        name: _fullNameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-        passwordConfirmation: _passwordController.text, // Using password as confirmation since confirm field was removed
-        staffNumber: _staffNoController.text,
-        username: _emailController.text, // Using email as username since username field was removed
-        mobile: _mobileController.text,
-        address: _addressController.text,
-        profilePicture: profilePictureBytes,
-        signature: _signatureImage,
-        gender: _selectedGender?['value'],
-        bloodType: _selectedBloodType?['value'],
-        title: _titleController.text,
-      );
-
+      // Prepare user data to be saved
+      final Map<String, dynamic> userData = {
+        'name': _fullNameController.text,
+        'email': _emailController.text,
+        'password': _passwordController.text,
+        'staffNumber': _staffNoController.text,
+        'mobile': _mobileController.text,
+        'address': _addressController.text,
+        'profilePicture': profilePictureBytes,
+        'signature': _signatureImage,
+        'gender': _selectedGender?['value'],
+        'bloodType': _selectedBloodType?['value'],
+        'title': _titleController.text,
+      };
+      
       // Close loading dialog
       LoadingDialog.hide(context);
-
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful!'),
-          backgroundColor: Colors.green,
+      
+      // Navigate to payment options screen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PaymentOptionsScreen(
+            userData: userData,
+            userType: 'cabin_crew',
+          ),
         ),
       );
-
-      // Navigate to home screen and remove all previous routes
-      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
     } catch (e) {
       // Close loading dialog
       LoadingDialog.hide(context);
-
-      if (e is ApiException) {
-        // Handle validation errors
-        if (e.isValidationError) {
-          final errors = e.validationErrors;
-          
-          // For debugging
-          print('Validation errors: $errors');
-          
-          // Update UI with validation errors
-          setState(() {
-            _validationErrors = errors;
-            
-            // Mark fields with errors
-            if (errors.containsKey('email')) {
-              _hasError['email'] = true;
-            }
-            // Username validation removed
-            if (errors.containsKey('staff_number')) {
-              _hasError['staffNo'] = true;
-            }
-            if (errors.containsKey('mobile')) {
-              _hasError['mobile'] = true;
-            }
-            if (errors.containsKey('password')) {
-              _hasError['password'] = true;
-            }
-            
-            // Scroll to the top of the form to show validation errors
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (_scrollController.hasClients) {
-                _scrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeOut,
-                );
-              }
-            });
-          });
-        } else {
-          // Show general API error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.message),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      } else {
-        // Show unexpected error
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('An unexpected error occurred. Please try again.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error preparing registration: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
