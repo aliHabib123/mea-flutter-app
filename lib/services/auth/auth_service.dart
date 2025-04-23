@@ -220,7 +220,7 @@ class AuthService {
     }
   }
   
-  /// Login a user with email and password
+  /// Login a user with login and password
   Future<UserModel> login({
     required String email,
     required String password,
@@ -228,7 +228,7 @@ class AuthService {
     try {
       // Prepare login data
       final data = {
-        'email': email,
+        'login': email,
         'password': password,
       };
       

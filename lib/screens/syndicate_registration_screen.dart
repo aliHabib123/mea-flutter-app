@@ -6,6 +6,7 @@ import 'package:mea_mobile/services/syndicate/syndicate_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
+import 'package:mea_mobile/widgets/success_message.dart';
 
 class SyndicateRegistrationScreen extends StatefulWidget {
   const SyndicateRegistrationScreen({super.key});
@@ -18,6 +19,7 @@ class SyndicateRegistrationScreen extends StatefulWidget {
 class _SyndicateRegistrationScreenState
     extends State<SyndicateRegistrationScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _registrationSuccess = false;
   final _scrollController = ScrollController();
 
   // Form controllers for main user
@@ -232,17 +234,10 @@ class _SyndicateRegistrationScreenState
         // Hide loading dialog
         Navigator.pop(context);
         
-        // Success case
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Syndicate registration submitted successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-
-        // Navigate back to previous screen
-        Navigator.pop(context);
+        // Set success state to show success message and hide form
+        setState(() {
+          _registrationSuccess = true;
+        });
       } catch (e) {
         // Hide loading dialog
         Navigator.pop(context);
@@ -293,641 +288,652 @@ class _SyndicateRegistrationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
           'Syndicate Registration',
           style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
           ),
         ),
-        backgroundColor: AppTheme.meaRed,
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
-      body: Container(
-        color: Colors.white,
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Center(
-                  child: Column(
-                    children: [
-                      Text(
-                        'Syndicate Registration Form',
-                        style: GoogleFonts.playfairDisplay(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.meaRed,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Please fill in your information',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          color: Colors.black87,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Display validation errors if any
-                if (_validationErrors != null && _validationErrors!.isNotEmpty)
-                  ValidationErrorDisplay(
-                    errors: _validationErrors!,
-                    onDismiss: () {
-                      setState(() {
-                        _validationErrors = null;
-                      });
-                    },
-                  ),
-
-                // Form
-                Form(
+      body: _registrationSuccess
+          ? Center(
+              child: SuccessMessage(
+                title: 'Registration Successful',
+                message: 'Your syndicate registration has been submitted successfully. We will review your application and get back to you soon.',
+                icon: Icons.check_circle_outline,
+                actionText: 'Back to Home',
+                onAction: () {
+                  Navigator.pop(context);
+                },
+              ),
+            )
+          : SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Personal Information Section
-                      _buildSectionHeader('Personal Information'),
-
-                      // Employment Number
-                      _buildTextField(
-                        controller: _employmentNumberController,
-                        label: 'Employment Number',
-                        isRequired: true,
-                        errorKey: 'employment_number',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // First Name
-                      _buildTextField(
-                        controller: _firstNameController,
-                        label: 'First Name',
-                        isRequired: true,
-                        errorKey: 'first_name',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Father Name
-                      _buildTextField(
-                        controller: _fatherNameController,
-                        label: 'Father Name',
-                        isRequired: true,
-                        errorKey: 'father_name',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Family Name
-                      _buildTextField(
-                        controller: _familyNameController,
-                        label: 'Family Name',
-                        isRequired: true,
-                        errorKey: 'family_name',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Date of Birth and Blood Type
-                      Row(
-                        children: [
-                          // Date of Birth
-                          Expanded(
-                            child: _buildDateField(
-                              controller: _dateOfBirthController,
-                              label: 'Date of Birth',
-                              isRequired: true,
-                              errorKey: 'date_of_birth',
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Blood Type dropdown
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withAlpha(30),
-                                borderRadius: BorderRadius.zero,
-                                border: _hasError['blood_type'] == true
-                                    ? Border.all(color: Colors.red, width: 1.0)
-                                    : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                      // Header
+                      Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              'Syndicate Registration Form',
+                              style: GoogleFonts.playfairDisplay(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.meaRed,
                               ),
-                              child: InkWell(
-                                onTap: () {
-                                  // Show bottom sheet for blood type selection
-                                  showModalBottomSheet(
-                                    context: context,
-                                    backgroundColor: Colors.transparent,
-                                    isScrollControlled: true,
-                                    builder: (context) {
-                                      final bloodTypes = [
-                                        {'display': 'A Positive', 'value': 'A+'},
-                                        {'display': 'A Negative', 'value': 'A-'},
-                                        {'display': 'B Positive', 'value': 'B+'},
-                                        {'display': 'B Negative', 'value': 'B-'},
-                                        {'display': 'AB Positive', 'value': 'AB+'},
-                                        {'display': 'AB Negative', 'value': 'AB-'},
-                                        {'display': 'O Positive', 'value': 'O+'},
-                                        {'display': 'O Negative', 'value': 'O-'},
-                                      ];
-                                      
-                                      return Container(
-                                        height: MediaQuery.of(context).size.height * 0.7,
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.only(
-                                            topLeft: Radius.circular(20),
-                                            topRight: Radius.circular(20),
-                                          ),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            // Handle bar
-                                            Container(
-                                              margin: const EdgeInsets.only(top: 10),
-                                              width: 40,
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black.withAlpha(51),
-                                                borderRadius: BorderRadius.circular(2),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Please fill in your information',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                color: Colors.black87,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // Display validation errors if any
+                      if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                        ValidationErrorDisplay(
+                          errors: _validationErrors!,
+                          onDismiss: () {
+                            setState(() {
+                              _validationErrors = null;
+                            });
+                          },
+                        ),
+
+                      // Form
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Personal Information Section
+                          _buildSectionHeader('Personal Information'),
+
+                          // Employment Number
+                          _buildTextField(
+                            controller: _employmentNumberController,
+                            label: 'Employment Number',
+                            isRequired: true,
+                            errorKey: 'employment_number',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // First Name
+                          _buildTextField(
+                            controller: _firstNameController,
+                            label: 'First Name',
+                            isRequired: true,
+                            errorKey: 'first_name',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Father Name
+                          _buildTextField(
+                            controller: _fatherNameController,
+                            label: 'Father Name',
+                            isRequired: true,
+                            errorKey: 'father_name',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Family Name
+                          _buildTextField(
+                            controller: _familyNameController,
+                            label: 'Family Name',
+                            isRequired: true,
+                            errorKey: 'family_name',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Date of Birth and Blood Type
+                          Row(
+                            children: [
+                              // Date of Birth
+                              Expanded(
+                                child: _buildDateField(
+                                  controller: _dateOfBirthController,
+                                  label: 'Date of Birth',
+                                  isRequired: true,
+                                  errorKey: 'date_of_birth',
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Blood Type dropdown
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.withAlpha(30),
+                                    borderRadius: BorderRadius.zero,
+                                    border: _hasError['blood_type'] == true
+                                        ? Border.all(color: Colors.red, width: 1.0)
+                                        : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                                  ),
+                                  child: InkWell(
+                                    onTap: () {
+                                      // Show bottom sheet for blood type selection
+                                      showModalBottomSheet(
+                                        context: context,
+                                        backgroundColor: Colors.transparent,
+                                        isScrollControlled: true,
+                                        builder: (context) {
+                                          final bloodTypes = [
+                                            {'display': 'A Positive', 'value': 'A+'},
+                                            {'display': 'A Negative', 'value': 'A-'},
+                                            {'display': 'B Positive', 'value': 'B+'},
+                                            {'display': 'B Negative', 'value': 'B-'},
+                                            {'display': 'AB Positive', 'value': 'AB+'},
+                                            {'display': 'AB Negative', 'value': 'AB-'},
+                                            {'display': 'O Positive', 'value': 'O+'},
+                                            {'display': 'O Negative', 'value': 'O-'},
+                                          ];
+                                          
+                                          return Container(
+                                            height: MediaQuery.of(context).size.height * 0.7,
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(20),
+                                                topRight: Radius.circular(20),
                                               ),
                                             ),
-                                            
-                                            // Title and close button
-                                            Padding(
-                                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text(
-                                                    'Select Blood Type',
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 18,
-                                                      fontWeight: FontWeight.normal,
-                                                      color: Colors.black,
-                                                    ),
+                                            child: Column(
+                                              children: [
+                                                // Handle bar
+                                                Container(
+                                                  margin: const EdgeInsets.only(top: 10),
+                                                  width: 40,
+                                                  height: 4,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black.withAlpha(51),
+                                                    borderRadius: BorderRadius.circular(2),
                                                   ),
-                                                  GestureDetector(
-                                                    onTap: () => Navigator.pop(context),
-                                                    child: Container(
-                                                      width: 36,
-                                                      height: 36,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.transparent,
-                                                        shape: BoxShape.circle,
-                                                        border: Border.all(
-                                                          color: AppTheme.meaRed,
-                                                          width: 1.0,
+                                                ),
+                                                
+                                                // Title and close button
+                                                Padding(
+                                                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        'Select Blood Type',
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 18,
+                                                          fontWeight: FontWeight.normal,
+                                                          color: Colors.black,
                                                         ),
                                                       ),
-                                                      child: const Icon(
-                                                        Icons.close,
-                                                        color: AppTheme.meaRed,
-                                                        size: 20,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            
-                                            // List of options
-                                            Expanded(
-                                              child: ListView.builder(
-                                                itemCount: bloodTypes.length,
-                                                itemBuilder: (context, index) {
-                                                  final item = bloodTypes[index];
-                                                  final bool isSelected = _selectedBloodType == item['value'];
-                                                  
-                                                  return InkWell(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        _selectedBloodType = item['value'];
-                                                        _hasError['blood_type'] = false;
-                                                      });
-                                                      Navigator.pop(context);
-                                                    },
-                                                    child: Container(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                                      decoration: BoxDecoration(
-                                                        color: isSelected ? AppTheme.meaRed.withOpacity(0.1) : Colors.transparent,
-                                                        border: Border(
-                                                          bottom: BorderSide(
-                                                            color: Colors.grey.withOpacity(0.3),
-                                                            width: 1,
+                                                      GestureDetector(
+                                                        onTap: () => Navigator.pop(context),
+                                                        child: Container(
+                                                          width: 36,
+                                                          height: 36,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.transparent,
+                                                            shape: BoxShape.circle,
+                                                            border: Border.all(
+                                                              color: AppTheme.meaRed,
+                                                              width: 1.0,
+                                                            ),
+                                                          ),
+                                                          child: const Icon(
+                                                            Icons.close,
+                                                            color: AppTheme.meaRed,
+                                                            size: 20,
                                                           ),
                                                         ),
                                                       ),
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              item['display']!,
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 16,
-                                                                color: Colors.black87,
-                                                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                                    ],
+                                                  ),
+                                                ),
+                                                
+                                                // List of options
+                                                Expanded(
+                                                  child: ListView.builder(
+                                                    itemCount: bloodTypes.length,
+                                                    itemBuilder: (context, index) {
+                                                      final item = bloodTypes[index];
+                                                      final bool isSelected = _selectedBloodType == item['value'];
+                                                      
+                                                      return InkWell(
+                                                        onTap: () {
+                                                          setState(() {
+                                                            _selectedBloodType = item['value'];
+                                                            _hasError['blood_type'] = false;
+                                                          });
+                                                          Navigator.pop(context);
+                                                        },
+                                                        child: Container(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                                          decoration: BoxDecoration(
+                                                            color: isSelected ? AppTheme.meaRed.withOpacity(0.1) : Colors.transparent,
+                                                            border: Border(
+                                                              bottom: BorderSide(
+                                                                color: Colors.grey.withOpacity(0.3),
+                                                                width: 1,
                                                               ),
                                                             ),
                                                           ),
-                                                          if (isSelected)
-                                                            const Icon(
-                                                              Icons.check,
-                                                              color: AppTheme.meaRed,
-                                                              size: 20,
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
+                                                          child: Row(
+                                                            children: [
+                                                              Expanded(
+                                                                child: Text(
+                                                                  item['display']!,
+                                                                  style: GoogleFonts.poppins(
+                                                                    fontSize: 16,
+                                                                    color: Colors.black87,
+                                                                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              if (isSelected)
+                                                                const Icon(
+                                                                  Icons.check,
+                                                                  color: AppTheme.meaRed,
+                                                                  size: 20,
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
+                                          );
+                                        },
                                       );
                                     },
-                                  );
-                                },
-                                child: TextFormField(
-                                  readOnly: true,
-                                  enabled: false,
-                                  style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
-                                  decoration: InputDecoration(
-                                    labelText: 'Blood Type *',
-                                    labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 5,
+                                    child: TextFormField(
+                                      readOnly: true,
+                                      enabled: false,
+                                      style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                                      decoration: InputDecoration(
+                                        labelText: 'Blood Type *',
+                                        labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                                        border: InputBorder.none,
+                                        contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 5,
+                                        ),
+                                        suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.black54),
+                                        errorStyle: const TextStyle(height: 0),
+                                      ),
+                                      controller: TextEditingController(text: _selectedBloodType != null ? {
+                                        'A+': 'A Positive',
+                                        'A-': 'A Negative',
+                                        'B+': 'B Positive',
+                                        'B-': 'B Negative',
+                                        'AB+': 'AB Positive',
+                                        'AB-': 'AB Negative',
+                                        'O+': 'O Positive',
+                                        'O-': 'O Negative',
+                                      }[_selectedBloodType] : ''),
                                     ),
-                                    suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.black54),
-                                    errorStyle: const TextStyle(height: 0),
                                   ),
-                                  controller: TextEditingController(text: _selectedBloodType != null ? {
-                                    'A+': 'A Positive',
-                                    'A-': 'A Negative',
-                                    'B+': 'B Positive',
-                                    'B-': 'B Negative',
-                                    'AB+': 'AB Positive',
-                                    'AB-': 'AB Negative',
-                                    'O+': 'O Positive',
-                                    'O-': 'O Negative',
-                                  }[_selectedBloodType] : ''),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Marital Status and Spouse Name
+                          Row(
+                            children: [
+                              // Marital Status dropdown
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.withAlpha(30),
+                                    borderRadius: BorderRadius.zero,
+                                    border: _hasError['marital_status'] == true
+                                        ? Border.all(color: Colors.red, width: 1.0)
+                                        : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                                  ),
+                                  child: InkWell(
+                                    onTap: () {
+                                      // Show bottom sheet for marital status selection
+                                      showModalBottomSheet(
+                                        context: context,
+                                        backgroundColor: Colors.transparent,
+                                        isScrollControlled: true,
+                                        builder: (context) {
+                                          final maritalStatuses = [
+                                            {'display': 'Single', 'value': 'single'},
+                                            {'display': 'Married', 'value': 'married'},
+                                            {'display': 'Divorced', 'value': 'divorced'},
+                                            {'display': 'Widowed', 'value': 'widowed'},
+                                          ];
+                                          
+                                          return Container(
+                                            height: MediaQuery.of(context).size.height * 0.7,
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(20),
+                                                topRight: Radius.circular(20),
+                                              ),
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                // Handle bar
+                                                Container(
+                                                  margin: const EdgeInsets.only(top: 10),
+                                                  width: 40,
+                                                  height: 4,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black.withAlpha(51),
+                                                    borderRadius: BorderRadius.circular(2),
+                                                  ),
+                                                ),
+                                                
+                                                // Title and close button
+                                                Padding(
+                                                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        'Select Marital Status',
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 18,
+                                                          fontWeight: FontWeight.normal,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      GestureDetector(
+                                                        onTap: () => Navigator.pop(context),
+                                                        child: Container(
+                                                          width: 36,
+                                                          height: 36,
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.transparent,
+                                                            shape: BoxShape.circle,
+                                                            border: Border.all(
+                                                              color: AppTheme.meaRed,
+                                                              width: 1.0,
+                                                            ),
+                                                          ),
+                                                          child: const Icon(
+                                                            Icons.close,
+                                                            color: AppTheme.meaRed,
+                                                            size: 20,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                
+                                                // List of options
+                                                Expanded(
+                                                  child: ListView.builder(
+                                                    itemCount: maritalStatuses.length,
+                                                    itemBuilder: (context, index) {
+                                                      final item = maritalStatuses[index];
+                                                      final bool isSelected = _selectedMaritalStatus == item['value'];
+                                                      
+                                                      return InkWell(
+                                                        onTap: () {
+                                                          setState(() {
+                                                            _selectedMaritalStatus = item['value'];
+                                                            _hasError['marital_status'] = false;
+                                                          });
+                                                          Navigator.pop(context);
+                                                        },
+                                                        child: Container(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                                          decoration: BoxDecoration(
+                                                            color: isSelected ? AppTheme.meaRed.withOpacity(0.1) : Colors.transparent,
+                                                            border: Border(
+                                                              bottom: BorderSide(
+                                                                color: Colors.grey.withOpacity(0.3),
+                                                                width: 1,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          child: Row(
+                                                            children: [
+                                                              Expanded(
+                                                                child: Text(
+                                                                  item['display']!,
+                                                                  style: GoogleFonts.poppins(
+                                                                    fontSize: 16,
+                                                                    color: Colors.black87,
+                                                                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              if (isSelected)
+                                                                const Icon(
+                                                                  Icons.check,
+                                                                  color: AppTheme.meaRed,
+                                                                  size: 20,
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: TextFormField(
+                                      readOnly: true,
+                                      enabled: false,
+                                      style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                                      decoration: InputDecoration(
+                                        labelText: 'Marital Status *',
+                                        labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                                        border: InputBorder.none,
+                                        contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 5,
+                                        ),
+                                        suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.black54),
+                                        errorStyle: const TextStyle(height: 0),
+                                      ),
+                                      controller: TextEditingController(text: _selectedMaritalStatus != null ? {
+                                        'single': 'Single',
+                                        'married': 'Married',
+                                        'divorced': 'Divorced',
+                                        'widowed': 'Widowed',
+                                      }[_selectedMaritalStatus] : ''),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Spouse Name (only visible if married)
+                              Expanded(
+                                child:
+                                    _selectedMaritalStatus == 'married'
+                                        ? _buildTextField(
+                                          controller: _spouseNameController,
+                                          label: 'Spouse Name',
+                                          isRequired: true,
+                                          errorKey: 'spouse_name',
+                                        )
+                                        : Container(),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Employment Date
+                          _buildDateField(
+                            controller: _employmentDateController,
+                            label: 'Employment Date',
+                            isRequired: true,
+                            errorKey: 'employment_date',
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Contact Information Section
+                          _buildSectionHeader('Contact Information'),
+
+                          // Phone Number
+                          _buildTextField(
+                            controller: _phoneNumberController,
+                            label: 'Phone Number',
+                            isRequired: true,
+                            errorKey: 'phone_number',
+                            keyboardType: TextInputType.phone,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Address
+                          _buildTextField(
+                            controller: _addressController,
+                            label: 'Full Address',
+                            isRequired: false,
+                            errorKey: 'address',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Area
+                          _buildTextField(
+                            controller: _areaController,
+                            label: 'Area',
+                            isRequired: false,
+                            errorKey: 'area',
+                          ),
+                          
+                          const SizedBox(height: 12),
+                          
+                          // Street
+                          _buildTextField(
+                            controller: _streetController,
+                            label: 'Street',
+                            isRequired: false,
+                            errorKey: 'street',
+                          ),
+                          
+                          const SizedBox(height: 12),
+                          
+                          // Building
+                          _buildTextField(
+                            controller: _buildingController,
+                            label: 'Building',
+                            isRequired: false,
+                            errorKey: 'building',
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Syndicate Information Section
+                          _buildSectionHeader('Syndicate Information (Optional)'),
+
+                          // Syndicate Membership Number
+                          _buildTextField(
+                            controller: _syndicateMembershipNumberController,
+                            label: 'Syndicate Membership Number',
+                            isRequired: false,
+                            errorKey: 'syndicate_membership_number',
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Date of Membership
+                          _buildDateField(
+                            controller: _dateOfMembershipController,
+                            label: 'Date of Membership',
+                            isRequired: false,
+                            errorKey: 'date_of_membership',
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Children Section
+                          _buildSectionHeader('Children Information'),
+
+                          // Children List
+                          ..._buildChildrenFields(),
+
+                          // Add Child Button
+                          Center(
+                            child: ElevatedButton.icon(
+                              onPressed: _addChild,
+                              icon: const Icon(Icons.add, color: Colors.white),
+                              label: Text(
+                                'Add Child',
+                                style: GoogleFonts.poppins(color: Colors.white),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.meaBlue,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
 
-                      const SizedBox(height: 12),
+                          const SizedBox(height: 32),
 
-                      // Marital Status and Spouse Name
-                      Row(
-                        children: [
-                          // Marital Status dropdown
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withAlpha(30),
-                                borderRadius: BorderRadius.zero,
-                                border: _hasError['marital_status'] == true
-                                    ? Border.all(color: Colors.red, width: 1.0)
-                                    : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                          // Submit Button
+                          Center(
+                            child: ElevatedButton(
+                              onPressed: _submitForm,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.meaRed,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(double.infinity, 40),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
                               ),
-                              child: InkWell(
-                                onTap: () {
-                                  // Show bottom sheet for marital status selection
-                                  showModalBottomSheet(
-                                    context: context,
-                                    backgroundColor: Colors.transparent,
-                                    isScrollControlled: true,
-                                    builder: (context) {
-                                      final maritalStatuses = [
-                                        {'display': 'Single', 'value': 'single'},
-                                        {'display': 'Married', 'value': 'married'},
-                                        {'display': 'Divorced', 'value': 'divorced'},
-                                        {'display': 'Widowed', 'value': 'widowed'},
-                                      ];
-                                      
-                                      return Container(
-                                        height: MediaQuery.of(context).size.height * 0.7,
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.only(
-                                            topLeft: Radius.circular(20),
-                                            topRight: Radius.circular(20),
-                                          ),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            // Handle bar
-                                            Container(
-                                              margin: const EdgeInsets.only(top: 10),
-                                              width: 40,
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black.withAlpha(51),
-                                                borderRadius: BorderRadius.circular(2),
-                                              ),
-                                            ),
-                                            
-                                            // Title and close button
-                                            Padding(
-                                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text(
-                                                    'Select Marital Status',
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 18,
-                                                      fontWeight: FontWeight.normal,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
-                                                  GestureDetector(
-                                                    onTap: () => Navigator.pop(context),
-                                                    child: Container(
-                                                      width: 36,
-                                                      height: 36,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.transparent,
-                                                        shape: BoxShape.circle,
-                                                        border: Border.all(
-                                                          color: AppTheme.meaRed,
-                                                          width: 1.0,
-                                                        ),
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons.close,
-                                                        color: AppTheme.meaRed,
-                                                        size: 20,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            
-                                            // List of options
-                                            Expanded(
-                                              child: ListView.builder(
-                                                itemCount: maritalStatuses.length,
-                                                itemBuilder: (context, index) {
-                                                  final item = maritalStatuses[index];
-                                                  final bool isSelected = _selectedMaritalStatus == item['value'];
-                                                  
-                                                  return InkWell(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        _selectedMaritalStatus = item['value'];
-                                                        _hasError['marital_status'] = false;
-                                                      });
-                                                      Navigator.pop(context);
-                                                    },
-                                                    child: Container(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                                      decoration: BoxDecoration(
-                                                        color: isSelected ? AppTheme.meaRed.withOpacity(0.1) : Colors.transparent,
-                                                        border: Border(
-                                                          bottom: BorderSide(
-                                                            color: Colors.grey.withOpacity(0.3),
-                                                            width: 1,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              item['display']!,
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 16,
-                                                                color: Colors.black87,
-                                                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          if (isSelected)
-                                                            const Icon(
-                                                              Icons.check,
-                                                              color: AppTheme.meaRed,
-                                                              size: 20,
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  );
-                                },
-                                child: TextFormField(
-                                  readOnly: true,
-                                  enabled: false,
-                                  style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
-                                  decoration: InputDecoration(
-                                    labelText: 'Marital Status *',
-                                    labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 5,
-                                    ),
-                                    suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.black54),
-                                    errorStyle: const TextStyle(height: 0),
-                                  ),
-                                  controller: TextEditingController(text: _selectedMaritalStatus != null ? {
-                                    'single': 'Single',
-                                    'married': 'Married',
-                                    'divorced': 'Divorced',
-                                    'widowed': 'Widowed',
-                                  }[_selectedMaritalStatus] : ''),
+                              child: Text(
+                                'SUBMIT REGISTRATION',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          // Spouse Name (only visible if married)
-                          Expanded(
-                            child:
-                                _selectedMaritalStatus == 'married'
-                                    ? _buildTextField(
-                                      controller: _spouseNameController,
-                                      label: 'Spouse Name',
-                                      isRequired: true,
-                                      errorKey: 'spouse_name',
-                                    )
-                                    : Container(),
-                          ),
+
+                          const SizedBox(height: 32),
                         ],
                       ),
-
-                      const SizedBox(height: 12),
-
-                      // Employment Date
-                      _buildDateField(
-                        controller: _employmentDateController,
-                        label: 'Employment Date',
-                        isRequired: true,
-                        errorKey: 'employment_date',
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Contact Information Section
-                      _buildSectionHeader('Contact Information'),
-
-                      // Phone Number
-                      _buildTextField(
-                        controller: _phoneNumberController,
-                        label: 'Phone Number',
-                        isRequired: true,
-                        errorKey: 'phone_number',
-                        keyboardType: TextInputType.phone,
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Address
-                      _buildTextField(
-                        controller: _addressController,
-                        label: 'Full Address',
-                        isRequired: false,
-                        errorKey: 'address',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Area
-                      _buildTextField(
-                        controller: _areaController,
-                        label: 'Area',
-                        isRequired: false,
-                        errorKey: 'area',
-                      ),
-                      
-                      const SizedBox(height: 12),
-                      
-                      // Street
-                      _buildTextField(
-                        controller: _streetController,
-                        label: 'Street',
-                        isRequired: false,
-                        errorKey: 'street',
-                      ),
-                      
-                      const SizedBox(height: 12),
-                      
-                      // Building
-                      _buildTextField(
-                        controller: _buildingController,
-                        label: 'Building',
-                        isRequired: false,
-                        errorKey: 'building',
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Syndicate Information Section
-                      _buildSectionHeader('Syndicate Information (Optional)'),
-
-                      // Syndicate Membership Number
-                      _buildTextField(
-                        controller: _syndicateMembershipNumberController,
-                        label: 'Syndicate Membership Number',
-                        isRequired: false,
-                        errorKey: 'syndicate_membership_number',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Date of Membership
-                      _buildDateField(
-                        controller: _dateOfMembershipController,
-                        label: 'Date of Membership',
-                        isRequired: false,
-                        errorKey: 'date_of_membership',
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Children Section
-                      _buildSectionHeader('Children Information'),
-
-                      // Children List
-                      ..._buildChildrenFields(),
-
-                      // Add Child Button
-                      Center(
-                        child: ElevatedButton.icon(
-                          onPressed: _addChild,
-                          icon: const Icon(Icons.add, color: Colors.white),
-                          label: Text(
-                            'Add Child',
-                            style: GoogleFonts.poppins(color: Colors.white),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.meaBlue,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 32),
-
-                      // Submit Button
-                      Center(
-                        child: ElevatedButton(
-                          onPressed: _submitForm,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.meaRed,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(double.infinity, 40),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                          ),
-                          child: Text(
-                            'SUBMIT REGISTRATION',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 32),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
