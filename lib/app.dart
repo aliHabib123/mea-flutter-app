@@ -5,6 +5,7 @@ import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
 import 'package:mea_mobile/screens/shell_screen.dart';
+import 'package:mea_mobile/screens/edit_profile_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 class App extends StatelessWidget {
@@ -38,6 +39,7 @@ class App extends StatelessWidget {
         '/annual-leaves': (context) => const ShellScreen(initialRoute: '/annual-leaves'),
         '/about-us': (context) => const ShellScreen(initialRoute: '/about-us'),
         '/contact-us': (context) => const ShellScreen(initialRoute: '/contact-us'),
+        '/edit-profile': (context) => const EditProfileScreen(),
       },
     );
   }

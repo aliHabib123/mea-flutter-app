@@ -294,4 +294,35 @@ class AuthService {
       debugPrint('Local auth data cleared');
     }
   }
+  
+  /// Get user profile data
+  Future<UserModel> getUserProfile() async {
+    try {
+      // Make sure we have a token
+      final token = await getToken();
+      if (token == null) {
+        throw Exception('Not authenticated');
+      }
+      
+      // Make sure the API service has the token set for the request
+      _apiService.setAuthToken(token);
+      
+      // Call the profile endpoint
+      final response = await _apiService.get('/api/auth/me');
+      
+      // Extract user data
+      final userData = response['data'];
+      
+      // Parse the user data
+      final user = UserModel.fromJson(userData);
+      
+      // Update stored user data
+      await _saveUser(user);
+      
+      return user;
+    } catch (e) {
+      debugPrint('Get profile error: $e');
+      rethrow;
+    }
+  }
 }

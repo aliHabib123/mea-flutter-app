@@ -134,11 +134,10 @@ class _AccountScreenState extends State<AccountScreen> {
             // Account options
             _buildAccountOption(
               icon: Icons.person,
-              title: 'View Profile Information',
+              title: 'Edit Profile',
               onTap: () {
-                // Navigate to profile details screen
-                // For now, just show a dialog with user info
-                _showProfileInfoDialog();
+                // Navigate to edit profile screen
+                Navigator.pushNamed(context, '/edit-profile');
               },
             ),
             
@@ -200,53 +199,7 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  void _showProfileInfoDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Profile Information'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileInfoItem('Name', widget.user?.name ?? 'N/A'),
-            _buildProfileInfoItem('Email', widget.user?.email ?? 'N/A'),
-            _buildProfileInfoItem('Phone', widget.user?.mobile ?? 'N/A'),
-            _buildProfileInfoItem('Staff Number', widget.user?.staffNumber ?? 'N/A'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildProfileInfoItem(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
+
 }

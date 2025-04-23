@@ -9,6 +9,8 @@ class UserModel {
   final String? staffNumber;
   final String? address;
   final String? mobile;
+  final String? gender;
+  final String? bloodType;
   final int? userTypeId;
   final String userTypeString; // For backward compatibility
   final UserTypeModel? userType; // New field for the user_type object
@@ -17,6 +19,7 @@ class UserModel {
   final List<String> canAccess; // List of routes the user can access
   final String? profilePicture;
   final String? profilePictureUrl;
+  final String? signatureUrl;
   
   UserModel({
     required this.id,
@@ -26,6 +29,8 @@ class UserModel {
     this.staffNumber,
     this.address,
     this.mobile,
+    this.gender,
+    this.bloodType,
     this.userTypeId,
     required this.userTypeString,
     this.userType,
@@ -34,6 +39,7 @@ class UserModel {
     required this.canAccess,
     this.profilePicture,
     this.profilePictureUrl,
+    this.signatureUrl,
   });
   
   /// Create a user model from JSON
@@ -88,6 +94,8 @@ class UserModel {
       staffNumber: json['staff_number'],
       address: json['address'],
       mobile: json['mobile'],
+      gender: json['gender'],
+      bloodType: json['blood_type'],
       userTypeId: json['user_type_id'],
       userTypeString: userTypeObj?.name ?? json['user_type']?.toString() ?? json['user_type_id']?.toString() ?? 'unknown',
       userType: userTypeObj,
@@ -95,7 +103,8 @@ class UserModel {
       permissions: permissions,
       canAccess: canAccess,
       profilePicture: json['profile_picture'],
-      profilePictureUrl: json['profile_picture_url'],
+      profilePictureUrl: json['profile_picture'],
+      signatureUrl: json['signature'],
     );
   }
   
@@ -109,12 +118,16 @@ class UserModel {
       'staff_number': staffNumber,
       'address': address,
       'mobile': mobile,
+      'gender': gender,
+      'blood_type': bloodType,
       'user_type_id': userTypeId,
       'user_type_string': userTypeString,
       'user_type': userType?.toJson(),
       'roles': roles,
       'permissions': permissions,
       'can_access': canAccess,
+      'profile_picture': profilePictureUrl,
+      'signature': signatureUrl,
     };
   }
   
