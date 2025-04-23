@@ -2,59 +2,62 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mea_mobile/models/user_model.dart';
-import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 
 /// Service for handling authentication
 class AuthService {
   final ApiService _apiService = ApiService();
-  
+
   // Keys for SharedPreferences
   static const String _tokenKey = 'auth_token';
   static const String _userKey = 'user_data';
   static const String _profilePictureKey = 'profile_picture_path';
-  
+
   // Singleton pattern
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
-  
+
   AuthService._internal();
-  
+
   /// Get the current authentication token
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_tokenKey);
   }
-  
+
   /// Save authentication token
   Future<void> _saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
     _apiService.setAuthToken(token);
   }
-  
+
   /// Clear authentication token
   Future<void> _clearToken() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     _apiService.clearAuthToken();
   }
-  
+
   /// Save user data
   Future<void> _saveUser(UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
-    
+
     // If user has a profile picture URL, download and save it locally
     if (user.profilePictureUrl != null && user.profilePictureUrl!.isNotEmpty) {
       await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
     }
   }
-  
+
   /// Download and save profile picture locally
   Future<void> _downloadAndSaveProfilePicture(String url) async {
     try {
@@ -65,27 +68,27 @@ class AuthService {
         final appDir = await getApplicationDocumentsDirectory();
         final fileName = 'profile_picture.jpg';
         final filePath = '${appDir.path}/$fileName';
-        
+
         // Save image to file
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
-        
+
         // Save file path to SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_profilePictureKey, filePath);
-        
+
         debugPrint('Profile picture saved locally at: $filePath');
       }
     } catch (e) {
       debugPrint('Error downloading profile picture: $e');
     }
   }
-  
+
   /// Get locally saved profile picture path
   Future<String?> getProfilePicturePath() async {
     final prefs = await SharedPreferences.getInstance();
     final path = prefs.getString(_profilePictureKey);
-    
+
     // Verify file exists
     if (path != null) {
       final file = File(path);
@@ -99,7 +102,7 @@ class AuthService {
     }
     return null;
   }
-  
+
   /// Get current user data
   Future<UserModel?> getCurrentUser() async {
     final prefs = await SharedPreferences.getInstance();
@@ -109,12 +112,12 @@ class AuthService {
     }
     return null;
   }
-  
+
   /// Clear user data
   Future<void> _clearUser() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);
-    
+
     // Delete profile picture file and clear path
     final profilePicturePath = await getProfilePicturePath();
     if (profilePicturePath != null) {
@@ -125,13 +128,13 @@ class AuthService {
       await prefs.remove(_profilePictureKey);
     }
   }
-  
+
   /// Check if user is logged in
   Future<bool> isLoggedIn() async {
     final token = await getToken();
     return token != null;
   }
-  
+
   /// Register a new cabin crew user
   Future<UserModel> registerCabinCrew({
     required String name,
@@ -154,72 +157,77 @@ class AuthService {
       'email': email,
       'password': password,
       'password_confirmation': passwordConfirmation,
-      'user_type': title ?? 'cabin-crew', // Use title as user_type if provided, otherwise default to 'cabin-crew'
+      'user_type':
+          title ??
+          'cabin-crew', // Use title as user_type if provided, otherwise default to 'cabin-crew'
       'staff_number': staffNumber,
       'username': username,
       'mobile': mobile,
       'address': address,
     };
-    
+
     // Add optional fields if provided
     if (gender != null) {
       fields['gender'] = gender;
     }
-    
+
     if (bloodType != null) {
       fields['blood_type'] = bloodType;
     }
-    
+
     // Note: title is now used as user_type instead of being sent separately
-    
+
     // Prepare files for multipart form data if they exist
     final files = <String, Uint8List>{};
-    
+
     if (profilePicture != null) {
       files['profile_picture'] = profilePicture;
     }
-    
+
     if (signature != null) {
       files['signature'] = signature;
     }
-    
+
     try {
       // Use multipart form data for registration
       final response = await _apiService.postMultipart(
-        ApiConstants.register, 
+        ApiConstants.register,
         fields: fields,
         files: files.isNotEmpty ? files : null,
       );
-      
+
       // Extract token, user data, and can_access array
       final token = response['access_token'];
       final userData = response['user'];
-      
+
       // Create a merged data object that includes both user data and can_access
-      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(userData);
-      
+      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(
+        userData,
+      );
+
       // Add can_access array to the merged data if it exists in the response
-      if (response.containsKey('can_access') && response['can_access'] is List) {
+      if (response.containsKey('can_access') &&
+          response['can_access'] is List) {
         mergedData['can_access'] = response['can_access'];
       }
-      
+
       // Parse the user data with the user_type object and can_access array
       final user = UserModel.fromJson(mergedData);
-      
+
       // Log access information for debugging
       debugPrint('User can access: ${user.canAccess.join(', ')}');
-      
+
       // Save token and user data
       await _saveToken(token);
       await _saveUser(user);
-      
+
       return user;
     } catch (e) {
       debugPrint('Registration error: $e');
       rethrow;
     }
   }
-  
+
   /// Login a user with login and password
   Future<UserModel> login({
     required String email,
@@ -227,43 +235,42 @@ class AuthService {
   }) async {
     try {
       // Prepare login data
-      final data = {
-        'login': email,
-        'password': password,
-      };
-      
+      final data = {'login': email, 'password': password};
+
       // Make login request
-      final response = await _apiService.post(
-        ApiConstants.login,
-        data: data,
-      );
-      
+      final response = await _apiService.post(ApiConstants.login, data: data);
+
       // Extract token, user data, and can_access array
       final token = response['access_token'];
       final userData = response['user'];
-      
+
       // Create a merged data object that includes both user data and can_access
-      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(userData);
-      
+      final Map<String, dynamic> mergedData = Map<String, dynamic>.from(
+        userData,
+      );
+
       // Add can_access array to the merged data if it exists in the response
-      if (response.containsKey('can_access') && response['can_access'] is List) {
+      if (response.containsKey('can_access') &&
+          response['can_access'] is List) {
         mergedData['can_access'] = response['can_access'];
       }
-      
+
       // Parse the user data with the user_type object and can_access array
       final user = UserModel.fromJson(mergedData);
-      
+
       // Log user type and access information for debugging
       debugPrint('User type: ${user.userTypeString}');
       if (user.userType != null) {
-        debugPrint('User type details: ${user.userType!.name} - ${user.userType!.description}');
+        debugPrint(
+          'User type details: ${user.userType!.name} - ${user.userType!.description}',
+        );
       }
       debugPrint('User can access: ${user.canAccess.join(', ')}');
-      
+
       // Save token and user data
       await _saveToken(token);
       await _saveUser(user);
-      
+
       return user;
     } catch (e) {
       debugPrint('Login error: $e');
@@ -279,7 +286,7 @@ class AuthService {
       if (token != null) {
         // Make sure the API service has the token set for the request
         _apiService.setAuthToken(token);
-        
+
         // Call the logout endpoint to invalidate the token on the server
         final response = await _apiService.post(ApiConstants.logout);
         debugPrint('Logout successful: ${response['message']}');
@@ -294,7 +301,7 @@ class AuthService {
       debugPrint('Local auth data cleared');
     }
   }
-  
+
   /// Get user profile data
   Future<UserModel> getUserProfile() async {
     try {
@@ -303,25 +310,167 @@ class AuthService {
       if (token == null) {
         throw Exception('Not authenticated');
       }
-      
+
       // Make sure the API service has the token set for the request
       _apiService.setAuthToken(token);
-      
+
       // Call the profile endpoint
       final response = await _apiService.get('/api/auth/me');
-      
+
       // Extract user data
       final userData = response['data'];
-      
+
       // Parse the user data
       final user = UserModel.fromJson(userData);
-      
+
       // Update stored user data
       await _saveUser(user);
-      
+
       return user;
     } catch (e) {
       debugPrint('Get profile error: $e');
+      rethrow;
+    }
+  }
+
+  /// Update user profile
+  Future<UserModel> updateUserProfile({
+    required String name,
+    required String email,
+    required String mobile,
+    String? address,
+    String? gender,
+    String? bloodType,
+    File? profilePictureFile,
+    Uint8List? signatureBytes,
+  }) async {
+    try {
+      debugPrint('Starting profile update process...');
+
+      // Make sure we have a token
+      final token = await getToken();
+      if (token == null) {
+        throw Exception('Not authenticated');
+      }
+
+      // Create request data
+      final Map<String, dynamic> data = {
+        'name': name,
+        'email': email,
+        'mobile': mobile,
+      };
+
+      if (address != null && address.isNotEmpty) {
+        data['address'] = address;
+      }
+
+      if (gender != null && gender.isNotEmpty) {
+        data['gender'] = gender;
+      }
+
+      if (bloodType != null && bloodType.isNotEmpty) {
+        data['blood_type'] = bloodType;
+      }
+
+      // Use Dio directly for better control
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+            'X-API-Key': ApiConstants.apiKey, // Add API key
+          },
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+
+      // Add logging for debugging
+      if (kDebugMode) {
+        dio.interceptors.add(
+          LogInterceptor(requestBody: true, responseBody: true),
+        );
+      }
+
+      Response response;
+
+      if (profilePictureFile != null || signatureBytes != null) {
+        debugPrint('Creating multipart form data for files');
+
+        // Create form data for multipart request
+        final formData = FormData.fromMap(data);
+
+        // Add profile picture if provided
+        if (profilePictureFile != null) {
+          debugPrint('Adding profile picture: ${profilePictureFile.path}');
+          formData.files.add(
+            MapEntry(
+              'profile_picture',
+              await MultipartFile.fromFile(
+                profilePictureFile.path,
+                filename: profilePictureFile.path.split('/').last,
+                contentType: MediaType('image', 'jpeg'),
+              ),
+            ),
+          );
+        }
+
+        // Add signature if provided
+        if (signatureBytes != null) {
+          debugPrint('Adding signature image');
+          formData.files.add(
+            MapEntry(
+              'signature',
+              MultipartFile.fromBytes(
+                signatureBytes,
+                filename: 'signature.png',
+                contentType: MediaType('image', 'png'),
+              ),
+            ),
+          );
+        }
+
+        debugPrint('Sending multipart PUT request to /api/user/profile');
+        response = await dio.put('/api/user/profile', data: formData);
+      } else {
+        debugPrint('Sending regular PUT request to /api/user/profile');
+        response = await dio.put('/api/user/profile', data: data);
+      }
+
+      debugPrint('Response status code: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        debugPrint('Profile update successful');
+        final userData = response.data['data'];
+        final user = UserModel.fromJson(userData);
+
+        // Update stored user data
+        await _saveUser(user);
+
+        return user;
+      } else if (response.statusCode == 422) {
+        // Validation errors
+        debugPrint('Validation errors: ${response.data}');
+        final errors = response.data['errors'] as Map<String, dynamic>;
+        final formattedErrors = <String, List<String>>{};
+
+        errors.forEach((key, value) {
+          if (value is List) {
+            formattedErrors[key] = value.map((e) => e.toString()).toList();
+          } else {
+            formattedErrors[key] = [value.toString()];
+          }
+        });
+
+        throw Exception(formattedErrors);
+      } else {
+        debugPrint('Profile update failed: ${response.statusCode}');
+        throw Exception(
+          'Failed to update profile: ${response.statusCode} - ${response.data}',
+        );
+      }
+    } catch (e) {
+      debugPrint('Update profile error: $e');
       rethrow;
     }
   }

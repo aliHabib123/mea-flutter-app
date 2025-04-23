@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -445,9 +446,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 ),
                                               ),
                                               GestureDetector(
-                                                onTap:
-                                                    () =>
-                                                        Navigator.pop(context),
+                                                onTap: () => Navigator.of(context).pop(),
                                                 child: Container(
                                                   width: 36,
                                                   height: 36,
@@ -487,7 +486,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                         item['value'];
                                                     _hasError['gender'] = false;
                                                   });
-                                                  Navigator.pop(context);
+                                                  Navigator.of(context).pop();
                                                 },
                                                 child: Container(
                                                   padding:
@@ -670,8 +669,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               ),
                                               GestureDetector(
                                                 onTap:
-                                                    () =>
-                                                        Navigator.pop(context),
+                                                    () => Navigator.of(context).pop(),
                                                 child: Container(
                                                   width: 36,
                                                   height: 36,
@@ -928,9 +926,109 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Save Button
                         Center(
                           child: ElevatedButton(
-                            onPressed: () {
-                              // For now, just go back
-                              Navigator.pop(context);
+                            onPressed: _isLoading ? null : () async {
+                              // Validate form
+                              if (_formKey.currentState!.validate()) {
+                                try {
+                                  setState(() {
+                                    _isLoading = true;
+                                  });
+                                  
+                                  // Debug log
+                                  debugPrint('Updating profile with:');
+                                  debugPrint('Name: ${_nameController.text}');
+                                  debugPrint('Email: ${_emailController.text}');
+                                  debugPrint('Mobile: ${_mobileController.text}');
+                                  debugPrint('Address: ${_addressController.text}');
+                                  debugPrint('Gender: $_selectedGender');
+                                  debugPrint('Blood Type: $_selectedBloodType');
+                                  debugPrint('Has profile picture: ${_profilePictureFile != null}');
+                                  debugPrint('Has signature: $_hasSignature');
+                                  
+                                  // Update profile
+                                  final updatedUser = await _authService.updateUserProfile(
+                                    name: _nameController.text,
+                                    email: _emailController.text,
+                                    mobile: _mobileController.text,
+                                    address: _addressController.text,
+                                    gender: _selectedGender,
+                                    bloodType: _selectedBloodType,
+                                    profilePictureFile: _profilePictureFile,
+                                    signatureBytes: _hasSignature ? _signatureImage : null,
+                                  );
+                                  
+                                  debugPrint('Profile updated successfully: ${updatedUser.name}');
+                                  
+                                  if (mounted) {
+                                    final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                    scaffoldMessenger.showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Profile updated successfully'),
+                                        backgroundColor: Colors.green,
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    
+                                    // Wait for snackbar to be visible before popping
+                                    await Future.delayed(const Duration(milliseconds: 500));
+                                    if (mounted) {
+                                      Navigator.pop(context);
+                                    }
+                                  }
+                                } catch (e) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                  
+                                  debugPrint('Error updating profile: $e');
+                                  
+                                  if (e.toString().contains('Exception: {')) {
+                                    // Handle validation errors
+                                    try {
+                                      final errorString = e.toString().replaceFirst('Exception: ', '');
+                                      debugPrint('Error string: $errorString');
+                                      
+                                      final errorMap = jsonDecode(errorString.replaceAll('\'', '"')) as Map<String, dynamic>;
+                                      
+                                      final formattedErrors = <String, List<String>>{};
+                                      errorMap.forEach((key, value) {
+                                        if (value is List) {
+                                          formattedErrors[key] = value.map((e) => e.toString()).toList();
+                                        } else {
+                                          formattedErrors[key] = [value.toString()];
+                                        }
+                                      });
+                                      
+                                      setState(() {
+                                        _validationErrors = formattedErrors;
+                                      });
+                                      debugPrint('Validation errors: $_validationErrors');
+                                    } catch (parseError) {
+                                      debugPrint('Error parsing validation errors: $parseError');
+                                      if (mounted) {
+                                        final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                        scaffoldMessenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text('Failed to parse validation errors: $parseError'),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  } else {
+                                    // Handle other errors
+                                    if (mounted) {
+                                      final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                      scaffoldMessenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text('Failed to update profile: ${e.toString()}'),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                  }
+                                }
+                              }
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.meaRed,
