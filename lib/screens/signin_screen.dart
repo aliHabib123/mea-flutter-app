@@ -501,7 +501,7 @@ class _SignInScreenState extends State<SignInScreen>
 
                                     // Error message if login fails
                                     if (_errorMessage != null)
-                                      ErrorMessage(
+                                      ErrorMessageWidget(
                                         message: _errorMessage!,
                                         onDismiss: () {
                                           setState(() {

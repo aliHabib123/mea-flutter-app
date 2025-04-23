@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
+/// Utility class for showing error messages
+class ErrorMessage {
+  /// Show an error message as a snackbar
+  static void show(BuildContext context, {required String message}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+}
+
 /// A widget to display validation errors in a user-friendly way
 class ValidationErrorDisplay extends StatelessWidget {
   final Map<String, List<String>> errors;
@@ -126,11 +140,11 @@ class ValidationErrorDisplay extends StatelessWidget {
 }
 
 /// A widget to display a single error message
-class ErrorMessage extends StatelessWidget {
+class ErrorMessageWidget extends StatelessWidget {
   final String message;
   final VoidCallback? onDismiss;
 
-  const ErrorMessage({super.key, required this.message, this.onDismiss});
+  const ErrorMessageWidget({super.key, required this.message, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {

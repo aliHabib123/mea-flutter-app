@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-
+import 'package:mea_mobile/services/syndicate/syndicate_service.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class SyndicateRegistrationScreen extends StatefulWidget {
   const SyndicateRegistrationScreen({super.key});
@@ -225,20 +224,15 @@ class _SyndicateRegistrationScreenState
         requestBody['date_of_membership'] = _dateOfMembershipController.text;
       }
 
-      // Make API request
-      final response = await http.post(
-        Uri.parse('https://api.example.com/api/syndicate-registrations'),
-        headers: {
-          'X-API-Key': 'your_api_key',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(requestBody),
-      );
-
-      // Hide loading dialog
-      Navigator.pop(context);
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      // Use the syndicate service to make the API request
+      try {
+        final syndicateService = SyndicateService();
+        await syndicateService.registerSyndicate(requestBody);
+        
+        // Hide loading dialog
+        Navigator.pop(context);
+        
+        // Success case
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -249,25 +243,25 @@ class _SyndicateRegistrationScreenState
 
         // Navigate back to previous screen
         Navigator.pop(context);
-      } else {
+      } catch (e) {
+        // Hide loading dialog
+        Navigator.pop(context);
+        
         // Handle error response
-        final responseData = jsonDecode(response.body);
-        if (responseData['errors'] != null) {
-          setState(() {
-            _validationErrors = Map<String, List<String>>.from(
-              responseData['errors'].map(
-                (key, value) => MapEntry(key, List<String>.from(value)),
-              ),
-            );
-          });
+        if (e is ApiException) {
+          if (e.statusCode == 422 && e.data != null && e.data['errors'] != null) {
+            setState(() {
+              _validationErrors = Map<String, List<String>>.from(
+                e.data['errors'].map(
+                  (key, value) => MapEntry(key, List<String>.from(value)),
+                ),
+              );
+            });
+          } else {
+            ErrorMessage.show(context, message: e.message);
+          }
         } else {
-          // Show general error message
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(responseData['message'] ?? 'An error occurred'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          ErrorMessage.show(context, message: 'Registration failed. Please try again.');
         }
       }
     } catch (e) {
@@ -1139,7 +1133,7 @@ class _SyndicateRegistrationScreenState
                 ),
                 child: TextFormField(
                   readOnly: true,
-                  initialValue: _children[i].dateOfBirth,
+                  controller: TextEditingController(text: _children[i].dateOfBirth),
                   style: GoogleFonts.poppins(
                     color: Colors.black87,
                     fontSize: 13,
