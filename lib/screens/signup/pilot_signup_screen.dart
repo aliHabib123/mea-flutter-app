@@ -78,9 +78,8 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
   // Helper method to get the title map from the internal value
   // Title dropdown options with display and internal values
   final List<Map<String, String>> _titleOptions = [
-    {'display': 'Captain', 'value': 'captain'},
-    {'display': 'First Officer', 'value': 'first-officer'},
-    {'display': 'Second Officer', 'value': 'second-officer'},
+    {'display': 'Pilot', 'value': 'pilot'},
+    {'display': 'Copilot', 'value': 'copilot'},
   ];
 
   Map<String, String>? _getTitleMap(String value) {
@@ -89,10 +88,10 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
         return option;
       }
     }
-    
+
     return null;
   }
-  
+
   // We don't need the helper methods for blood type and gender
   // since we're using the Map<String, String> directly in the dropdowns
 
@@ -107,7 +106,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       } else {
         _hasError['title'] = false;
       }
-      
+
       // Blood Type validation (now optional)
       if (_selectedBloodType == null) {
         // No validation error for missing blood type
@@ -115,7 +114,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       } else {
         _hasError['bloodType'] = false;
       }
-      
+
       // Gender validation
       if (_selectedGender == null) {
         _hasError['gender'] = true;
@@ -123,7 +122,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       } else {
         _hasError['gender'] = false;
       }
-      
+
       // Profile Picture validation (now optional)
       if (_profilePicturePath == null) {
         // No validation error for missing profile picture
@@ -131,7 +130,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       } else {
         _hasError['profilePicture'] = false;
       }
-      
+
       if (!_hasSignature) {
         _hasError['signature'] = true;
         isValid = false;
@@ -139,7 +138,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
         _hasError['signature'] = false;
       }
     });
-    
+
     return isValid;
   }
 
@@ -203,9 +202,9 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                               ),
                             ],
                           ),
-                          
+
                           const SizedBox(height: 10),
-                          
+
                           // Have an account? Sign in text
                           RichText(
                             text: TextSpan(
@@ -223,11 +222,15 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                     color: AppTheme.meaRed,
                                     decoration: TextDecoration.underline,
                                   ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () {
-                                      // Navigate to sign in screen
-                                      Navigator.pushReplacementNamed(context, '/signin');
-                                    },
+                                  recognizer:
+                                      TapGestureRecognizer()
+                                        ..onTap = () {
+                                          // Navigate to sign in screen
+                                          Navigator.pushReplacementNamed(
+                                            context,
+                                            '/signin',
+                                          );
+                                        },
                                 ),
                               ],
                             ),
@@ -336,22 +339,37 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                   children: [
                                     // Title dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
                                         hint: '*Title',
-                                        value: _titleController.text.isEmpty
-                                            ? null
-                                            : _getTitleMap(_titleController.text),
+                                        value:
+                                            _titleController.text.isEmpty
+                                                ? null
+                                                : _getTitleMap(
+                                                  _titleController.text,
+                                                ),
                                         items: [
-                                          {'display': 'Cabin Crew', 'value': 'cabin-crew'},
-                                          {'display': 'Supervisor', 'value': 'supervisor'},
+                                          {
+                                            'display': 'Cabin Crew',
+                                            'value': 'cabin-crew',
+                                          },
+                                          {
+                                            'display': 'Supervisor',
+                                            'value': 'supervisor',
+                                          },
                                           {'display': 'ILM', 'value': 'ilm'},
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item['display']!,
+                                        itemAsString:
+                                            (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
-                                            _titleController.text = value != null ? value['value']! : '';
+                                            _titleController.text =
+                                                value != null
+                                                    ? value['value']!
+                                                    : '';
                                             _hasError['title'] = value == null;
                                           });
                                         },
@@ -360,31 +378,57 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
-                                        hint: 'Blood Type',
-                                        value: _selectedBloodType,
-                                        items: [
-                                          {'display': 'A Positive', 'value': 'A+'},
-                                          {'display': 'A Negative', 'value': 'A-'},
-                                          {'display': 'B Positive', 'value': 'B+'},
-                                          {'display': 'B Negative', 'value': 'B-'},
-                                          {'display': 'AB Positive', 'value': 'AB+'},
-                                          {'display': 'AB Negative', 'value': 'AB-'},
-                                          {'display': 'O Positive', 'value': 'O+'},
-                                          {'display': 'O Negative', 'value': 'O-'},
-                                        ],
-                                        hasError:
-                                            _hasError['bloodType'] == true,
-                                        isRequired: true,
-                                        itemAsString: (item) => item['display']!,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _selectedBloodType = value;
-                                            _hasError['bloodType'] =
-                                                value == null;
-                                          });
-                                        },
-                                      ),
+                                      child:
+                                          CustomDropdown<Map<String, String>>(
+                                            hint: 'Blood Type',
+                                            value: _selectedBloodType,
+                                            items: [
+                                              {
+                                                'display': 'A Positive',
+                                                'value': 'A+',
+                                              },
+                                              {
+                                                'display': 'A Negative',
+                                                'value': 'A-',
+                                              },
+                                              {
+                                                'display': 'B Positive',
+                                                'value': 'B+',
+                                              },
+                                              {
+                                                'display': 'B Negative',
+                                                'value': 'B-',
+                                              },
+                                              {
+                                                'display': 'AB Positive',
+                                                'value': 'AB+',
+                                              },
+                                              {
+                                                'display': 'AB Negative',
+                                                'value': 'AB-',
+                                              },
+                                              {
+                                                'display': 'O Positive',
+                                                'value': 'O+',
+                                              },
+                                              {
+                                                'display': 'O Negative',
+                                                'value': 'O-',
+                                              },
+                                            ],
+                                            hasError:
+                                                _hasError['bloodType'] == true,
+                                            isRequired: true,
+                                            itemAsString:
+                                                (item) => item['display']!,
+                                            onChanged: (value) {
+                                              setState(() {
+                                                _selectedBloodType = value;
+                                                _hasError['bloodType'] =
+                                                    value == null;
+                                              });
+                                            },
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -396,17 +440,26 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                   children: [
                                     // Gender dropdown
                                     Expanded(
-                                      child: CustomDropdown<Map<String, String>>(
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
                                         hint: '*Gender',
                                         value: _selectedGender,
                                         items: [
                                           {'display': 'Male', 'value': 'male'},
-                                          {'display': 'Female', 'value': 'female'},
-                                          {'display': 'Other', 'value': 'other'},
+                                          {
+                                            'display': 'Female',
+                                            'value': 'female',
+                                          },
+                                          {
+                                            'display': 'Other',
+                                            'value': 'other',
+                                          },
                                         ],
                                         hasError: _hasError['gender'] == true,
                                         isRequired: true,
-                                        itemAsString: (item) => item['display']!,
+                                        itemAsString:
+                                            (item) => item['display']!,
                                         onChanged: (value) {
                                           setState(() {
                                             _selectedGender = value;
@@ -521,7 +574,6 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Username field removed as requested
-
                                 const SizedBox(height: 8),
 
                                 // Password
@@ -531,10 +583,13 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                   isRequired: true,
                                   confirmPasswordController: null,
                                 ),
-                                
+
                                 // Password requirements hint
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4, left: 8),
+                                  padding: const EdgeInsets.only(
+                                    top: 4,
+                                    left: 8,
+                                  ),
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
@@ -551,7 +606,8 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                 const SizedBox(height: 30),
 
                                 // Display validation errors if any
-                                if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                                if (_validationErrors != null &&
+                                    _validationErrors!.isNotEmpty)
                                   ValidationErrorDisplay(
                                     errors: _validationErrors!,
                                     onDismiss: () {
@@ -560,7 +616,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                       });
                                     },
                                   ),
-                                
+
                                 // Register Button
                                 SizedBox(
                                   width: double.infinity,
@@ -612,34 +668,36 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
 
     // Validate form fields
     final formValid = _formKey.currentState!.validate();
-    
+
     // Validate dropdowns
     final dropdownsValid = _validateDropdowns();
-    
+
     // Return if any validation fails
     if (!formValid || !dropdownsValid) {
       return;
     }
 
     // Show loading dialog with animation
-    LoadingDialog.show(
-      context,
-      message: 'Processing your registration...',
-    );
+    LoadingDialog.show(context, message: 'Processing your registration...');
 
     try {
       // Convert profile picture to Uint8List
-      final Uint8List profilePictureBytes = await _profilePictureFile!.readAsBytes();
-      
+      final Uint8List profilePictureBytes =
+          await _profilePictureFile!.readAsBytes();
+
       // Register user using auth service
       final authService = AuthService();
       await authService.registerCabinCrew(
         name: _fullNameController.text,
         email: _emailController.text,
         password: _passwordController.text,
-        passwordConfirmation: _passwordController.text, // Using password as confirmation since confirm field was removed
+        passwordConfirmation:
+            _passwordController
+                .text, // Using password as confirmation since confirm field was removed
         staffNumber: _staffNoController.text,
-        username: _emailController.text, // Using email as username since username field was removed
+        username:
+            _emailController
+                .text, // Using email as username since username field was removed
         mobile: _mobileController.text,
         address: _addressController.text,
         profilePicture: profilePictureBytes,
@@ -670,14 +728,14 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
         // Handle validation errors
         if (e.isValidationError) {
           final errors = e.validationErrors;
-          
+
           // For debugging
           print('Validation errors: $errors');
-          
+
           // Update UI with validation errors
           setState(() {
             _validationErrors = errors;
-            
+
             // Mark fields with errors
             if (errors.containsKey('email')) {
               _hasError['email'] = true;
@@ -692,7 +750,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
             if (errors.containsKey('password')) {
               _hasError['password'] = true;
             }
-            
+
             // Scroll to the top of the form to show validation errors
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (_scrollController.hasClients) {
@@ -707,10 +765,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
         } else {
           // Show general API error
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(e.message), backgroundColor: Colors.red),
           );
         }
       } else {
@@ -756,9 +811,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
           (context) => AlertDialog(
             backgroundColor: Colors.white,
             titlePadding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
@@ -766,16 +819,15 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                 children: [
                   Text(
                     'Draw Your Signature',
-                    style: GoogleFonts.poppins(color: Colors.black, fontSize: 18),
+                    style: GoogleFonts.poppins(
+                      color: Colors.black,
+                      fontSize: 18,
+                    ),
                     textAlign: TextAlign.left,
                   ),
                   InkWell(
                     onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.close,
-                      color: AppTheme.meaRed,
-                      size: 24,
-                    ),
+                    child: Icon(Icons.close, color: AppTheme.meaRed, size: 24),
                   ),
                 ],
               ),
@@ -900,7 +952,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
       ),
     );
   }
-  
+
   // Special field for password with additional validation
   Widget _buildPasswordField({
     required TextEditingController controller,
@@ -910,13 +962,14 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
   }) {
     final fieldKey = label.toLowerCase().replaceAll(' ', '_');
     final isConfirmPassword = confirmPasswordController != null;
-    
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.black.withAlpha(128),
-        border: _hasError[fieldKey] == true
-            ? Border.all(color: Colors.red, width: 1.0)
-            : null,
+        border:
+            _hasError[fieldKey] == true
+                ? Border.all(color: Colors.red, width: 1.0)
+                : null,
       ),
       child: TextFormField(
         controller: controller,
@@ -945,7 +998,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
             });
             return '';
           }
-          
+
           // Password length validation
           if (!isConfirmPassword && value != null && value.length < 6) {
             setState(() {
@@ -953,7 +1006,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
             });
             return '';
           }
-          
+
           setState(() {
             _hasError[fieldKey] = false;
           });
