@@ -3,11 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'payment_webview_screen.dart';
 
 class PaymentOptionsScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -145,11 +146,11 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
         "invoice": "Payment for MEA Cabin Crew Registration",
         "externalId": externalId,
         "successCallbackUrl":
-            "https://mea.com.lb/api/whish-pay/success-callback",
+            "${ApiConstants.baseUrl}/api/whish-pay/success-callback",
         "failureCallbackUrl":
-            "https://mea.com.lb/api/whish-pay/failure-callback",
-        "successRedirectUrl": "https://mea.com.lb/payment-success",
-        "failureRedirectUrl": "https://mea.com.lb/payment-failure",
+            "${ApiConstants.baseUrl}/api/whish-pay/failure-callback",
+        "successRedirectUrl": "${ApiConstants.baseUrl}/payment-success",
+        "failureRedirectUrl": "${ApiConstants.baseUrl}/payment-failure",
       };
 
       debugPrint('Payment request: ${jsonEncode(paymentData)}');
@@ -171,21 +172,23 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
           _isLoading = false;
         });
 
-        // Launch URL in browser
+        // Show payment in WebView
         if (_paymentUrl != null) {
-          final Uri uri = Uri.parse(_paymentUrl!);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
-            // After launching the URL, wait a moment and then check payment status
-            if (mounted) {
-              Future.delayed(const Duration(seconds: 1), () {
-                if (mounted) {
-                  _checkPaymentStatus();
-                }
-              });
-            }
-          } else {
-            throw Exception('Could not launch $_paymentUrl');
+          final result = await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => PaymentWebViewScreen(paymentUrl: _paymentUrl!),
+            ),
+          );
+          if (!mounted) return;
+          if (result == 'success') {
+            _onPaymentSuccess();
+          } else if (result == 'failure') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Payment failed. Please try again.'),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         }
       } else {
@@ -316,7 +319,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                         ),
                       ),
                       Text(
-                        '5,000.00 L£',
+                        '5,000.00 LBP',
                         style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
