@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:mea_mobile/services/api/api_constants.dart';
 
 class PaymentWebViewScreen extends StatefulWidget {
   final String paymentUrl;
@@ -12,35 +13,48 @@ class PaymentWebViewScreen extends StatefulWidget {
 class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   late final WebViewController _controller;
   bool _isLoading = true;
+  // String? _previousInvoicePayUrl;
 
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (url) {
-            // Show loading indicator
-            setState(() => _isLoading = true);
-          },
-          onPageFinished: (url) {
-            setState(() => _isLoading = false);
-          },
-          onNavigationRequest: (NavigationRequest request) {
-            if (request.url == 'https://mea.com.lb/payment-success') {
-              Navigator.of(context).pop('success');
-              return NavigationDecision.prevent;
-            }
-            if (request.url == 'https://mea.com.lb/payment-failure') {
-              Navigator.of(context).pop('failure');
-              return NavigationDecision.prevent;
-            }
-            return NavigationDecision.navigate;
-          },
-        ),
-      )
-      ..loadRequest(Uri.parse(widget.paymentUrl));
+    _controller =
+        WebViewController()
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onPageStarted: (url) {
+                // Show loading indicator
+                setState(() => _isLoading = true);
+              },
+              onPageFinished: (url) {
+                setState(() => _isLoading = false);
+              },
+              onNavigationRequest: (NavigationRequest request) {
+                debugPrint('Navigation request: ${request.url}');
+                final successUrl = '${ApiConstants.baseUrl}/payment-success';
+                final failureUrl = '${ApiConstants.baseUrl}/payment-failure';
+                if (request.url == successUrl) {
+                  Navigator.of(context).pop('success');
+                  return NavigationDecision.prevent;
+                }
+                if (request.url == failureUrl) {
+                  Navigator.of(context).pop('failure');
+                  return NavigationDecision.prevent;
+                }
+                // If redirected to /invoice/pay/ and matches previous, treat as failure
+                // if (request.url.contains('/invoice/pay/')) {
+                //   if (_previousInvoicePayUrl == request.url) {
+                //     Navigator.of(context).pop('failure');
+                //     return NavigationDecision.prevent;
+                //   }
+                //   _previousInvoicePayUrl = request.url;
+                // }
+                return NavigationDecision.navigate;
+              },
+            ),
+          )
+          ..loadRequest(Uri.parse(widget.paymentUrl));
   }
 
   @override
@@ -55,8 +69,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator()),
+          if (_isLoading) const Center(child: CircularProgressIndicator()),
         ],
       ),
     );

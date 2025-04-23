@@ -176,7 +176,8 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
         if (_paymentUrl != null) {
           final result = await Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => PaymentWebViewScreen(paymentUrl: _paymentUrl!),
+              builder:
+                  (context) => PaymentWebViewScreen(paymentUrl: _paymentUrl!),
             ),
           );
           if (!mounted) return;
