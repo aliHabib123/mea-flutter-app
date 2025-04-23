@@ -53,8 +53,8 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
     try {
       // Register user using auth service
       final authService = AuthService();
-
-      if (widget.userType == 'cabin_crew') {
+      try {
+        //if (widget.userType == 'cabin_crew') {
         await authService.registerCabinCrew(
           name: widget.userData['name'],
           email: widget.userData['email'],
@@ -70,24 +70,33 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
           bloodType: widget.userData['bloodType'],
           title: widget.userData['title'],
         );
+        //}
+        // Add other user types here if needed
+
+        if (!mounted) return;
+        // Close loading dialog
+        Navigator.of(context, rootNavigator: true).pop();
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Registration successful!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        // Navigate to home screen and remove all previous routes
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil('/home', (route) => false);
+      } catch (e) {
+        if (!mounted) return;
+        Navigator.of(context, rootNavigator: true).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Registration failed: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
-      // Add other user types here if needed
-
-      if (!mounted) return;
-
-      // Close loading dialog
-      Navigator.of(context, rootNavigator: true).pop();
-
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful!'),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      // Navigate to home screen and remove all previous routes
-      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
     } catch (e) {
       if (!mounted) return;
 

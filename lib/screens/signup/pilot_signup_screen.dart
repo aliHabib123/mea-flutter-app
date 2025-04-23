@@ -378,57 +378,34 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child:
-                                          CustomDropdown<Map<String, String>>(
-                                            hint: 'Blood Type',
-                                            value: _selectedBloodType,
-                                            items: [
-                                              {
-                                                'display': 'A Positive',
-                                                'value': 'A+',
-                                              },
-                                              {
-                                                'display': 'A Negative',
-                                                'value': 'A-',
-                                              },
-                                              {
-                                                'display': 'B Positive',
-                                                'value': 'B+',
-                                              },
-                                              {
-                                                'display': 'B Negative',
-                                                'value': 'B-',
-                                              },
-                                              {
-                                                'display': 'AB Positive',
-                                                'value': 'AB+',
-                                              },
-                                              {
-                                                'display': 'AB Negative',
-                                                'value': 'AB-',
-                                              },
-                                              {
-                                                'display': 'O Positive',
-                                                'value': 'O+',
-                                              },
-                                              {
-                                                'display': 'O Negative',
-                                                'value': 'O-',
-                                              },
-                                            ],
-                                            hasError:
-                                                _hasError['bloodType'] == true,
-                                            isRequired: true,
-                                            itemAsString:
-                                                (item) => item['display']!,
-                                            onChanged: (value) {
-                                              setState(() {
-                                                _selectedBloodType = value;
-                                                _hasError['bloodType'] =
-                                                    value == null;
-                                              });
-                                            },
-                                          ),
+                                      child: CustomDropdown<
+                                        Map<String, String>
+                                      >(
+                                        hint: 'Blood Type',
+                                        value: _selectedBloodType,
+                                        items: [
+                                          {'display': 'A+', 'value': 'A+'},
+                                          {'display': 'A-', 'value': 'A-'},
+                                          {'display': 'B+', 'value': 'B+'},
+                                          {'display': 'B-', 'value': 'B-'},
+                                          {'display': 'AB+', 'value': 'AB+'},
+                                          {'display': 'AB-', 'value': 'AB-'},
+                                          {'display': 'O+', 'value': 'O+'},
+                                          {'display': 'O-', 'value': 'O-'},
+                                        ],
+                                        hasError:
+                                            _hasError['bloodType'] == true,
+                                        isRequired: true,
+                                        itemAsString:
+                                            (item) => item['display']!,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _selectedBloodType = value;
+                                            _hasError['bloodType'] =
+                                                value == null;
+                                          });
+                                        },
+                                      ),
                                     ),
                                   ],
                                 ),

@@ -178,6 +178,7 @@ class AuthService {
     // Note: title is now used as user_type instead of being sent separately
 
     // Prepare files for multipart form data if they exist
+    print('About to call API for registration');
     final files = <String, Uint8List>{};
 
     if (profilePicture != null) {
