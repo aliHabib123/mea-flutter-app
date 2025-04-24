@@ -934,6 +934,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 name: _nameController.text,
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
+                                                staffNumber: _staffNumberController.text,
                                                 address: _addressController.text,
                                                 gender: _selectedGender,
                                                 bloodType: _selectedBloodType,

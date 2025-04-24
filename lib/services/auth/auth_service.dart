@@ -339,6 +339,7 @@ class AuthService {
     required String name,
     required String email,
     required String mobile,
+    String? staffNumber,
     String? address,
     String? gender,
     String? bloodType,
@@ -364,6 +365,18 @@ class AuthService {
         'email': email,
         'mobile': mobile,
       };
+
+      // Add staff number if provided
+      if (staffNumber != null && staffNumber.isNotEmpty) {
+        data['staff_number'] = staffNumber;
+      } else {
+        // Get current user to retrieve staff number
+        final currentUser = await getCurrentUser();
+        if (currentUser?.staffNumber != null && currentUser!.staffNumber!.isNotEmpty) {
+          data['staff_number'] = currentUser.staffNumber;
+          debugPrint('Adding staff_number from current user: ${currentUser.staffNumber}');
+        }
+      }
 
       if (address != null && address.isNotEmpty) {
         data['address'] = address;
@@ -416,48 +429,53 @@ class AuthService {
 
       Response response;
 
-      if (profilePictureFile != null || signatureBytes != null) {
-        debugPrint('Creating multipart form data for files');
+      // Always use multipart form data to ensure proper handling of files
+      debugPrint('Creating multipart form data for request');
 
-        // Create form data for multipart request
-        final formData = FormData.fromMap(data);
+      // Create form data for multipart request
+      final formData = FormData.fromMap(data);
 
-        // Add profile picture if provided
-        if (profilePictureFile != null) {
-          debugPrint('Adding profile picture: ${profilePictureFile.path}');
-          formData.files.add(
-            MapEntry(
-              'profile_picture',
-              await MultipartFile.fromFile(
-                profilePictureFile.path,
-                filename: profilePictureFile.path.split('/').last,
-                contentType: MediaType('image', 'jpeg'),
-              ),
+      // Add profile picture if provided
+      if (profilePictureFile != null) {
+        debugPrint('Adding profile picture: ${profilePictureFile.path}');
+        formData.files.add(
+          MapEntry(
+            'profile_picture',
+            await MultipartFile.fromFile(
+              profilePictureFile.path,
+              filename: profilePictureFile.path.split('/').last,
+              contentType: MediaType('image', 'jpeg'),
             ),
-          );
-        }
+          ),
+        );
+      } else {
+        // If no new profile picture is provided, but we need to keep the existing one
+        // We don't need to do anything special here as the API will keep the existing picture
+        // if no new one is provided
+        debugPrint('No new profile picture provided');
+      }
 
-        // Add signature if provided
-        if (signatureBytes != null) {
-          debugPrint('Adding signature image');
-          formData.files.add(
-            MapEntry(
-              'signature',
-              MultipartFile.fromBytes(
-                signatureBytes,
-                filename: 'signature.png',
-                contentType: MediaType('image', 'png'),
-              ),
+      // Add signature if provided
+      if (signatureBytes != null) {
+        debugPrint('Adding signature image');
+        formData.files.add(
+          MapEntry(
+            'signature',
+            MultipartFile.fromBytes(
+              signatureBytes,
+              filename: 'signature.png',
+              contentType: MediaType('image', 'png'),
             ),
-          );
-        }
+          ),
+        );
+      } else if (!clearSignature) {
+        // If no new signature is provided and we're not clearing it,
+        // we don't need to do anything special as the API will keep the existing signature
+        debugPrint('No new signature provided, keeping existing one');
+      }
 
         debugPrint('Sending multipart POST request to /api/user/profile');
         response = await dio.post('/api/user/profile', data: formData);
-      } else {
-        debugPrint('Sending regular POST request to /api/user/profile');
-        response = await dio.post('/api/user/profile', data: data);
-      }
 
       debugPrint('Response status code: ${response.statusCode}');
 
