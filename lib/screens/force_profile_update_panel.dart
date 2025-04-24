@@ -10,6 +10,7 @@ import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/widgets/error_message.dart';
 
 class ForceProfileUpdatePanel extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -22,6 +23,7 @@ class ForceProfileUpdatePanel extends StatefulWidget {
 
 class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   final Map<String, bool> _hasError = {}; // Track error state for each field
+  Map<String, List<String>>? _validationErrors;
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -160,7 +162,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
           ),
       });
 
-      final response = await apiService.put(
+      final response = await apiService.post(
         '/api/user/profile',
         data: formData,
       );
@@ -168,19 +170,25 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
         if (mounted) {
           Navigator.of(context).pop(true);
         }
+      } else if (response['errors'] != null && response['errors'] is Map) {
+        setState(() {
+          _validationErrors = Map<String, List<String>>.from(response['errors']);
+        });
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response['message'] ?? 'Profile update failed'),
-          ),
-        );
+        setState(() {
+          _validationErrors = {
+            'general': [response['message'] ?? 'Profile update failed']
+          };
+        });
       }
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      setState(() {
+        _validationErrors = {
+          'general': ['Error: ${e.toString()}']
+        };
+      });
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      setState(() => _isLoading = false);
     }
   }
 
@@ -220,6 +228,13 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                        ValidationErrorDisplay(
+                          errors: _validationErrors!,
+                          onDismiss: () {
+                            setState(() => _validationErrors = null);
+                          },
+                        ),
                       Text(
                         'Update Your Profile',
                         style: GoogleFonts.playfairDisplay(
