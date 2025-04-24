@@ -438,11 +438,11 @@ class AuthService {
           );
         }
 
-        debugPrint('Sending multipart PUT request to /api/user/profile');
-        response = await dio.put('/api/user/profile', data: formData);
+        debugPrint('Sending multipart POST request to /api/user/profile');
+        response = await dio.post('/api/user/profile', data: formData);
       } else {
-        debugPrint('Sending regular PUT request to /api/user/profile');
-        response = await dio.put('/api/user/profile', data: data);
+        debugPrint('Sending regular POST request to /api/user/profile');
+        response = await dio.post('/api/user/profile', data: data);
       }
 
       debugPrint('Response status code: ${response.statusCode}');
