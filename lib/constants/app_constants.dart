@@ -1,3 +1,12 @@
+// User type options for profile update panel
+const List<Map<String, String>> userTypeOptions = [
+  {'display': 'Cabin Crew', 'value': 'cabin-crew'},
+  {'display': 'Supervisor', 'value': 'supervisor'},
+  {'display': 'ILM', 'value': 'ilm'},
+  {'display': 'Pilot', 'value': 'pilot'},
+  {'display': 'Copilot', 'value': 'copilot'},
+];
+
 // Example: Title options for Cabin Crew sign-up
 const List<Map<String, String>> cabinCrewTitleOptions = [
   {'display': 'Cabin Crew', 'value': 'cabin-crew'},

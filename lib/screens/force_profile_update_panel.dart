@@ -5,10 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 
 class ForceProfileUpdatePanel extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -224,19 +224,19 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                       ),
                       _buildDropdownField(
                         'Gender',
-                        ['male', 'female', 'other'],
+                        genderOptions,
                         _selectedGender,
                         (val) => setState(() => _selectedGender = val),
                       ),
                       _buildDropdownField(
                         'Blood Type',
-                        ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+                        bloodTypesOptions,
                         _selectedBloodType,
                         (val) => setState(() => _selectedBloodType = val),
                       ),
                       _buildDropdownField(
-                        'User Type',
-                        ['cabin-crew', 'supervisor', 'ilm', 'pilot', 'copilot'],
+                        'Title',
+                        cabinCrewTitleOptions,
                         _selectedUserType,
                         (val) => setState(() => _selectedUserType = val),
                       ),
@@ -304,51 +304,71 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-          contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: Container(
+        decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
+        child: TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          style: const TextStyle(color: Colors.white, fontSize: 13),
+          decoration: InputDecoration(
+            labelText: label,
+            labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
+            hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 6,
+              horizontal: 10,
+            ),
+          ),
+          validator: (value) {
+            if (isRequired && (value == null || value.trim().isEmpty)) {
+              return '$label is required.';
+            }
+            return null;
+          },
         ),
-        validator: (value) {
-          if (isRequired && (value == null || value.trim().isEmpty)) {
-            return '$label is required.';
-          }
-          return null;
-        },
       ),
     );
   }
 
   Widget _buildDropdownField(
     String label,
-    List<String> options,
+    List<Map<String, String>> options,
     String? value,
     ValueChanged<String?> onChanged,
   ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: DropdownButtonFormField<String>(
-        value: value,
-        items:
-            options
-                .map((opt) => DropdownMenuItem(value: opt, child: Text(opt)))
-                .toList(),
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-          contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: Container(
+        decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
+        child: DropdownButtonFormField<String>(
+          value: value,
+          items:
+              options
+                  .map(
+                    (opt) => DropdownMenuItem(
+                      value: opt['value'],
+                      child: Text(
+                        opt['display'] ?? '',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  )
+                  .toList(),
+          decoration: InputDecoration(
+            labelText: label,
+            labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
+            hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 6,
+              horizontal: 10,
+            ),
+          ),
+          onChanged: onChanged,
+          style: const TextStyle(color: Colors.white, fontSize: 13),
+          dropdownColor: Colors.black,
         ),
-        onChanged: onChanged,
-        validator: (val) {
-          if ((label == 'Gender' || label == 'User Type') &&
-              (val == null || val.isEmpty)) {
-            return '$label is required.';
-          }
-          return null;
-        },
       ),
     );
   }
