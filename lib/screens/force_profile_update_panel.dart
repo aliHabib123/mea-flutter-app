@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:signature/signature.dart';
+import 'package:mea_mobile/widgets/custom_dropdown.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:dio/dio.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
@@ -26,6 +27,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   final _mobileController = TextEditingController();
   final _addressController = TextEditingController();
   final _staffNumberController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  bool _obscurePassword = true;
 
   String? _selectedGender;
   String? _selectedBloodType;
@@ -180,8 +184,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
+            foregroundColor: Colors.white,
             elevation: 0,
-            title: const Text('Update Profile'),
+            title: const Text(''),
             automaticallyImplyLeading: false,
           ),
           body: AbsorbPointer(
@@ -199,40 +204,72 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         style: GoogleFonts.playfairDisplay(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
-                      _buildTextField(_nameController, 'Full Name', true),
-                      _buildTextField(
-                        _emailController,
-                        'Email',
-                        true,
-                        keyboardType: TextInputType.emailAddress,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildTextField(
+                              _nameController,
+                              'Full Name',
+                              true,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildTextField(
+                              _staffNumberController,
+                              'Staff Number',
+                              false,
+                            ),
+                          ),
+                        ],
                       ),
-                      _buildTextField(
-                        _mobileController,
-                        'Mobile',
-                        false,
-                        keyboardType: TextInputType.phone,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildTextField(
+                              _emailController,
+                              'Email',
+                              true,
+                              keyboardType: TextInputType.emailAddress,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildTextField(
+                              _mobileController,
+                              'Mobile',
+                              false,
+                              keyboardType: TextInputType.phone,
+                            ),
+                          ),
+                        ],
                       ),
                       _buildTextField(_addressController, 'Address', false),
-                      _buildTextField(
-                        _staffNumberController,
-                        'Staff Number',
-                        false,
-                      ),
-                      _buildDropdownField(
-                        'Gender',
-                        genderOptions,
-                        _selectedGender,
-                        (val) => setState(() => _selectedGender = val),
-                      ),
-                      _buildDropdownField(
-                        'Blood Type',
-                        bloodTypesOptions,
-                        _selectedBloodType,
-                        (val) => setState(() => _selectedBloodType = val),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildDropdownField(
+                              'Gender',
+                              genderOptions,
+                              _selectedGender,
+                              (val) => setState(() => _selectedGender = val),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildDropdownField(
+                              'Blood Type',
+                              bloodTypesOptions,
+                              _selectedBloodType,
+                              (val) => setState(() => _selectedBloodType = val),
+                            ),
+                          ),
+                        ],
                       ),
                       _buildDropdownField(
                         'Title',
@@ -240,12 +277,20 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         _selectedUserType,
                         (val) => setState(() => _selectedUserType = val),
                       ),
-                      const SizedBox(height: 12),
+                      _buildPasswordField(),
+                      const SizedBox(height: 10),
                       Row(
                         children: [
                           Expanded(
                             child: OutlinedButton(
                               onPressed: _pickProfilePicture,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppTheme.meaBlue,
+                                foregroundColor: Colors.white,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                              ),
                               child: Text(
                                 _profilePictureFile != null
                                     ? 'Change Picture'
@@ -257,6 +302,13 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                           Expanded(
                             child: OutlinedButton(
                               onPressed: _pickSignature,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppTheme.meaBlue,
+                                foregroundColor: Colors.white,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                              ),
                               child: Text(
                                 _signatureImage != null
                                     ? 'Change Signature'
@@ -266,11 +318,12 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 50),
                       ElevatedButton(
                         onPressed: _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.meaBlue,
+                          backgroundColor: AppTheme.meaRed,
+                          foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         child:
@@ -339,24 +392,35 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
+      child: CustomDropdown<Map<String, String>>(
+        hint: label,
+        value:
+            value == null
+                ? null
+                : options.firstWhere(
+                  (opt) => opt['value'] == value,
+                  orElse: () => options[0],
+                ),
+        items: options,
+        onChanged: (selected) => onChanged(selected?['value']),
+        itemAsString: (item) => item['display'] ?? '',
+        isRequired: label == 'Gender' || label == 'Title',
+        hasError: false,
+      ),
+    );
+  }
+
+  Widget _buildPasswordField() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
       child: Container(
         decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
-        child: DropdownButtonFormField<String>(
-          value: value,
-          items:
-              options
-                  .map(
-                    (opt) => DropdownMenuItem(
-                      value: opt['value'],
-                      child: Text(
-                        opt['display'] ?? '',
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-                  )
-                  .toList(),
+        child: TextFormField(
+          controller: _passwordController,
+          obscureText: _obscurePassword,
+          style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
-            labelText: label,
+            labelText: 'Password',
             labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
             hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
             border: InputBorder.none,
@@ -364,10 +428,28 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
               vertical: 6,
               horizontal: 10,
             ),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                color: Colors.white70,
+                size: 18,
+              ),
+              onPressed: () {
+                setState(() {
+                  _obscurePassword = !_obscurePassword;
+                });
+              },
+            ),
           ),
-          onChanged: onChanged,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          dropdownColor: Colors.black,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Password is required.';
+            }
+            if (value.length < 6) {
+              return 'Password must be at least 6 characters.';
+            }
+            return null;
+          },
         ),
       ),
     );
