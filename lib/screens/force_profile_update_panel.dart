@@ -113,8 +113,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     );
   }
 
+  bool get _isSpecialTitle => _selectedUserType == 'cabin-crew' || _selectedUserType == 'supervisor' || _selectedUserType == 'ilm';
+
   Future<void> _submit() async {
     // Validate all fields and set error states
+    final isSpecialTitle = _isSpecialTitle;
     final fieldChecks = {
       'name': _nameController.text.trim().isNotEmpty,
       'staffNumber': _staffNumberController.text.trim().isNotEmpty,
@@ -127,6 +130,8 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       'password':
           _passwordController.text.isNotEmpty &&
           _passwordController.text.length >= 6,
+      'profile_picture': !isSpecialTitle || _profilePictureFile != null,
+      'signature': !isSpecialTitle || _signatureImage != null,
     };
     setState(() {
       for (final entry in fieldChecks.entries) {
@@ -333,43 +338,63 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _pickProfilePicture,
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppTheme.meaBlue,
-                                foregroundColor: Colors.white,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                ),
-                              ),
-                              child: Text(
-                                _profilePictureFile != null
-                                    ? 'Change Picture'
-                                    : 'Add Picture',
-                              ),
-                            ),
+                          ElevatedButton(
+                            onPressed: _pickProfilePicture,
+                            child: Text(_profilePictureFile != null ? 'Change Picture' : 'Add Picture'),
                           ),
                           const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _pickSignature,
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppTheme.meaBlue,
-                                foregroundColor: Colors.white,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                ),
-                              ),
-                              child: Text(
-                                _signatureImage != null
-                                    ? 'Change Signature'
-                                    : 'Add Signature',
-                              ),
+                          if (_profilePictureFile != null)
+                            CircleAvatar(
+                              radius: 32,
+                              backgroundImage: FileImage(_profilePictureFile!),
+                            )
+                          else
+                            CircleAvatar(
+                              radius: 32,
+                              backgroundColor: Colors.grey.shade300,
+                              child: const Icon(Icons.person, size: 32, color: Colors.white),
                             ),
-                          ),
                         ],
                       ),
+                      if (_isSpecialTitle && _hasError['profile_picture'] == true)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, left: 4),
+                          child: Text(
+                            'Profile picture is required.',
+                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                          ),
+                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          ElevatedButton(
+                            onPressed: _pickSignature,
+                            child: Text(_signatureImage != null ? 'Change Signature' : 'Add Signature'),
+                          ),
+                          const SizedBox(width: 12),
+                          if (_signatureImage != null)
+                            Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade400, width: 1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Image.memory(
+                                _signatureImage!,
+                                width: 80,
+                                height: 40,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (_isSpecialTitle && _hasError['signature'] == true)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, left: 4),
+                          child: Text(
+                            'Signature is required.',
+                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                          ),
+                        ),
                       const SizedBox(height: 50),
                       ElevatedButton(
                         onPressed: _submit,
