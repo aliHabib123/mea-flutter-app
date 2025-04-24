@@ -77,14 +77,14 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     super.dispose();
   }
 
+  final List<Map<String, String>> titleOptions = [
+    {'display': 'Cabin Crew', 'value': 'cabin-crew'},
+    {'display': 'Supervisor', 'value': 'supervisor'},
+    {'display': 'ILM', 'value': 'ilm'},
+  ];
+
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {
-    final List<Map<String, String>> titleOptions = [
-      {'display': 'Cabin Crew', 'value': 'cabin-crew'},
-      {'display': 'Supervisor', 'value': 'supervisor'},
-      {'display': 'ILM', 'value': 'ilm'},
-    ];
-
     for (var option in titleOptions) {
       if (option['value'] == value) {
         return option;
@@ -351,17 +351,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                                 : _getTitleMap(
                                                   _titleController.text,
                                                 ),
-                                        items: [
-                                          {
-                                            'display': 'Cabin Crew',
-                                            'value': 'cabin-crew',
-                                          },
-                                          {
-                                            'display': 'Supervisor',
-                                            'value': 'supervisor',
-                                          },
-                                          {'display': 'ILM', 'value': 'ilm'},
-                                        ],
+                                        items: titleOptions,
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
                                         itemAsString:

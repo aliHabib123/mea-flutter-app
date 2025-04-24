@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
-import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/services/api/registration_validator.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
@@ -77,12 +76,13 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
     super.dispose();
   }
 
+  final List<Map<String, String>> titleOptions = [
+    {'display': 'Pilot', 'value': 'pilot'},
+    {'display': 'Copilot', 'value': 'copilot'},
+  ];
+
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {
-    final List<Map<String, String>> titleOptions = [
-      {'display': 'Pilot', 'value': 'pilot'},
-      {'display': 'Copilot', 'value': 'copilot'},
-    ];
     for (var option in titleOptions) {
       if (option['value'] == value) {
         return option;
@@ -348,16 +348,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
                                                 : _getTitleMap(
                                                   _titleController.text,
                                                 ),
-                                        items: [
-                                          {
-                                            'display': 'Pilot',
-                                            'value': 'pilot',
-                                          },
-                                          {
-                                            'display': 'Copilot',
-                                            'value': 'copilot',
-                                          },
-                                        ],
+                                        items: titleOptions,
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
                                         itemAsString:
