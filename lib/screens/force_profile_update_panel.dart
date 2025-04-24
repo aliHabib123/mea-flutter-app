@@ -152,6 +152,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
         'blood_type': _selectedBloodType,
         'user_type': _selectedUserType,
         'staff_number': _staffNumberController.text.trim(),
+        'password': _passwordController.text,
       };
       // Build FormData for multipart upload
       FormData formData = FormData.fromMap({
@@ -174,7 +175,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
 
       if (response['success'] == true) {
         if (mounted) {
-          Navigator.of(context).pop(true);
+          Navigator.of(context).pushReplacementNamed('/home');
         }
       } else if (response['errors'] != null && response['errors'] is Map) {
         setState(() {
