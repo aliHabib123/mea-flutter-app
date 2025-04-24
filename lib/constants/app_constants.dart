@@ -11,6 +11,9 @@ const List<Map<String, String>> pilotTitleOptions = [
   {'display': 'Copilot', 'value': 'copilot'},
 ];
 
+/// MEA Request Form URL
+const String kMeaRequestFormUrl = 'https://www.mea.com.lb/';
+
 // Add more arrays or constants below as needed, e.g.:
 // const List<String> genderOptions = ['Male', 'Female', 'Other'];
 // const List<String> bloodTypes = ['A+', 'A-', 'B+', ...];

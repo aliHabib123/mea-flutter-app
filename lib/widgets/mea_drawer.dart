@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// A full-width drawer that opens when the burger menu icon is tapped.
 ///
@@ -201,7 +203,7 @@ class MEADrawer extends StatelessWidget {
 
   Widget _buildMenuItem(BuildContext context, Map<String, dynamic> item) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
         // Close the drawer first
         if (onClose != null) {
           onClose!();
@@ -209,6 +211,17 @@ class MEADrawer extends StatelessWidget {
 
         // Log which menu item was clicked for debugging
         debugPrint('Drawer item clicked: ${item['title']}');
+
+        // Special case: Open MEA request form in browser
+        if (item['access_key'] == 'request-form') {
+          final url = Uri.parse(kMeaRequestFormUrl);
+          if (await canLaunchUrl(url)) {
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+          } else {
+            debugPrint('Could not launch $kMeaRequestFormUrl');
+          }
+          return;
+        }
 
         // Navigate directly using pushReplacementNamed to prevent stack buildup
         if (item.containsKey('route')) {
