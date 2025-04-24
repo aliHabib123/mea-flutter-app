@@ -166,25 +166,28 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
         '/api/user/profile',
         data: formData,
       );
+
       if (response['success'] == true) {
         if (mounted) {
           Navigator.of(context).pop(true);
         }
       } else if (response['errors'] != null && response['errors'] is Map) {
         setState(() {
-          _validationErrors = Map<String, List<String>>.from(response['errors']);
+          _validationErrors = (response['errors'] as Map<String, dynamic>).map(
+            (key, value) => MapEntry(key, List<String>.from(value)),
+          );
         });
       } else {
         setState(() {
           _validationErrors = {
-            'general': [response['message'] ?? 'Profile update failed']
+            'general': [response['message'] ?? 'Profile update failed'],
           };
         });
       }
     } catch (e) {
       setState(() {
         _validationErrors = {
-          'general': ['Error: ${e.toString()}']
+          'general': ['Error: ${e.toString()}'],
         };
       });
     } finally {
@@ -228,7 +231,8 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                      if (_validationErrors != null &&
+                          _validationErrors!.isNotEmpty)
                         ValidationErrorDisplay(
                           errors: _validationErrors!,
                           onDismiss: () {
