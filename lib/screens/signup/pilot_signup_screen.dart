@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -9,9 +11,7 @@ import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_exception.dart';
-import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -78,19 +78,16 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
   }
 
   // Helper method to get the title map from the internal value
-  // Title dropdown options with display and internal values
-  final List<Map<String, String>> _titleOptions = [
-    {'display': 'Pilot', 'value': 'pilot'},
-    {'display': 'Copilot', 'value': 'copilot'},
-  ];
-
   Map<String, String>? _getTitleMap(String value) {
-    for (var option in _titleOptions) {
+    final List<Map<String, String>> titleOptions = [
+      {'display': 'Pilot', 'value': 'pilot'},
+      {'display': 'Copilot', 'value': 'copilot'},
+    ];
+    for (var option in titleOptions) {
       if (option['value'] == value) {
         return option;
       }
     }
-
     return null;
   }
 

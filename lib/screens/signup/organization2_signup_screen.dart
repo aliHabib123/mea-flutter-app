@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -8,8 +12,7 @@ import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -79,9 +82,10 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {
     final List<Map<String, String>> titleOptions = [
-      {'display': 'Director', 'value': 'org2-director'},
-      {'display': 'Team Lead', 'value': 'org2-team-lead'},
-      {'display': 'Associate', 'value': 'org2-associate'},
+      // example, update as needed
+      {'display': 'Org2 Staff', 'value': 'org2-staff'},
+      {'display': 'Org2 Manager', 'value': 'org2-manager'},
+      {'display': 'Org2 Director', 'value': 'org2-director'},
     ];
 
     for (var option in titleOptions) {
@@ -351,14 +355,17 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
                                                 ),
                                         items: [
                                           {
-                                            'display': 'Cabin Crew',
-                                            'value': 'cabin-crew',
+                                            'display': 'Org2 Staff',
+                                            'value': 'org2-staff',
                                           },
                                           {
-                                            'display': 'Supervisor',
-                                            'value': 'supervisor',
+                                            'display': 'Org2 Manager',
+                                            'value': 'org2-manager',
                                           },
-                                          {'display': 'ILM', 'value': 'ilm'},
+                                          {
+                                            'display': 'Org2 Director',
+                                            'value': 'org2-director',
+                                          },
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,

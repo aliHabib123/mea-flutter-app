@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -8,8 +12,7 @@ import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -79,11 +82,11 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {
     final List<Map<String, String>> titleOptions = [
-      {'display': 'Executive', 'value': 'org3-executive'},
-      {'display': 'Manager', 'value': 'org3-manager'},
-      {'display': 'Staff', 'value': 'org3-staff'},
+      // example, update as needed
+      {'display': 'Org3 Staff', 'value': 'org3-staff'},
+      {'display': 'Org3 Manager', 'value': 'org3-manager'},
+      {'display': 'Org3 Director', 'value': 'org3-director'},
     ];
-
     for (var option in titleOptions) {
       if (option['value'] == value) {
         return option;
@@ -447,14 +450,17 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
                                         hint: '*Gender',
                                         value: _selectedGender,
                                         items: [
-                                          {'display': 'Male', 'value': 'male'},
                                           {
-                                            'display': 'Female',
-                                            'value': 'female',
+                                            'display': 'Org3 Staff',
+                                            'value': 'org3-staff',
                                           },
                                           {
-                                            'display': 'Other',
-                                            'value': 'other',
+                                            'display': 'Org3 Manager',
+                                            'value': 'org3-manager',
+                                          },
+                                          {
+                                            'display': 'Org3 Director',
+                                            'value': 'org3-director',
                                           },
                                         ],
                                         hasError: _hasError['gender'] == true,

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -8,8 +12,7 @@ import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/screens/payment/payment_options_screen.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -81,6 +84,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       {'display': 'Guest', 'value': 'others-guest'},
       {'display': 'Partner', 'value': 'others-partner'},
       {'display': 'Visitor', 'value': 'others-visitor'},
+      {'display': 'Contractor', 'value': 'others-contractor'},
     ];
 
     for (var option in titleOptions) {
@@ -351,14 +355,21 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                                 ),
                                         items: [
                                           {
-                                            'display': 'Cabin Crew',
-                                            'value': 'cabin-crew',
+                                            'display': 'Guest',
+                                            'value': 'others-guest',
                                           },
                                           {
-                                            'display': 'Supervisor',
-                                            'value': 'supervisor',
+                                            'display': 'Partner',
+                                            'value': 'others-partner',
                                           },
-                                          {'display': 'ILM', 'value': 'ilm'},
+                                          {
+                                            'display': 'Visitor',
+                                            'value': 'others-visitor',
+                                          },
+                                          {
+                                            'display': 'Contractor',
+                                            'value': 'others-contractor',
+                                          },
                                         ],
                                         hasError: _hasError['title'] == true,
                                         isRequired: true,
