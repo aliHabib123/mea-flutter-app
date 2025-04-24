@@ -28,6 +28,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
   final _addressController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   // Signature controller
   final SignatureController _signatureController = SignatureController(
@@ -55,6 +57,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _hasSignature = false;
   bool _signatureChanged = false;
 
+  // Password visibility
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+  
   bool _isLoading = true;
   UserModel? _user;
 
@@ -71,6 +77,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _emailController.dispose();
     _mobileController.dispose();
     _addressController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _signatureController.dispose();
     super.dispose();
   }
@@ -644,6 +652,110 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             for (var option in userTypeOptions)
                               option['value']!: option['display']!
                           },
+                        ),
+                        
+                        // Password Section
+                        _buildSectionHeader('Change Password'),
+                        
+                        // Password field
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withAlpha(30),
+                            borderRadius: BorderRadius.zero,
+                            border: _hasError['password'] == true
+                                ? Border.all(color: Colors.red, width: 1.0)
+                                : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                          ),
+                          child: TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                            decoration: InputDecoration(
+                              labelText: 'New Password',
+                              labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                  color: Colors.black54,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                              ),
+                              errorStyle: const TextStyle(height: 0),
+                            ),
+                            validator: (value) {
+                              if (value != null && value.isNotEmpty && value.length < 6) {
+                                setState(() {
+                                  _hasError['password'] = true;
+                                });
+                                return '';
+                              }
+                              setState(() {
+                                _hasError['password'] = false;
+                              });
+                              return null;
+                            },
+                          ),
+                        ),
+                        
+                        // Confirm Password field
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withAlpha(30),
+                            borderRadius: BorderRadius.zero,
+                            border: _hasError['confirm_password'] == true
+                                ? Border.all(color: Colors.red, width: 1.0)
+                                : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                          ),
+                          child: TextFormField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscureConfirmPassword,
+                            style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                            decoration: InputDecoration(
+                              labelText: 'Confirm Password',
+                              labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                                  color: Colors.black54,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _obscureConfirmPassword = !_obscureConfirmPassword;
+                                  });
+                                },
+                              ),
+                              errorStyle: const TextStyle(height: 0),
+                            ),
+                            validator: (value) {
+                              if (_passwordController.text.isNotEmpty && 
+                                  value != _passwordController.text) {
+                                setState(() {
+                                  _hasError['confirm_password'] = true;
+                                });
+                                return '';
+                              }
+                              setState(() {
+                                _hasError['confirm_password'] = false;
+                              });
+                              return null;
+                            },
+                          ),
                         ),
 
                         // Signature Section
