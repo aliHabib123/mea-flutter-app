@@ -43,6 +43,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   // Dropdown values
   String? _selectedBloodType;
   String? _selectedGender;
+  String? _selectedUserType;
 
   // Profile picture
   File? _profilePictureFile;
@@ -96,6 +97,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         // Set dropdown values
         _selectedBloodType = _user?.bloodType;
         _selectedGender = _user?.gender;
+        _selectedUserType = _user?.userType?.name ?? _user?.userTypeString;
 
         // Set profile picture URL
         _profilePictureUrl = _user?.profilePictureUrl;
@@ -407,7 +409,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             border: InputBorder.none,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: 12,
+              vertical: 8,
             ),
             suffixIcon: const Icon(
               Icons.arrow_drop_down,
@@ -520,6 +522,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         _buildSectionHeader('Personal Information'),
 
                         // Staff Number & Full Name in one row
+                        // Staff Number & Full Name in one row
                         Row(
                           children: [
                             Expanded(
@@ -528,8 +531,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 label: 'Staff Number',
                                 isRequired: true,
                                 errorKey: 'staff_number',
-                                readOnly:
-                                    true, // Staff number shouldn't be editable
+                                readOnly: true, // Staff number shouldn't be editable
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -624,6 +626,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ),
                           ],
+                        ),
+
+                        // Title dropdown
+                        _buildDropdown(
+                          label: 'Title',
+                          errorKey: 'user_type',
+                          selectedValue: _selectedUserType,
+                          options: userTypeOptions,
+                          onSelect: (value) {
+                            setState(() {
+                              _selectedUserType = value;
+                              _hasError['user_type'] = false;
+                            });
+                          },
+                          displayMap: {
+                            for (var option in userTypeOptions)
+                              option['value']!: option['display']!
+                          },
                         ),
 
                         // Signature Section
