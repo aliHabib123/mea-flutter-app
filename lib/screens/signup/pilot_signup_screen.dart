@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:signature/signature.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -638,68 +639,112 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
   // Form submission method
   Future<void> _submitForm() async {
     setState(() {
-      // Reset all error states
       _hasError.clear();
       _validationErrors = null;
     });
 
-    // Validate form fields
     final formValid = _formKey.currentState!.validate();
-
-    // Validate dropdowns
     final dropdownsValid = _validateDropdowns();
+    if (!formValid || !dropdownsValid) return;
 
-    // Return if any validation fails
-    if (!formValid || !dropdownsValid) {
-      return;
-    }
-
-    // Show loading dialog while preparing data
-    LoadingDialog.show(context, message: 'Preparing registration data...');
+    LoadingDialog.show(context, message: 'Validating registration data...');
 
     try {
-      // Convert profile picture to Uint8List
       final Uint8List? profilePictureBytes =
           _profilePictureFile != null
               ? await _profilePictureFile!.readAsBytes()
               : null;
-
-      // Prepare user data map
-      final Map<String, dynamic> userData = {
+      // Prepare validation data for API
+      final Map<String, dynamic> validationData = {
         'name': _fullNameController.text,
         'email': _emailController.text,
         'password': _passwordController.text,
-        'passwordConfirmation': _passwordController.text,
-        'staffNumber': _staffNoController.text,
-        'username': _emailController.text,
+        'password_confirmation': _passwordController.text,
+        'user_type': _titleController.text,
+        'staff_number': _staffNoController.text,
         'mobile': _mobileController.text,
         'address': _addressController.text,
-        'profilePicture': profilePictureBytes,
-        'signature': _signatureImage,
         'gender': _selectedGender?['value'],
-        'bloodType': _selectedBloodType?['value'],
-        'title': _titleController.text,
+        'blood_type': _selectedBloodType?['value'],
       };
-
-      LoadingDialog.hide(context);
-
-      // Navigate to payment options screen
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder:
-              (context) =>
-                  PaymentOptionsScreen(userData: userData, userType: 'pilot'),
-        ),
+      final response = await RegistrationValidator.validateRegistration(
+        fields: validationData,
+        profilePicture: profilePictureBytes,
+        signature: _signatureImage,
       );
-    } catch (e) {
-      // Close loading dialog
+      if (response != null && response['success'] == true) {
+        // Prepare user data for payment screen
+        final Map<String, dynamic> userData = {
+          'name': _fullNameController.text,
+          'email': _emailController.text,
+          'password': _passwordController.text,
+          'staffNumber': _staffNoController.text,
+          'mobile': _mobileController.text,
+          'address': _addressController.text,
+          'profilePicture': profilePictureBytes,
+          'signature': _signatureImage,
+          'gender': _selectedGender?['value'],
+          'bloodType': _selectedBloodType?['value'],
+          'title': _titleController.text,
+        };
+        LoadingDialog.hide(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) => PaymentOptionsScreen(
+                  userData: userData,
+                  userType: userData['title'] ?? 'pilot',
+                ),
+          ),
+        );
+      } else {
+        LoadingDialog.hide(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Validation failed: Unexpected response'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } on ApiException catch (e) {
       LoadingDialog.hide(context);
-
-      // Show error message
+      if (e.isValidationError) {
+        final errors = e.validationErrors;
+        setState(() {
+          _validationErrors = errors;
+          if (errors.containsKey('email')) _hasError['email'] = true;
+          if (errors.containsKey('staff_number')) _hasError['staffNo'] = true;
+          if (errors.containsKey('mobile')) _hasError['mobile'] = true;
+          if (errors.containsKey('password')) _hasError['password'] = true;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scrollController.hasClients) {
+            _scrollController.animateTo(
+              0,
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+      } else {
+        final errors = e.validationErrors;
+        if (errors.isNotEmpty) {
+          final errorMessages = errors.values.expand((v) => v).join("\n");
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessages), backgroundColor: Colors.red),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.message), backgroundColor: Colors.red),
+          );
+        }
+      }
+    } catch (e) {
+      LoadingDialog.hide(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error preparing registration: \\${e.toString()}'),
+          content: Text('Error validating registration: \\${e.toString()}'),
           backgroundColor: Colors.red,
         ),
       );
