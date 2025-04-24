@@ -15,16 +15,14 @@ class BlueInfoBannerExample extends StatelessWidget {
           loyaltyPoints: 1500,
           onStartCollectingPressed: () {
             // Handle collecting points action
-            print('Start collecting points pressed');
+            //print('Start collecting points pressed');
           },
         ),
-        
+
         const SizedBox(height: 20),
-        
+
         // Example of social media banner
-        const BlueInfoBanner(
-          type: BannerType.social,
-        ),
+        const BlueInfoBanner(type: BannerType.social),
       ],
     );
   }

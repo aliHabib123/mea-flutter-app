@@ -102,9 +102,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
           "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
       final timeStr =
           _flightTime != null
-              ? _flightTime!.hour.toString().padLeft(2, '0') +
-                  ':' +
-                  _flightTime!.minute.toString().padLeft(2, '0')
+              ? '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}'
               : '';
 
       final fields = {

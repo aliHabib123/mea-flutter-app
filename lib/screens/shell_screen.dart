@@ -61,7 +61,7 @@ class _ShellScreenState extends State<ShellScreen>
 
     // Set current route from initial route
     _currentRoute = widget.initialRoute;
-    
+
     // Check if we need to navigate to a specific tab based on route arguments
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final args = ModalRoute.of(context)?.settings.arguments;
@@ -70,7 +70,7 @@ class _ShellScreenState extends State<ShellScreen>
         if (args.containsKey('initialTabIndex')) {
           final tabIndex = args['initialTabIndex'] as int;
           _onBottomNavItemTapped(tabIndex);
-          
+
           // If selectedOfferId is provided, pass it to the offers screen
           if (tabIndex == 2 && args.containsKey('selectedOfferId')) {
             // Handle selected offer ID if needed
@@ -79,7 +79,7 @@ class _ShellScreenState extends State<ShellScreen>
         }
       }
     });
-    
+
     // Load user data
     _loadUserData();
   }
@@ -198,7 +198,6 @@ class _ShellScreenState extends State<ShellScreen>
 
     // Then use pushReplacementNamed to navigate to the route
     // This prevents navigation stack buildup
-    print('Navigating to route: $route with pushReplacementNamed');
     Navigator.of(context).pushReplacementNamed(route);
   }
 

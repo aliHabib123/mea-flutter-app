@@ -269,7 +269,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
                 () => _filterByCategory(category.id),
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
@@ -352,10 +352,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
         Container(
           width: double.infinity,
           color: AppTheme.meaBlue,
-          padding: const EdgeInsets.symmetric(
-            vertical: 12.0,
-            horizontal: 16.0,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
           child: Row(
             children: [
               Expanded(
@@ -395,7 +392,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
             ],
           ),
         ),
-        
+
         // Scrollable skeleton content
         Expanded(
           child: SingleChildScrollView(
@@ -527,10 +524,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
         Container(
           width: double.infinity,
           color: AppTheme.meaBlue,
-          padding: const EdgeInsets.symmetric(
-            vertical: 12.0,
-            horizontal: 16.0,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
           child: Row(
             children: [
               Expanded(

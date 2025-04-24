@@ -6,10 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 class OfferDetailsScreen extends StatefulWidget {
   final OfferModel offer;
 
-  const OfferDetailsScreen({
-    super.key,
-    required this.offer,
-  });
+  const OfferDetailsScreen({super.key, required this.offer});
 
   @override
   State<OfferDetailsScreen> createState() => _OfferDetailsScreenState();
@@ -17,7 +14,7 @@ class OfferDetailsScreen extends StatefulWidget {
 
 class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
   bool _isExpanded = false;
-  int _maxLines = 5;
+  final int _maxLines = 5;
   bool _showReadMore = false;
 
   @override
@@ -26,7 +23,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
     // Check if text is likely to need a read more button
     // This is a simple heuristic - if the text is longer than 300 characters
     // or has more than 5 lines, show the read more button
-    if (widget.offer.text.length > 300 || widget.offer.text.split('\n').length > _maxLines) {
+    if (widget.offer.text.length > 300 ||
+        widget.offer.text.split('\n').length > _maxLines) {
       setState(() {
         _showReadMore = true;
       });
@@ -71,10 +69,10 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                           ),
                         );
                       },
+                    ),
                   ),
                 ),
-              ),
-                
+
                 // Badge on top left
                 if (widget.offer.badgeText.isNotEmpty)
                   Positioned(
@@ -99,7 +97,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       ),
                     ),
                   ),
-                  
+
                 // Company logo on top right
                 Positioned(
                   top: -20,
@@ -120,10 +118,15 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                 ),
               ],
             ),
-            
+
             // Content padding
             Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 16.0), // Increased top padding
+              padding: const EdgeInsets.fromLTRB(
+                16.0,
+                24.0,
+                16.0,
+                16.0,
+              ), // Increased top padding
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -135,18 +138,25 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  
+
                   // Company name and location
                   RichText(
                     text: TextSpan(
                       children: [
                         const TextSpan(
                           text: 'Name: ',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
                         TextSpan(
                           text: widget.offer.companyName,
-                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
                         ),
                       ],
                     ),
@@ -157,11 +167,18 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       children: [
                         const TextSpan(
                           text: 'Location: ',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
                         TextSpan(
                           text: widget.offer.companyLocation,
-                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
                         ),
                       ],
                     ),
@@ -174,19 +191,26 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                           children: [
                             const TextSpan(
                               text: 'Phone: ',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
                             ),
                             TextSpan(
                               text: widget.offer.companyPhone,
-                              style: const TextStyle(fontSize: 14, color: Colors.black),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Offer description with read more functionality
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,8 +218,15 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       Text(
                         widget.offer.text,
                         maxLines: _isExpanded ? null : _maxLines,
-                        overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF666666)),
+                        overflow:
+                            _isExpanded
+                                ? TextOverflow.visible
+                                : TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: Color(0xFF666666),
+                        ),
                       ),
                       if (_showReadMore)
                         Padding(
@@ -218,29 +249,26 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                         ),
                     ],
                   ),
-                  
+
                   const SizedBox(height: 16),
                   const Divider(thickness: 1),
                   const SizedBox(height: 16),
-                  
+
                   // Book Now section title
                   const Text(
                     'Ready to Book?',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  
+
                   // Book Now description
                   const Text(
                     'Contact the company directly via WhatsApp to book this offer.',
                     style: TextStyle(fontSize: 12, height: 1.4),
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Book Now button
                   SizedBox(
                     width: double.infinity,
@@ -262,7 +290,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       child: const Text('BOOK NOW'),
                     ),
                   ),
-                  
+
                   // Bottom padding
                   const SizedBox(height: 30),
                 ],
@@ -273,25 +301,25 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
       ),
     );
   }
-  
+
   // Removed _buildInfoRow method as it's no longer needed
-  
+
   void _openWhatsApp(String phoneNumber) async {
     try {
       // Remove any non-numeric characters from the phone number
       final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
-      
+
       if (cleanPhone.isEmpty) {
         // Show error if phone number is empty
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid phone number')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Invalid phone number')));
         return;
       }
-      
+
       // Create WhatsApp URL
       final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone');
-      
+
       // Launch WhatsApp
       if (!await launchUrl(whatsappUri, mode: LaunchMode.externalApplication)) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -300,12 +328,12 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
       }
     } catch (e) {
       debugPrint('Error launching WhatsApp: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error opening WhatsApp')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Error opening WhatsApp')));
     }
   }
-  
+
   // Helper function to convert hex color string to Color
   Color _hexToColor(String hexColor) {
     hexColor = hexColor.replaceAll('#', '');

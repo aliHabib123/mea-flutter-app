@@ -14,7 +14,7 @@ class ServiceDetailScreen extends StatefulWidget {
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   bool _isExpanded = false;
-  int _maxLines = 5;
+  final int _maxLines = 5;
   bool _showReadMore = false;
 
   @override
