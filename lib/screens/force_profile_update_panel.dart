@@ -21,6 +21,7 @@ class ForceProfileUpdatePanel extends StatefulWidget {
 }
 
 class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
+  final Map<String, bool> _hasError = {}; // Track error state for each field
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -111,6 +112,26 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   }
 
   Future<void> _submit() async {
+    // Validate all fields and set error states
+    final fieldChecks = {
+      'name': _nameController.text.trim().isNotEmpty,
+      'staffNumber': _staffNumberController.text.trim().isNotEmpty,
+      'email': _emailController.text.trim().isNotEmpty,
+      'mobile': _mobileController.text.trim().isNotEmpty,
+      'address': _addressController.text.trim().isNotEmpty,
+      'gender': _selectedGender != null && _selectedGender!.isNotEmpty,
+      'bloodType': _selectedBloodType != null && _selectedBloodType!.isNotEmpty,
+      'title': _selectedUserType != null && _selectedUserType!.isNotEmpty,
+      'password':
+          _passwordController.text.isNotEmpty &&
+          _passwordController.text.length >= 6,
+    };
+    setState(() {
+      for (final entry in fieldChecks.entries) {
+        _hasError[entry.key] = !entry.value;
+      }
+    });
+    if (fieldChecks.values.any((v) => v == false)) return;
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
@@ -216,6 +237,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               _nameController,
                               'Full Name',
                               true,
+                              fieldKey: 'name',
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -223,7 +245,8 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                             child: _buildTextField(
                               _staffNumberController,
                               'Staff Number',
-                              false,
+                              true,
+                              fieldKey: 'staffNumber',
                             ),
                           ),
                         ],
@@ -236,6 +259,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               'Email',
                               true,
                               keyboardType: TextInputType.emailAddress,
+                              fieldKey: 'email',
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -243,13 +267,19 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                             child: _buildTextField(
                               _mobileController,
                               'Mobile',
-                              false,
+                              true,
                               keyboardType: TextInputType.phone,
+                              fieldKey: 'mobile',
                             ),
                           ),
                         ],
                       ),
-                      _buildTextField(_addressController, 'Address', false),
+                      _buildTextField(
+                        _addressController,
+                        'Address',
+                        true,
+                        fieldKey: 'address',
+                      ),
                       Row(
                         children: [
                           Expanded(
@@ -258,6 +288,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               genderOptions,
                               _selectedGender,
                               (val) => setState(() => _selectedGender = val),
+                              fieldKey: 'gender',
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -267,6 +298,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               bloodTypesOptions,
                               _selectedBloodType,
                               (val) => setState(() => _selectedBloodType = val),
+                              fieldKey: 'bloodType',
                             ),
                           ),
                         ],
@@ -276,8 +308,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         cabinCrewTitleOptions,
                         _selectedUserType,
                         (val) => setState(() => _selectedUserType = val),
+                        fieldKey: 'title',
                       ),
-                      _buildPasswordField(),
+                      _buildPasswordField(fieldKey: 'password'),
                       const SizedBox(height: 10),
                       Row(
                         children: [
@@ -354,32 +387,56 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     String label,
     bool isRequired, {
     TextInputType keyboardType = TextInputType.text,
+    required String fieldKey,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: Container(
-        decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
-        child: TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: InputDecoration(
-            labelText: label,
-            labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
-            hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 6,
-              horizontal: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.black.withAlpha(128),
+              border:
+                  _hasError[fieldKey] == true
+                      ? Border.all(color: Colors.red, width: 1.0)
+                      : null,
+            ),
+            child: TextFormField(
+              controller: controller,
+              keyboardType: keyboardType,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                labelText: label,
+                labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
+                hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 6,
+                  horizontal: 10,
+                ),
+                errorStyle: const TextStyle(
+                  height: 0,
+                  fontSize: 0,
+                  color: Colors.transparent,
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  setState(() => _hasError[fieldKey] = true);
+                  return '';
+                }
+                setState(() => _hasError[fieldKey] = false);
+                return null;
+              },
+              onChanged: (_) {
+                if (_hasError[fieldKey] == true) {
+                  setState(() => _hasError[fieldKey] = false);
+                }
+              },
             ),
           ),
-          validator: (value) {
-            if (isRequired && (value == null || value.trim().isEmpty)) {
-              return '$label is required.';
-            }
-            return null;
-          },
-        ),
+        ],
       ),
     );
   }
@@ -388,69 +445,107 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     String label,
     List<Map<String, String>> options,
     String? value,
-    ValueChanged<String?> onChanged,
-  ) {
+    ValueChanged<String?> onChanged, {
+    required String fieldKey,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: CustomDropdown<Map<String, String>>(
-        hint: label,
-        value:
-            value == null
-                ? null
-                : options.firstWhere(
-                  (opt) => opt['value'] == value,
-                  orElse: () => options[0],
-                ),
-        items: options,
-        onChanged: (selected) => onChanged(selected?['value']),
-        itemAsString: (item) => item['display'] ?? '',
-        isRequired: label == 'Gender' || label == 'Title',
-        hasError: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomDropdown<Map<String, String>>(
+            hint: label,
+            value:
+                value == null
+                    ? null
+                    : options.firstWhere(
+                      (opt) => opt['value'] == value,
+                      orElse: () => options[0],
+                    ),
+            items: options,
+            onChanged: (selected) => onChanged(selected?['value']),
+            itemAsString: (item) => item['display'] ?? '',
+            isRequired: true,
+            hasError: _hasError[fieldKey] == true,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildPasswordField() {
+  Widget _buildPasswordField({required String fieldKey}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: Container(
-        decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
-        child: TextFormField(
-          controller: _passwordController,
-          obscureText: _obscurePassword,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: InputDecoration(
-            labelText: 'Password',
-            labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
-            hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 6,
-              horizontal: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.black.withAlpha(128),
+              border:
+                  _hasError[fieldKey] == true
+                      ? Border.all(color: Colors.red, width: 1.0)
+                      : null,
             ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                color: Colors.white70,
-                size: 18,
+            child: TextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                labelText: 'Password',
+                labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
+                hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 6,
+                  horizontal: 10,
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                    color: Colors.white70,
+                    size: 18,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+                errorStyle: const TextStyle(
+                  height: 0,
+                  fontSize: 0,
+                  color: Colors.transparent,
+                ),
               ),
-              onPressed: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  setState(() => _hasError[fieldKey] = true);
+                  return '';
+                }
+                if (value.length < 6) {
+                  setState(() => _hasError[fieldKey] = true);
+                  return '';
+                }
+                setState(() => _hasError[fieldKey] = false);
+                return null;
+              },
+              onChanged: (_) {
+                if (_hasError[fieldKey] == true) {
+                  setState(() => _hasError[fieldKey] = false);
+                }
               },
             ),
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Password is required.';
-            }
-            if (value.length < 6) {
-              return 'Password must be at least 6 characters.';
-            }
-            return null;
-          },
-        ),
+          if (_hasError[fieldKey] == true)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, left: 4),
+              child: Text(
+                'Password is required and must be at least 6 characters.',
+                style: const TextStyle(color: Colors.red, fontSize: 11),
+              ),
+            ),
+        ],
       ),
     );
   }
