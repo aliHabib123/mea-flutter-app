@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/api/registration_validator.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -679,21 +680,11 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         'blood_type': _selectedBloodType?['value'],
       };
 
-      // Prepare files map for multipart
-      final Map<String, Uint8List> files = {};
-      if (profilePictureBytes != null) {
-        files['profile_picture'] = profilePictureBytes;
-      }
-      if (_signatureImage != null) {
-        files['signature'] = _signatureImage!;
-      }
-
-      final apiService = ApiService();
-      // Validate registration fields using multipart (for image fields)
-      final response = await apiService.postMultipart(
-        '/api/auth/validate-registration',
+      // Use RegistrationValidator for validation
+      final response = await RegistrationValidator.validateRegistration(
         fields: validationData,
-        files: files.isNotEmpty ? files : null,
+        profilePicture: profilePictureBytes,
+        signature: _signatureImage,
       );
 
       if (response != null && response['success'] == true) {
