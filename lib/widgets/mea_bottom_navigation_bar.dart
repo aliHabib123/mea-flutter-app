@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,28 +25,72 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
   String? _localProfilePicturePath;
   UserModel? _user;
   final AuthService _authService = AuthService();
+  DateTime _lastRefreshTime = DateTime.now();
+  StreamSubscription? _profilePictureSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadUserData();
+    
+    // Listen for profile picture updates
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
+      debugPrint('BOTTOM NAV: Received profile picture update notification: $path');
+      if (mounted) {
+        setState(() {
+          _localProfilePicturePath = path;
+        });
+      }
+    });
+  }
+  
+  @override
+  void didUpdateWidget(MEABottomNavigationBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if we should refresh the profile picture
+    _checkForProfilePictureRefresh();
+  }
+  
+  @override
+  void dispose() {
+    // Cancel the subscription when the widget is disposed
+    _profilePictureSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkForProfilePictureRefresh() async {
+    // Only refresh if it's been at least 2 seconds since the last refresh
+    // This prevents excessive refreshes during rebuilds
+    final now = DateTime.now();
+    if (now.difference(_lastRefreshTime).inSeconds >= 2) {
+      _lastRefreshTime = now;
+      await _loadUserData();
+    }
   }
 
   Future<void> _loadUserData() async {
+    debugPrint('BOTTOM NAV: Loading profile picture and user data');
+    
     // Load profile picture path
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
+      debugPrint('BOTTOM NAV: Found profile picture at $path');
       setState(() {
         _localProfilePicturePath = path;
       });
+    } else {
+      debugPrint('BOTTOM NAV: No profile picture found or widget unmounted');
     }
 
     // Load user data
     final user = await _authService.getCurrentUser();
     if (user != null && mounted) {
+      debugPrint('BOTTOM NAV: Loaded user data for ${user.name}');
       setState(() {
         _user = user;
       });
+    } else {
+      debugPrint('BOTTOM NAV: No user data found or widget unmounted');
     }
   }
 
@@ -57,10 +102,16 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
         borderRadius: BorderRadius.circular(12),
         child: Image.file(
           file,
+          // Add a key based on the file path to force rebuild when the path changes
+          key: ValueKey('profile_icon_${_localProfilePicturePath}'),
           width: 24,
           height: 24,
           fit: BoxFit.cover,
+          // Disable caching to ensure we always load the latest image
+          cacheWidth: null,
+          cacheHeight: null,
           errorBuilder: (context, error, stackTrace) {
+            debugPrint('BOTTOM NAV: Error loading profile icon: $error');
             return Icon(
               Icons.person,
               color:

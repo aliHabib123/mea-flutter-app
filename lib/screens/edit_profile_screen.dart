@@ -178,7 +178,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     debugPrint('Signature saved: ${_signatureImage?.length} bytes');
   }
-
+  
   Widget _buildSectionHeader(String title) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,6 +953,42 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           debugPrint(
                                             'Profile updated successfully: ${updatedUser.name}',
                                           );
+                                          
+                                          // Refresh user profile data from the server
+                                          try {
+                                            debugPrint('PROFILE UPDATE: Starting profile refresh process');
+                                            
+                                            // Call the /auth/me API to get the latest user data
+                                            final refreshedUser = await _authService.getUserProfile();
+                                            debugPrint('PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}');
+                                            debugPrint('PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl}');
+                                            
+                                            // Always force refresh the profile picture to update it throughout the app
+                                            debugPrint('PROFILE UPDATE: Attempting to refresh profile picture cache');
+                                            final refreshSuccess = await _authService.refreshProfilePicture();
+                                            debugPrint('PROFILE UPDATE: Profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}');
+                                            
+                                            // Update the local user data
+                                            setState(() {
+                                              _user = refreshedUser;
+                                              
+                                              // Update profile picture URL if it was changed
+                                              if (_profilePictureFile != null) {
+                                                debugPrint('PROFILE UPDATE: Updating local profile picture URL');
+                                                _profilePictureUrl = refreshedUser.profilePictureUrl;
+                                                _profilePictureFile = null; // Clear the file reference
+                                              }
+                                              
+                                              // Update signature URL if it was changed
+                                              if (_signatureChanged && _hasSignature) {
+                                                _signatureUrl = refreshedUser.signatureUrl;
+                                                _signatureChanged = false; // Reset the change flag
+                                              }
+                                            });
+                                          } catch (refreshError) {
+                                            debugPrint('Error refreshing profile: $refreshError');
+                                            // Continue with the flow even if refresh fails
+                                          }
 
                                           if (mounted) {
                                             final scaffoldMessenger =

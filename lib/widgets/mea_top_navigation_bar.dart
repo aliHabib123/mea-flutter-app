@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,19 +44,59 @@ class MEATopNavigationBar extends StatefulWidget
 class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
   String? _localProfilePicturePath;
   final AuthService _authService = AuthService();
+  DateTime _lastRefreshTime = DateTime.now();
+  StreamSubscription? _profilePictureSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadProfilePicture();
+    
+    // Listen for profile picture updates
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
+      debugPrint('TOP NAV: Received profile picture update notification: $path');
+      if (mounted) {
+        setState(() {
+          _localProfilePicturePath = path;
+        });
+      }
+    });
+  }
+  
+  @override
+  void didUpdateWidget(MEATopNavigationBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if we should refresh the profile picture
+    _checkForProfilePictureRefresh();
+  }
+  
+  @override
+  void dispose() {
+    // Cancel the subscription when the widget is disposed
+    _profilePictureSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkForProfilePictureRefresh() async {
+    // Only refresh if it's been at least 2 seconds since the last refresh
+    // This prevents excessive refreshes during rebuilds
+    final now = DateTime.now();
+    if (now.difference(_lastRefreshTime).inSeconds >= 2) {
+      _lastRefreshTime = now;
+      await _loadProfilePicture();
+    }
   }
 
   Future<void> _loadProfilePicture() async {
+    debugPrint('TOP NAV: Loading profile picture');
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
+      debugPrint('TOP NAV: Found profile picture at $path');
       setState(() {
         _localProfilePicturePath = path;
       });
+    } else {
+      debugPrint('TOP NAV: No profile picture found or widget unmounted');
     }
   }
 
@@ -67,8 +108,14 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
         borderRadius: BorderRadius.circular(25),
         child: Image.file(
           file,
+          // Add a key based on the file path to force rebuild when the path changes
+          key: ValueKey('profile_image_${_localProfilePicturePath}'),
           fit: BoxFit.cover,
+          // Disable caching to ensure we always load the latest image
+          cacheWidth: null,
+          cacheHeight: null,
           errorBuilder: (context, error, stackTrace) {
+            debugPrint('TOP NAV: Error loading profile image: $error');
             return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
           },
         ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
@@ -21,19 +22,59 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final AuthService _authService = AuthService();
   String? _localProfilePicturePath;
+  DateTime _lastRefreshTime = DateTime.now();
+  StreamSubscription? _profilePictureSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadProfilePicture();
+    
+    // Listen for profile picture updates
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
+      debugPrint('ACCOUNT SCREEN: Received profile picture update notification: $path');
+      if (mounted) {
+        setState(() {
+          _localProfilePicturePath = path;
+        });
+      }
+    });
+  }
+  
+  @override
+  void didUpdateWidget(AccountScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if we should refresh the profile picture
+    _checkForProfilePictureRefresh();
+  }
+  
+  @override
+  void dispose() {
+    // Cancel the subscription when the widget is disposed
+    _profilePictureSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkForProfilePictureRefresh() async {
+    // Only refresh if it's been at least 2 seconds since the last refresh
+    // This prevents excessive refreshes during rebuilds
+    final now = DateTime.now();
+    if (now.difference(_lastRefreshTime).inSeconds >= 2) {
+      _lastRefreshTime = now;
+      await _loadProfilePicture();
+    }
   }
 
   Future<void> _loadProfilePicture() async {
+    debugPrint('ACCOUNT SCREEN: Loading profile picture');
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
+      debugPrint('ACCOUNT SCREEN: Found profile picture at $path');
       setState(() {
         _localProfilePicturePath = path;
       });
+    } else {
+      debugPrint('ACCOUNT SCREEN: No profile picture found or widget unmounted');
     }
   }
 
@@ -42,11 +83,32 @@ class _AccountScreenState extends State<AccountScreen> {
     
     // First try to use local profile picture if available
     if (_localProfilePicturePath != null) {
-      return CircleAvatar(
-        radius: size / 2,
-        backgroundColor: AppTheme.meaGrey,
-        backgroundImage: FileImage(File(_localProfilePicturePath!)),
-        child: _buildProfilePictureErrorHandler(size),
+      // Use a Container with Image instead of CircleAvatar to have more control
+      return Container(
+        width: size,
+        height: size,
+        // Add a key based on the path to force rebuild when the path changes
+        key: ValueKey('profile_picture_${_localProfilePicturePath}'),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppTheme.meaGrey,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Image.file(
+          File(_localProfilePicturePath!),
+          fit: BoxFit.cover,
+          // Disable caching to ensure we always load the latest image
+          cacheWidth: null,
+          cacheHeight: null,
+          errorBuilder: (context, error, stackTrace) {
+            debugPrint('ACCOUNT SCREEN: Error loading profile picture: $error');
+            return Icon(
+              Icons.person,
+              size: size * 0.6,
+              color: Colors.white,
+            );
+          },
+        ),
       );
     }
     

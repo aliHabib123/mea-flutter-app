@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -20,6 +21,12 @@ class AuthService {
   static const String _tokenKey = 'auth_token';
   static const String _userKey = 'user_data';
   static const String _profilePictureKey = 'profile_picture_path';
+
+  // Stream controller to notify widgets when the profile picture is refreshed
+  static final StreamController<String> profilePictureRefreshedController = StreamController<String>.broadcast();
+
+  // Stream that widgets can listen to for profile picture updates
+  static Stream<String> get onProfilePictureRefreshed => profilePictureRefreshedController.stream;
 
   // Singleton pattern
   static final AuthService _instance = AuthService._internal();
@@ -66,8 +73,16 @@ class AuthService {
       if (response.statusCode == 200) {
         // Get app directory for storing files
         final appDir = await getApplicationDocumentsDirectory();
-        final fileName = 'profile_picture.jpg';
+        
+        // Use timestamp to ensure filename is always unique
+        final timestamp = DateTime.now().millisecondsSinceEpoch;
+        final fileName = 'profile_picture_$timestamp.jpg';
         final filePath = '${appDir.path}/$fileName';
+        
+        debugPrint('PROFILE PICTURE: Saving new profile picture with unique name: $fileName');
+        
+        // Delete any existing profile pictures to save space
+        await _cleanupOldProfilePictures(appDir.path, fileName);
 
         // Save image to file
         final file = File(filePath);
@@ -101,6 +116,31 @@ class AuthService {
       }
     }
     return null;
+  }
+  
+  /// Delete old profile pictures to save space
+  Future<void> _cleanupOldProfilePictures(String dirPath, String newFileName) async {
+    try {
+      final directory = Directory(dirPath);
+      if (await directory.exists()) {
+        final files = await directory.list().toList();
+        for (var entity in files) {
+          if (entity is File) {
+            final fileName = entity.path.split('/').last;
+            // Only delete files that match the profile picture pattern but aren't the new file
+            if (fileName.startsWith('profile_picture_') && 
+                fileName.endsWith('.jpg') && 
+                fileName != newFileName) {
+              debugPrint('PROFILE PICTURE: Deleting old profile picture: $fileName');
+              await entity.delete();
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error cleaning up old profile pictures: $e');
+      // Continue even if cleanup fails
+    }
   }
 
   /// Get current user data
@@ -331,6 +371,71 @@ class AuthService {
     } catch (e) {
       debugPrint('Get profile error: $e');
       rethrow;
+    }
+  }
+  
+  /// Force refresh the profile picture from the server
+  Future<bool> refreshProfilePicture() async {
+    try {
+      debugPrint('PROFILE REFRESH: Starting profile picture refresh');
+      
+      // Get current user to access the profile picture URL
+      final user = await getCurrentUser();
+      if (user == null) {
+        debugPrint('PROFILE REFRESH: Failed - User is null');
+        return false;
+      }
+      
+      if (user.profilePictureUrl == null || user.profilePictureUrl!.isEmpty) {
+        debugPrint('PROFILE REFRESH: Failed - Profile picture URL is empty');
+        return false;
+      }
+      
+      debugPrint('PROFILE REFRESH: Found profile picture URL: ${user.profilePictureUrl}');
+      
+      // Clear existing profile picture
+      final prefs = await SharedPreferences.getInstance();
+      final existingPath = prefs.getString(_profilePictureKey);
+      if (existingPath != null) {
+        debugPrint('PROFILE REFRESH: Found existing cached profile picture at: $existingPath');
+        final file = File(existingPath);
+        if (await file.exists()) {
+          await file.delete();
+          debugPrint('PROFILE REFRESH: Deleted existing profile picture file');
+        } else {
+          debugPrint('PROFILE REFRESH: Existing file not found on disk, just removing reference');
+        }
+        await prefs.remove(_profilePictureKey);
+        debugPrint('PROFILE REFRESH: Removed profile picture path from preferences');
+      } else {
+        debugPrint('PROFILE REFRESH: No existing profile picture path found in preferences');
+      }
+      
+      // Download and save the new profile picture
+      debugPrint('PROFILE REFRESH: Downloading new profile picture from: ${user.profilePictureUrl}');
+      await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
+      
+      // Verify the picture was saved
+      final newPath = prefs.getString(_profilePictureKey);
+      if (newPath != null) {
+        final newFile = File(newPath);
+        if (await newFile.exists()) {
+          debugPrint('PROFILE REFRESH: Successfully saved new profile picture at: $newPath');
+          
+          // Notify listeners that the profile picture has been refreshed
+          profilePictureRefreshedController.add(newPath);
+          debugPrint('PROFILE REFRESH: Notified listeners about profile picture update');
+        } else {
+          debugPrint('PROFILE REFRESH: Failed - New file was not created');
+        }
+      } else {
+        debugPrint('PROFILE REFRESH: Failed - New profile picture path was not saved');
+      }
+      
+      return true;
+    } catch (e) {
+      debugPrint('PROFILE REFRESH: Error refreshing profile picture: $e');
+      return false;
     }
   }
 
