@@ -21,20 +21,8 @@ class ApiException implements Exception {
   Map<String, List<String>> get validationErrors {
     if (isValidationError && data != null && data is Map) {
       final Map<String, List<String>> errors = {};
-      
-      // Handle Laravel validation errors which are directly in the response
-      // Example: {"email":["The email has already been taken."],"password":["The password field confirmation does not match."]}      
-      data.forEach((key, value) {
-        if (value is List) {
-          errors[key] = List<String>.from(value);
-        } else if (value is String) {
-          errors[key] = [value];
-        }
-      });
-      
-      // Also handle errors that might be nested under an 'errors' key
-      // Example: {"errors":{"email":["The email has already been taken."]}}      
-      if (errors.isEmpty && data['errors'] is Map) {
+      // Always check for 'errors' key first
+      if (data['errors'] is Map) {
         (data['errors'] as Map).forEach((key, value) {
           if (value is List) {
             errors[key] = List<String>.from(value);
@@ -42,8 +30,16 @@ class ApiException implements Exception {
             errors[key] = [value];
           }
         });
+        return errors;
       }
-      
+      // Fallback: check for top-level keys that are lists/strings (legacy)
+      data.forEach((key, value) {
+        if (value is List) {
+          errors[key] = List<String>.from(value);
+        } else if (value is String) {
+          errors[key] = [value];
+        }
+      });
       return errors;
     }
     return {};

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -654,50 +656,125 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     }
 
     // Show loading dialog while preparing data
-    LoadingDialog.show(context, message: 'Preparing registration data...');
+    LoadingDialog.show(context, message: 'Validating registration data...');
 
     try {
       // Convert profile picture to Uint8List
-      final Uint8List profilePictureBytes =
-          await _profilePictureFile!.readAsBytes();
+      final Uint8List? profilePictureBytes =
+          _profilePictureFile != null
+              ? await _profilePictureFile!.readAsBytes()
+              : null;
 
-      // Prepare user data to be saved
-      final Map<String, dynamic> userData = {
+      // Prepare validation data (match backend expectations)
+      final Map<String, dynamic> validationData = {
         'name': _fullNameController.text,
         'email': _emailController.text,
         'password': _passwordController.text,
-        'staffNumber': _staffNoController.text,
+        'password_confirmation': _passwordController.text,
+        'user_type': _titleController.text,
+        'staff_number': _staffNoController.text,
         'mobile': _mobileController.text,
         'address': _addressController.text,
-        'profilePicture': profilePictureBytes,
-        'signature': _signatureImage,
         'gender': _selectedGender?['value'],
-        'bloodType': _selectedBloodType?['value'],
-        'title': _titleController.text,
+        'blood_type': _selectedBloodType?['value'],
       };
 
-      // Close loading dialog
-      LoadingDialog.hide(context);
+      // Prepare files map for multipart
+      final Map<String, Uint8List> files = {};
+      if (profilePictureBytes != null) {
+        files['profile_picture'] = profilePictureBytes;
+      }
+      if (_signatureImage != null) {
+        files['signature'] = _signatureImage!;
+      }
 
-      // Navigate to payment options screen
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder:
-              (context) => PaymentOptionsScreen(
-                userData: userData,
-                userType: userData['title'] ?? 'other',
-              ),
-        ),
+      final apiService = ApiService();
+      // Validate registration fields using multipart (for image fields)
+      final response = await apiService.postMultipart(
+        '/api/auth/validate-registration',
+        fields: validationData,
+        files: files.isNotEmpty ? files : null,
       );
-    } catch (e) {
-      // Close loading dialog
-      LoadingDialog.hide(context);
 
-      // Show error message
+      if (response != null && response['success'] == true) {
+        // Validation successful, proceed to payment
+        // Prepare user data for payment/registration (use same as before)
+        final Map<String, dynamic> userData = {
+          'name': _fullNameController.text,
+          'email': _emailController.text,
+          'password': _passwordController.text,
+          'staffNumber': _staffNoController.text,
+          'mobile': _mobileController.text,
+          'address': _addressController.text,
+          'profilePicture': profilePictureBytes,
+          'signature': _signatureImage,
+          'gender': _selectedGender?['value'],
+          'bloodType': _selectedBloodType?['value'],
+          'title': _titleController.text,
+        };
+        LoadingDialog.hide(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) => PaymentOptionsScreen(
+                  userData: userData,
+                  userType: userData['title'] ?? 'other',
+                ),
+          ),
+        );
+      } else {
+        // Should not happen, but handle gracefully
+        LoadingDialog.hide(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Validation failed: Unexpected response'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } on ApiException catch (e) {
+      LoadingDialog.hide(context);
+      // Handle validation errors
+      if (e.isValidationError) {
+        final errors = e.validationErrors;
+        setState(() {
+          _validationErrors = errors;
+          // Mark fields with errors
+          if (errors.containsKey('email')) _hasError['email'] = true;
+          if (errors.containsKey('staff_number')) _hasError['staffNo'] = true;
+          if (errors.containsKey('mobile')) _hasError['mobile'] = true;
+          if (errors.containsKey('password')) _hasError['password'] = true;
+        });
+        // Optionally scroll to top
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scrollController.hasClients) {
+            _scrollController.animateTo(
+              0,
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+      } else {
+        // If there are errors but not field-specific, show all errors from the errors array
+        final errors = e.validationErrors;
+        if (errors.isNotEmpty) {
+          final errorMessages = errors.values.expand((v) => v).join("\n");
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessages), backgroundColor: Colors.red),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.message), backgroundColor: Colors.red),
+          );
+        }
+      }
+    } catch (e) {
+      LoadingDialog.hide(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error preparing registration: ${e.toString()}'),
+          content: Text('Error validating registration: \\${e.toString()}'),
           backgroundColor: Colors.red,
         ),
       );
