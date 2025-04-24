@@ -867,6 +867,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                         SizedBox(height: 24),
 
+                        // Display validation errors if any
+                        if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                          ValidationErrorDisplay(
+                            errors: _validationErrors!,
+                            onDismiss: () {
+                              setState(() {
+                                _validationErrors = null;
+                              });
+                            },
+                          ),
+
+                        SizedBox(height: 24),
+
                         // Save Button
                         Center(
                           child: ElevatedButton(
@@ -970,7 +983,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             'Error updating profile: $e',
                                           );
 
-                                          if (e.toString().contains('Exception: {')) {
+                                          if (e.toString().contains('Exception:')) {
                                             // Handle validation errors
                                             try {
                                               // Extract the error content from the Exception
@@ -979,52 +992,104 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 errorString = errorString.substring('Exception: '.length);
                                               }
                                               
-                                              debugPrint('Parsed error string: $errorString');
+                                              debugPrint('Attempting to parse error string: $errorString');
                                               
-                                              // Parse the JSON error
-                                              final errorMap = jsonDecode(errorString.replaceAll('\'', '"')) as Map<String, dynamic>;
-                                              
-                                              // Create a map for field errors
-                                              final Map<String, bool> fieldErrors = {};
-                                              
-                                              // Set error flags for fields
-                                              errorMap.forEach((key, value) {
-                                                fieldErrors[key] = true;
-                                                debugPrint('Setting error flag for field: $key');
-                                              });
-                                              
-                                              // Update the UI
-                                              setState(() {
-                                                _hasError.clear();
-                                                _hasError.addAll(fieldErrors);
-                                              });
-                                              
-                                              // Show error messages
-                                              if (mounted) {
-                                                final List<String> errorMessages = [];
+                                              try {
+                                                // Try to parse as JSON first
+                                                Map<String, List<String>> validationErrors = {};
+                                                Map<String, bool> fieldErrors = {};
                                                 
-                                                errorMap.forEach((key, value) {
-                                                  if (value is List) {
-                                                    for (final msg in value) {
-                                                      errorMessages.add(msg.toString());
+                                                // Check if the error string contains JSON-like structure
+                                                if (errorString.contains('{') && errorString.contains('}')) {
+                                                  // Extract the JSON part
+                                                  final jsonStart = errorString.indexOf('{');
+                                                  final jsonEnd = errorString.lastIndexOf('}') + 1;
+                                                  final jsonString = errorString.substring(jsonStart, jsonEnd);
+                                                  
+                                                  debugPrint('Extracted JSON string: $jsonString');
+                                                  
+                                                  // Replace single quotes with double quotes for proper JSON parsing
+                                                  final String properJsonString = jsonString.replaceAll("'", '"');
+                                                  debugPrint('Formatted JSON string: $properJsonString');
+                                                  
+                                                  try {
+                                                    // Parse the JSON error
+                                                    final Map<String, dynamic> errorMap = jsonDecode(properJsonString);
+                                                    
+                                                    // Check if there's an errors field in the response
+                                                    final Map<String, dynamic> validationErrorMap = 
+                                                        errorMap.containsKey('errors') ? 
+                                                        errorMap['errors'] as Map<String, dynamic> : 
+                                                        errorMap;
+                                                    
+                                                    debugPrint('Validation error map: $validationErrorMap');
+                                                    
+                                                    // Set error flags for fields and collect validation messages
+                                                    validationErrorMap.forEach((key, value) {
+                                                      fieldErrors[key] = true;
+                                                      debugPrint('Setting error flag for field: $key');
+                                                      
+                                                      // Collect validation messages
+                                                      if (value is List) {
+                                                        validationErrors[key] = List<String>.from(value.map((e) => e.toString()));
+                                                      } else {
+                                                        validationErrors[key] = [value.toString()];
+                                                      }
+                                                    });
+                                                  } catch (jsonError) {
+                                                    // If JSON parsing fails, try manual parsing
+                                                    debugPrint('JSON parsing failed, trying manual parsing: $jsonError');
+                                                    
+                                                    // Manual parsing for the format {field: [error], field2: [error2]}
+                                                    // This is a fallback for when JSON parsing fails
+                                                    final RegExp fieldPattern = RegExp(r'([a-zA-Z_]+): \[(.*?)\]');
+                                                    final matches = fieldPattern.allMatches(jsonString);
+                                                    
+                                                    for (final match in matches) {
+                                                      if (match.groupCount >= 2) {
+                                                        final field = match.group(1);
+                                                        final errorMsg = match.group(2);
+                                                        if (field != null && errorMsg != null) {
+                                                          fieldErrors[field] = true;
+                                                          validationErrors[field] = [errorMsg.replaceAll('\'', '')];
+                                                          debugPrint('Manually parsed error - Field: $field, Error: $errorMsg');
+                                                        }
+                                                      }
                                                     }
-                                                  } else {
-                                                    errorMessages.add(value.toString());
                                                   }
-                                                });
-                                                
-                                                if (errorMessages.isNotEmpty) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        errorMessages.join('\n'),
-                                                        style: GoogleFonts.poppins(),
-                                                      ),
-                                                      backgroundColor: Colors.red,
-                                                      duration: const Duration(seconds: 5),
-                                                    ),
-                                                  );
                                                 }
+                                                
+                                                // If we have any validation errors, update the UI
+                                                if (validationErrors.isNotEmpty) {
+                                                  // Update the UI
+                                                  setState(() {
+                                                    _hasError.clear();
+                                                    _hasError.addAll(fieldErrors);
+                                                    _validationErrors = validationErrors;
+                                                    _isLoading = false;
+                                                  });
+                                                  
+                                                  debugPrint('Set validation errors: $_validationErrors');
+                                                  
+                                                  // Scroll to the top to show validation errors
+                                                  if (mounted) {
+                                                    // Scroll to top after a short delay to ensure the UI is updated
+                                                    Future.delayed(const Duration(milliseconds: 100), () {
+                                                      if (mounted) {
+                                                        Scrollable.ensureVisible(
+                                                          _formKey.currentContext!,
+                                                          duration: const Duration(milliseconds: 300),
+                                                          alignment: 0.2,
+                                                        );
+                                                      }
+                                                    });
+                                                  }
+                                                } else {
+                                                  throw FormatException('Could not extract validation errors from: $errorString');
+                                                }
+                                              } catch (innerError) {
+                                                debugPrint('Error in inner parsing: $innerError');
+                                                throw innerError;
                                               }
                                             } catch (parseError) {
                                               debugPrint('Error parsing validation errors: $parseError');
@@ -1038,6 +1103,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                   ),
                                                 );
                                               }
+                                              setState(() {
+                                                _isLoading = false;
+                                              });
                                             }
                                           } else {
                                             // Handle other errors
@@ -1051,6 +1119,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 ),
                                               );
                                             }
+                                            setState(() {
+                                              _isLoading = false;
+                                            });
                                           }
                                         }
                                       }
