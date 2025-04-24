@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/poll/poll_model.dart';
@@ -6,6 +7,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:signature/signature.dart';
 
 class VotingScreen extends StatelessWidget {
   const VotingScreen({super.key});
@@ -45,6 +47,17 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
   // Services
   final PollsService _pollsService = PollsService();
 
+  // Signature controller
+  final SignatureController _signatureController = SignatureController(
+    penStrokeWidth: 3,
+    penColor: Colors.black,
+    exportBackgroundColor: Colors.white,
+  );
+
+  // Signature data
+  Uint8List? _signatureImage;
+  bool _hasSignature = false;
+
   // Polls data
   List<PollModel> _polls = [];
   bool _isLoadingPolls = true;
@@ -56,10 +69,51 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
   final Set<int> _votedPolls =
       {}; // Set of pollIds that the user has already voted on
 
+  // Current poll being voted on
+  int? _currentVotingPollId;
+
   @override
   void initState() {
     super.initState();
     _loadPolls();
+  }
+
+  @override
+  void dispose() {
+    // Dispose of the signature controller
+    _signatureController.dispose();
+    super.dispose();
+  }
+
+  // Clear the signature
+  void _clearSignature() {
+    setState(() {
+      _signatureController.clear();
+      _signatureImage = null;
+      _hasSignature = false;
+    });
+  }
+
+  // Save the signature
+  Future<bool> _saveSignature() async {
+    if (_signatureController.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please provide a signature'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    final signature = await _signatureController.toPngBytes();
+    setState(() {
+      _signatureImage = signature;
+      _hasSignature = true;
+    });
+
+    debugPrint('Signature saved: ${_signatureImage?.length} bytes');
+    return true;
   }
 
   // Load polls from API
@@ -99,8 +153,124 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     }
   }
 
-  // Submit vote for the selected option (fake implementation)
-  Future<void> _submitVote(int pollId) async {
+  // Show signature dialog for voting
+  Future<void> _showSignatureDialog(int pollId) async {
+    // Store the current poll ID being voted on
+    _currentVotingPollId = pollId;
+
+    // Reset signature state
+    _clearSignature();
+
+    // Show dialog with signature pad
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          // Use square corners instead of rounded ones
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          backgroundColor: Colors.white, // Set dialog background to white
+          child: Container(
+            width: 500, // Make dialog even wider
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'CONFIRM YOUR VOTE',
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.left,
+                ),
+                // const SizedBox(height: 8),
+                Text(
+                  'Please sign in the box below.',
+                  style: GoogleFonts.poppins(fontSize: 12),
+                  textAlign: TextAlign.left,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.zero, // Square corners
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.zero, // Square corners
+                    child: Signature(
+                      controller: _signatureController,
+                      backgroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () {
+                    // Clear signature
+                    _signatureController.clear();
+                  },
+                  icon: const Icon(Icons.clear, color: Colors.red),
+                  label: const Text(
+                    'CLEAR',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        // Cancel voting
+                        Navigator.of(context).pop(false);
+                      },
+                      child: Text(
+                        'CANCEL',
+                        style: GoogleFonts.poppins(
+                          color: Colors.grey[700],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        // Save signature and submit vote if signature is valid
+                        if (await _saveSignature()) {
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaGreen,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(
+                        'SUBMIT VOTE',
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    // If user confirmed with a signature, submit the vote
+    if (result == true && _hasSignature && _currentVotingPollId != null) {
+      await _processVoteSubmission(_currentVotingPollId!);
+    }
+
+    // Reset current voting poll ID
+    _currentVotingPollId = null;
+  }
+
+  // Process the actual vote submission (fake implementation)
+  Future<void> _processVoteSubmission(int pollId) async {
     if (_selectedOptions.containsKey(pollId)) {
       final optionId = _selectedOptions[pollId]!;
 
@@ -148,15 +318,13 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
               );
               for (final option in poll.options) {
                 option.votePercentage =
-                    totalVotes > 0
-                        ? (option.voteCount / totalVotes) * 100
-                        : 0.0;
+                    totalVotes > 0 ? (option.voteCount / totalVotes) * 100 : 0;
               }
             }
           }
         });
 
-        // Show success message with custom styling
+        // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
@@ -505,7 +673,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                     ElevatedButton(
                       onPressed:
                           selectedOptionId != null
-                              ? () => _submitVote(poll.id)
+                              ? () => _showSignatureDialog(poll.id)
                               : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.meaGreen,
