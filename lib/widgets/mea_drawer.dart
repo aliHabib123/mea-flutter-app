@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 
@@ -70,9 +69,9 @@ class MEADrawer extends StatelessWidget {
         'access_key': 'request-form',
       },
       {
-        'title': 'VOTING', 
-        'icon': 'vote.png', 
-        'size': 50.0, 
+        'title': 'VOTING',
+        'icon': 'vote.png',
+        'size': 50.0,
         'route': '/voting',
         'access_key': 'voting',
       },
@@ -105,9 +104,9 @@ class MEADrawer extends StatelessWidget {
         'access_key': 'events-reservation',
       },
       {
-        'title': 'MEDIA', 
-        'icon': 'news.png', 
-        'size': 40.0, 
+        'title': 'MEDIA',
+        'icon': 'news.png',
+        'size': 40.0,
         'route': '/media',
         'access_key': 'media',
       },
@@ -133,10 +132,10 @@ class MEADrawer extends StatelessWidget {
         'access_key': 'contact-us',
       },
     ];
-    
+
     // Filter menu items based on user's canAccess permissions
     final List<Map<String, dynamic>> menuItems = [];
-    
+
     if (user != null && user!.canAccess.isNotEmpty) {
       // Only show menu items that the user has access to
       for (final item in allMenuItems) {
@@ -145,9 +144,11 @@ class MEADrawer extends StatelessWidget {
           menuItems.add(item);
         }
       }
-      
+
       // Log which menu items are accessible
-      debugPrint('Showing ${menuItems.length} menu items out of ${allMenuItems.length}');
+      debugPrint(
+        'Showing ${menuItems.length} menu items out of ${allMenuItems.length}',
+      );
     } else {
       // If no user or no canAccess data, show all menu items
       menuItems.addAll(allMenuItems);
@@ -207,11 +208,11 @@ class MEADrawer extends StatelessWidget {
         }
 
         // Log which menu item was clicked for debugging
-        print('Drawer item clicked: ${item['title']}');
+        debugPrint('Drawer item clicked: ${item['title']}');
 
         // Navigate directly using pushReplacementNamed to prevent stack buildup
         if (item.containsKey('route')) {
-          print('Navigating directly to: ${item['route']}');
+          debugPrint('Navigating directly to: ${item['route']}');
           Navigator.of(context).pushReplacementNamed(item['route']);
         }
 

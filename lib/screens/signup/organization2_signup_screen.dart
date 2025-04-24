@@ -54,7 +54,8 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
 
   // Profile picture
   File? _profilePictureFile;
-  
+  String? _profilePicturePath;
+
   // Signature
   Uint8List? _signatureImage;
   bool _hasSignature = false;
@@ -124,8 +125,9 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
       }
 
       // Profile Picture validation (now optional)
-      if (_profilePictureFile == null) {
+      if (_profilePicturePath == null) {
         // No validation error for missing profile picture
+        _hasError['profilePicture'] = false;
       } else {
         _hasError['profilePicture'] = false;
       }
@@ -719,7 +721,7 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
           final errors = e.validationErrors;
 
           // For debugging
-          print('Validation errors: $errors');
+          //print('Validation errors: $errors');
 
           // Update UI with validation errors
           setState(() {

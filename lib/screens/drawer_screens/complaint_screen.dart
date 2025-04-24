@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
-import 'package:mea_mobile/widgets/custom_dropdown.dart';
 
 class ComplaintScreen extends StatelessWidget {
   const ComplaintScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
@@ -44,7 +43,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
     'Service',
     'Flight',
     'Staff',
-    'Other'
+    'Other',
   ];
 
   @override
@@ -62,7 +61,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Complaint submitted successfully')),
       );
-      
+
       // Clear form
       _nameController.clear();
       _emailController.clear();
@@ -76,7 +75,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
       setState(() {}); // Trigger rebuild to show error
     }
   }
-  
+
   void _showTitleDropdown(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -182,7 +181,10 @@ class _ComplaintContentState extends State<ComplaintContent> {
                               item,
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
-                                color: isSelected ? AppTheme.meaRed : Colors.black87,
+                                color:
+                                    isSelected
+                                        ? AppTheme.meaRed
+                                        : Colors.black87,
                               ),
                             ),
                             if (isSelected)
@@ -258,8 +260,13 @@ class _ComplaintContentState extends State<ComplaintContent> {
                           decoration: InputDecoration(
                             labelText: 'Name',
                             labelStyle: GoogleFonts.poppins(fontSize: 14),
-                            border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.zero,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             prefixText: '*',
                             prefixStyle: const TextStyle(color: Colors.red),
                           ),
@@ -280,13 +287,20 @@ class _ComplaintContentState extends State<ComplaintContent> {
                             decoration: InputDecoration(
                               labelText: 'Title',
                               labelStyle: GoogleFonts.poppins(fontSize: 14),
-                              border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              border: const OutlineInputBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               prefixText: '*',
                               prefixStyle: const TextStyle(color: Colors.red),
-                              errorText: _formKey.currentState?.validate() == false && _selectedTitle == null
-                                  ? 'Please select a title'
-                                  : null,
+                              errorText:
+                                  _formKey.currentState?.validate() == false &&
+                                          _selectedTitle == null
+                                      ? 'Please select a title'
+                                      : null,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -295,10 +309,16 @@ class _ComplaintContentState extends State<ComplaintContent> {
                                   _selectedTitle ?? 'Select',
                                   style: GoogleFonts.poppins(
                                     fontSize: 14,
-                                    color: _selectedTitle != null ? Colors.black : Colors.black54,
+                                    color:
+                                        _selectedTitle != null
+                                            ? Colors.black
+                                            : Colors.black54,
                                   ),
                                 ),
-                                const Icon(Icons.arrow_drop_down, color: Colors.black54),
+                                const Icon(
+                                  Icons.arrow_drop_down,
+                                  color: Colors.black54,
+                                ),
                               ],
                             ),
                           ),
@@ -307,7 +327,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Email field
                   TextFormField(
                     controller: _emailController,
@@ -315,13 +335,18 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     decoration: InputDecoration(
                       labelText: 'Email',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     keyboardType: TextInputType.emailAddress,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Mobile field
                   TextFormField(
                     controller: _mobileController,
@@ -329,13 +354,18 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     decoration: InputDecoration(
                       labelText: 'Mobile',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Complaint field
                   TextFormField(
                     controller: _complaintController,
@@ -343,8 +373,13 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     decoration: InputDecoration(
                       labelText: 'Complaint',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       prefixText: '*',
                       prefixStyle: const TextStyle(color: Colors.red),
                       alignLabelWithHint: true,
@@ -358,7 +393,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Submit button
                   ElevatedButton(
                     onPressed: _submitComplaint,

@@ -154,9 +154,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
-                              print('Home tab clicked');
                               widget.onItemTapped(0);
-                              // Navigation is now handled by the parent ShellScreen
                             },
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -193,7 +191,6 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
-                              print('Explore tab clicked');
                               widget.onItemTapped(1);
                             },
                             child: Column(
@@ -226,7 +223,6 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
-                              print('Services tab clicked');
                               widget.onItemTapped(3);
                             },
                             child: Column(
@@ -264,7 +260,6 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
-                              print('Account tab clicked');
                               widget.onItemTapped(4);
                             },
                             child: Column(
@@ -314,7 +309,6 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                   splashColor: Colors.transparent, // No splash effect
                   highlightColor: Colors.transparent, // No highlight effect
                   onTap: () {
-                    print('Offers tab (center button) clicked');
                     widget.onItemTapped(2);
                   },
                   child: Container(
