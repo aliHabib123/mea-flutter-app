@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -76,10 +77,7 @@ class _PilotSignUpScreenState extends State<PilotSignUpScreen> {
     super.dispose();
   }
 
-  final List<Map<String, String>> titleOptions = [
-    {'display': 'Pilot', 'value': 'pilot'},
-    {'display': 'Copilot', 'value': 'copilot'},
-  ];
+  final List<Map<String, String>> titleOptions = pilotTitleOptions;
 
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {

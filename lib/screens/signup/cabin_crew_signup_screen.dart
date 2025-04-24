@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/services/api/registration_validator.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/widgets/custom_dropdown.dart';
@@ -76,11 +77,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     super.dispose();
   }
 
-  final List<Map<String, String>> titleOptions = [
-    {'display': 'Cabin Crew', 'value': 'cabin-crew'},
-    {'display': 'Supervisor', 'value': 'supervisor'},
-    {'display': 'ILM', 'value': 'ilm'},
-  ];
+  final List<Map<String, String>> titleOptions = cabinCrewTitleOptions;
+  final List<Map<String, String>> bloodOptions = bloodTypesOptions;
+  final List<Map<String, String>> gendersOptions = genderOptions;
 
   // Helper method to get the title map from the internal value
   Map<String, String>? _getTitleMap(String value) {
@@ -369,34 +368,24 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                     const SizedBox(width: 10),
                                     // Blood Type dropdown
                                     Expanded(
-                                      child: CustomDropdown<
-                                        Map<String, String>
-                                      >(
-                                        hint: '*Blood Type',
-                                        value: _selectedBloodType,
-                                        items: [
-                                          {'display': 'A+', 'value': 'A+'},
-                                          {'display': 'A-', 'value': 'A-'},
-                                          {'display': 'B+', 'value': 'B+'},
-                                          {'display': 'B-', 'value': 'B-'},
-                                          {'display': 'AB+', 'value': 'AB+'},
-                                          {'display': 'AB-', 'value': 'AB-'},
-                                          {'display': 'O+', 'value': 'O+'},
-                                          {'display': 'O-', 'value': 'O-'},
-                                        ],
-                                        hasError:
-                                            _hasError['bloodType'] == true,
-                                        isRequired: true,
-                                        itemAsString:
-                                            (item) => item['display']!,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _selectedBloodType = value;
-                                            _hasError['bloodType'] =
-                                                value == null;
-                                          });
-                                        },
-                                      ),
+                                      child:
+                                          CustomDropdown<Map<String, String>>(
+                                            hint: '*Blood Type',
+                                            value: _selectedBloodType,
+                                            items: bloodOptions,
+                                            hasError:
+                                                _hasError['bloodType'] == true,
+                                            isRequired: true,
+                                            itemAsString:
+                                                (item) => item['display']!,
+                                            onChanged: (value) {
+                                              setState(() {
+                                                _selectedBloodType = value;
+                                                _hasError['bloodType'] =
+                                                    value == null;
+                                              });
+                                            },
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -413,17 +402,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                                       >(
                                         hint: '*Gender',
                                         value: _selectedGender,
-                                        items: [
-                                          {'display': 'Male', 'value': 'male'},
-                                          {
-                                            'display': 'Female',
-                                            'value': 'female',
-                                          },
-                                          {
-                                            'display': 'Other',
-                                            'value': 'other',
-                                          },
-                                        ],
+                                        items: gendersOptions,
                                         hasError: _hasError['gender'] == true,
                                         isRequired: true,
                                         itemAsString:
