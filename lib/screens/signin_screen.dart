@@ -5,6 +5,7 @@ import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
+import 'package:mea_mobile/screens/force_profile_update_panel.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
@@ -59,9 +60,47 @@ class _SignInScreenState extends State<SignInScreen>
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
 
-      // Navigate to home screen on success
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/home');
+      // After login, get the current user and check profile completeness
+      final user = await _authService.getCurrentUser();
+      bool needsProfileUpdate = false;
+      if (user != null) {
+        // Check for missing/invalid fields
+        if (user.email.isEmpty ||
+            user.userTypeString.isEmpty ||
+            user.gender == null || user.gender!.isEmpty ||
+            user.address == null || user.address!.isEmpty ||
+            user.signatureUrl == null || user.signatureUrl!.isEmpty ||
+            user.email.endsWith('@example.com')) {
+          needsProfileUpdate = true;
+        }
+      }
+
+      if (needsProfileUpdate) {
+        if (!mounted) return;
+        await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => ForceProfileUpdatePanel(
+              initialData: {
+                'name': user?.name,
+                'email': user?.email,
+                'mobile': user?.mobile,
+                'address': user?.address,
+                'staff_number': user?.staffNumber,
+                'gender': user?.gender,
+                'blood_type': user?.bloodType,
+                'user_type': user?.userTypeString,
+              },
+            ),
+          ),
+        );
+        // After successful update, navigate to home
+        if (mounted) {
+          Navigator.of(context).pushReplacementNamed('/home');
+        }
+      } else {
+        if (mounted) {
+          Navigator.of(context).pushReplacementNamed('/home');
+        }
       }
     } catch (e) {
       // Hide loading dialog
