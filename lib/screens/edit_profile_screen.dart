@@ -183,7 +183,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        SizedBox(height: 24),
         Text(
           title,
           style: GoogleFonts.poppins(
@@ -193,7 +193,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ),
         const Divider(color: Colors.grey),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
       ],
     );
   }
@@ -229,22 +229,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             horizontal: 16,
             vertical: 8,
           ),
-          errorStyle: const TextStyle(height: 0),
+          errorStyle: TextStyle(height: 0),
         ),
-        validator:
-            isRequired
+        validator: isRequired
                 ? (value) {
-                  if (value == null || value.isEmpty) {
+                    if (value == null || value.isEmpty) {
+                      setState(() {
+                        _hasError[errorKey] = true;
+                      });
+                      return '';
+                    }
                     setState(() {
-                      _hasError[errorKey] = true;
+                      _hasError[errorKey] = false;
                     });
-                    return '';
+                    return null;
                   }
-                  setState(() {
-                    _hasError[errorKey] = false;
-                  });
-                  return null;
-                }
                 : null,
       ),
     );
@@ -423,7 +422,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Icons.arrow_drop_down,
               color: Colors.black54,
             ),
-            errorStyle: const TextStyle(height: 0),
+            errorStyle: TextStyle(height: 0),
           ),
           controller: TextEditingController(
             text: selectedValue != null ? displayMap[selectedValue] ?? '' : '',
@@ -513,11 +512,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           : null,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              SizedBox(height: 8),
                               TextButton.icon(
                                 onPressed: _pickProfilePicture,
                                 icon: const Icon(Icons.photo_library),
-                                label: const Text('Change Photo'),
+                                label: Text('Change Photo'),
                                 style: TextButton.styleFrom(
                                   foregroundColor: AppTheme.meaBlue,
                                 ),
@@ -542,7 +541,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 readOnly: true, // Staff number shouldn't be editable
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Expanded(
                               child: _buildTextField(
                                 controller: _nameController,
@@ -566,7 +565,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 keyboardType: TextInputType.emailAddress,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Expanded(
                               child: _buildTextField(
                                 controller: _mobileController,
@@ -608,7 +607,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 },
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Expanded(
                               child: _buildDropdown(
                                 label: 'Blood Type',
@@ -690,7 +689,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   });
                                 },
                               ),
-                              errorStyle: const TextStyle(height: 0),
+                              errorStyle: TextStyle(height: 0),
                             ),
                             validator: (value) {
                               if (value != null && value.isNotEmpty && value.length < 6) {
@@ -740,7 +739,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   });
                                 },
                               ),
-                              errorStyle: const TextStyle(height: 0),
+                              errorStyle: TextStyle(height: 0),
                             ),
                             validator: (value) {
                               if (_passwordController.text.isNotEmpty && 
@@ -843,7 +842,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     TextButton.icon(
                                       onPressed: _clearSignature,
                                       icon: const Icon(Icons.clear),
-                                      label: const Text('Clear'),
+                                      label: Text('Clear'),
                                       style: TextButton.styleFrom(
                                         foregroundColor: Colors.red,
                                       ),
@@ -854,7 +853,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       TextButton.icon(
                                         onPressed: _saveSignature,
                                         icon: const Icon(Icons.check),
-                                        label: const Text('Save'),
+                                        label: Text('Save'),
                                         style: TextButton.styleFrom(
                                           foregroundColor: Colors.green,
                                         ),
@@ -866,13 +865,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 24),
+                        SizedBox(height: 24),
 
                         // Save Button
                         Center(
                           child: ElevatedButton(
-                            onPressed:
-                                _isLoading
+                            onPressed: _isLoading
                                     ? null
                                     : () async {
                                       // Validate form
@@ -923,19 +921,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 name: _nameController.text,
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
-                                                address:
-                                                    _addressController.text,
+                                                address: _addressController.text,
                                                 gender: _selectedGender,
                                                 bloodType: _selectedBloodType,
-                                                profilePictureFile:
-                                                    _profilePictureFile,
-                                                signatureBytes:
-                                                    (_hasSignature &&
-                                                            _signatureChanged)
-                                                        ? _signatureImage
-                                                        : null,
-                                                clearSignature:
-                                                    shouldClearSignature,
+                                                userType: _selectedUserType,
+                                                password: _passwordController.text.isNotEmpty ? _passwordController.text : null,
+                                                passwordConfirmation: _passwordController.text.isNotEmpty ? _confirmPasswordController.text : null,
+                                                profilePictureFile: _profilePictureFile,
+                                                signatureBytes: (_hasSignature && _signatureChanged) ? _signatureImage : null,
+                                                clearSignature: shouldClearSignature,
                                               );
 
                                           debugPrint(
@@ -976,67 +970,69 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             'Error updating profile: $e',
                                           );
 
-                                          if (e.toString().contains(
-                                            'Exception: {',
-                                          )) {
+                                          if (e.toString().contains('Exception: {')) {
                                             // Handle validation errors
                                             try {
-                                              final errorString = e
-                                                  .toString()
-                                                  .replaceFirst(
-                                                    'Exception: ',
-                                                    '',
-                                                  );
-                                              debugPrint(
-                                                'Error string: $errorString',
-                                              );
-
-                                              final errorMap =
-                                                  jsonDecode(
-                                                        errorString.replaceAll(
-                                                          '\'',
-                                                          '"',
-                                                        ),
-                                                      )
-                                                      as Map<String, dynamic>;
-
-                                              final formattedErrors =
-                                                  <String, List<String>>{};
+                                              // Extract the error content from the Exception
+                                              String errorString = e.toString();
+                                              if (errorString.startsWith('Exception: ')) {
+                                                errorString = errorString.substring('Exception: '.length);
+                                              }
+                                              
+                                              debugPrint('Parsed error string: $errorString');
+                                              
+                                              // Parse the JSON error
+                                              final errorMap = jsonDecode(errorString.replaceAll('\'', '"')) as Map<String, dynamic>;
+                                              
+                                              // Create a map for field errors
+                                              final Map<String, bool> fieldErrors = {};
+                                              
+                                              // Set error flags for fields
                                               errorMap.forEach((key, value) {
-                                                if (value is List) {
-                                                  formattedErrors[key] =
-                                                      value
-                                                          .map(
-                                                            (e) => e.toString(),
-                                                          )
-                                                          .toList();
-                                                } else {
-                                                  formattedErrors[key] = [
-                                                    value.toString(),
-                                                  ];
-                                                }
+                                                fieldErrors[key] = true;
+                                                debugPrint('Setting error flag for field: $key');
                                               });
-
+                                              
+                                              // Update the UI
                                               setState(() {
-                                                _validationErrors =
-                                                    formattedErrors;
+                                                _hasError.clear();
+                                                _hasError.addAll(fieldErrors);
                                               });
-                                              debugPrint(
-                                                'Validation errors: $_validationErrors',
-                                              );
-                                            } catch (parseError) {
-                                              debugPrint(
-                                                'Error parsing validation errors: $parseError',
-                                              );
+                                              
+                                              // Show error messages
                                               if (mounted) {
-                                                final scaffoldMessenger =
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    );
-                                                scaffoldMessenger.showSnackBar(
+                                                final List<String> errorMessages = [];
+                                                
+                                                errorMap.forEach((key, value) {
+                                                  if (value is List) {
+                                                    for (final msg in value) {
+                                                      errorMessages.add(msg.toString());
+                                                    }
+                                                  } else {
+                                                    errorMessages.add(value.toString());
+                                                  }
+                                                });
+                                                
+                                                if (errorMessages.isNotEmpty) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        errorMessages.join('\n'),
+                                                        style: GoogleFonts.poppins(),
+                                                      ),
+                                                      backgroundColor: Colors.red,
+                                                      duration: const Duration(seconds: 5),
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            } catch (parseError) {
+                                              debugPrint('Error parsing validation errors: $parseError');
+                                              if (mounted) {
+                                                ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(
                                                     content: Text(
-                                                      'Failed to parse validation errors: $parseError',
+                                                      'Please check the form for errors',
                                                     ),
                                                     backgroundColor: Colors.red,
                                                   ),
@@ -1046,9 +1042,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           } else {
                                             // Handle other errors
                                             if (mounted) {
-                                              final scaffoldMessenger =
-                                                  ScaffoldMessenger.of(context);
-                                              scaffoldMessenger.showSnackBar(
+                                              ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text(
                                                     'Failed to update profile: ${e.toString()}',
@@ -1079,7 +1073,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 32),
+                        SizedBox(height: 32),
                       ],
                     ),
                   ),

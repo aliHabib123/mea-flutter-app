@@ -342,6 +342,9 @@ class AuthService {
     String? address,
     String? gender,
     String? bloodType,
+    String? userType,
+    String? password,
+    String? passwordConfirmation,
     File? profilePictureFile,
     Uint8List? signatureBytes,
     bool clearSignature = false,
@@ -372,6 +375,17 @@ class AuthService {
 
       if (bloodType != null && bloodType.isNotEmpty) {
         data['blood_type'] = bloodType;
+      }
+      
+      // Add user type if provided
+      if (userType != null && userType.isNotEmpty) {
+        data['user_type'] = userType;
+      }
+      
+      // Add password fields if provided
+      if (password != null && password.isNotEmpty) {
+        data['password'] = password;
+        data['password_confirmation'] = passwordConfirmation ?? password;
       }
       
       // Handle signature clearing explicitly
@@ -449,8 +463,75 @@ class AuthService {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         debugPrint('Profile update successful');
-        final userData = response.data['data'];
-        final user = UserModel.fromJson(userData);
+        debugPrint('Response data: ${response.data}');
+        
+        // Check if response.data is a Map
+        if (response.data is! Map) {
+          debugPrint('Error: response.data is not a Map, it is a ${response.data.runtimeType}');
+          throw Exception('Invalid response format: expected Map, got ${response.data.runtimeType}');
+        }
+        
+        // Check if the response indicates success or contains errors
+        if (response.data.containsKey('success') && response.data['success'] == false) {
+          debugPrint('API returned success: false');
+          
+          // Check if there are validation errors
+          if (response.data.containsKey('errors')) {
+            debugPrint('Validation errors found in response');
+            final errors = response.data['errors'] as Map<String, dynamic>;
+            
+            // Format the errors to match the expected format in the UI
+            final formattedErrors = <String, List<String>>{};
+            
+            errors.forEach((key, value) {
+              if (value is List) {
+                formattedErrors[key] = value.map((e) => e.toString()).toList();
+              } else {
+                formattedErrors[key] = [value.toString()];
+              }
+            });
+            
+            debugPrint('Formatted validation errors: $formattedErrors');
+            throw Exception(formattedErrors);
+          } else {
+            // General error without specific validation errors
+            throw Exception('Profile update failed: ${response.data['message'] ?? 'Unknown error'}');
+          }
+        }
+        
+        // Try different response formats
+        UserModel user;
+        
+        // Try to get user from 'data' field
+        if (response.data.containsKey('data') && response.data['data'] != null) {
+          try {
+            final userData = response.data['data'];
+            user = UserModel.fromJson(userData);
+          } catch (e) {
+            debugPrint('Error parsing user from data field: $e');
+            throw Exception('Failed to parse user data from response');
+          }
+        } 
+        // Try to use response directly if it has user fields
+        else if (response.data.containsKey('id') && 
+                response.data.containsKey('name') && 
+                response.data.containsKey('email')) {
+          try {
+            user = UserModel.fromJson(response.data);
+          } catch (e) {
+            debugPrint('Error parsing user from direct response: $e');
+            throw Exception('Failed to parse user data from response');
+          }
+        }
+        // If we can't find user data, try to get the current user
+        else {
+          debugPrint('No user data in response, using current user');
+          final currentUser = await getCurrentUser();
+          if (currentUser == null) {
+            throw Exception('Failed to get user data after profile update');
+          }
+          user = currentUser;
+        }
 
         // Update stored user data
         await _saveUser(user);
