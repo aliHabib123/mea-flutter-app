@@ -25,9 +25,10 @@ class ReservationModel {
       date: json['date'],
       imageUrl: json['image_url'],
       seatmapImageUrl: json['seatmap_image_url'],
-      tables: (json['tables'] as List)
-          .map((table) => ReservationTableModel.fromJson(table))
-          .toList(),
+      tables:
+          (json['tables'] as List)
+              .map((table) => ReservationTableModel.fromJson(table))
+              .toList(),
     );
   }
 }
@@ -52,8 +53,8 @@ class ReservationTableModel {
       id: json['id'],
       name: json['name'],
       capacity: json['capacity'],
-      positionX: json['position_x'] != null ? json['position_x'].toDouble() : null,
-      positionY: json['position_y'] != null ? json['position_y'].toDouble() : null,
+      positionX: json['position_x']?.toDouble(),
+      positionY: json['position_y']?.toDouble(),
     );
   }
 }
