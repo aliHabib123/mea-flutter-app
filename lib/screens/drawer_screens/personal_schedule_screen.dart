@@ -299,10 +299,21 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32.0),
-          child: Text(
-            'No schedules found. Upload your first schedule below.',
-            style: GoogleFonts.poppins(fontSize: 16),
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'No schedules found.',
+                style: GoogleFonts.poppins(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Upload your first schedule below.',
+                style: GoogleFonts.poppins(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       );
