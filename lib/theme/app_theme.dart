@@ -38,6 +38,9 @@ class AppTheme {
   static const Color meaGreen = Color(0xFF2BA83D);
   static const Color meaBlue = Color(0xFF233767);
 
+  // Brand colors with opacity
+  static final Color meaRedOpacity10 = Color(0x1AC21539);
+
   // Opacity variants
   static final Color meaRedOpacity75 = meaRed.withAlpha(191);
 

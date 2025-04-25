@@ -54,11 +54,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             // Top spacing
             const SizedBox(height: 40),
 
-            // Centered circular image
-            Center(
+            // Left-aligned larger circular image
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
               child: Container(
-                width: 150,
-                height: 150,
+                width: 180,
+                height: 180,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -103,34 +104,32 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               ),
             ),
 
-            // Rating stars
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 16.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ...List.generate(5, (index) {
-                      return Icon(
-                        index < widget.service.rating.floor()
-                            ? Icons.star
-                            : index < widget.service.rating
-                            ? Icons.star_half
-                            : Icons.star_border,
-                        color: Colors.amber,
-                        size: 34,
-                      );
-                    }),
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.service.rating.toString(),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+            // Rating stars (left aligned)
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0, top: 16.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ...List.generate(5, (index) {
+                    IconData icon;
+                    if (index < widget.service.rating.floor()) {
+                      icon = Icons.star;
+                    } else if (index < widget.service.rating) {
+                      icon = Icons.star_half;
+                    } else {
+                      icon = Icons.star_border;
+                    }
+                    return Icon(icon, color: Colors.amber, size: 34);
+                  }),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.service.rating.toString(),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
 
@@ -307,6 +306,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
