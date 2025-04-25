@@ -213,13 +213,13 @@ class _InsuranceContentState extends State<InsuranceContent> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: Colors.transparent,
       child: RefreshIndicator(
         onRefresh: _loadData,
         child: Column(
           children: [
             // Add spacing above tabs
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
 
             // Category filter tabs
             _buildCategoryFilters(),

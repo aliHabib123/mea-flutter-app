@@ -7,7 +7,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 
 class MediaScreen extends StatelessWidget {
   const MediaScreen({super.key});
-  
+
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
   static Widget getContent() {
@@ -18,9 +18,7 @@ class MediaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // This build method won't be used directly by the ShellScreen
     // It's here for consistency with other screens and for direct navigation if needed
-    return const Scaffold(
-      body: MediaScreenContent(),
-    );
+    return const Scaffold(body: MediaScreenContent());
   }
 }
 
@@ -33,31 +31,31 @@ class MediaScreenContent extends StatefulWidget {
 
 class _MediaScreenContentState extends State<MediaScreenContent> {
   final MediaService _mediaService = MediaService();
-  
+
   // Media data
   List<MediaModel> _mediaItems = [];
   bool _isLoading = true;
   bool _hasError = false;
   String _errorMessage = '';
-  
+
   // Pagination
   int _currentPage = 1;
   final int _perPage = 10;
   bool _hasMoreData = false;
   bool _isLoadingMore = false;
-  
+
   // Category tabs
   final List<String> _categories = ['News', 'Events', 'Activities'];
   final List<String> _categorySlugs = ['news', 'events', 'activities'];
   String _selectedCategory = 'news'; // Default to News
-  
+
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _loadMediaItems();
-    
+
     // Add scroll listener for pagination
     _scrollController.addListener(_scrollListener);
   }
@@ -71,7 +69,8 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
 
   // Scroll listener for pagination
   void _scrollListener() {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       if (_hasMoreData && !_isLoadingMore) {
         _loadMoreMediaItems();
       }
@@ -81,7 +80,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   // Load initial media items
   Future<void> _loadMediaItems() async {
     if (!mounted) return;
-    
+
     setState(() {
       _isLoading = true;
       _hasError = false;
@@ -94,9 +93,9 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
         perPage: _perPage,
         categorySlug: _selectedCategory,
       );
-      
+
       if (!mounted) return;
-      
+
       setState(() {
         _mediaItems = mediaPagination.media;
         _isLoading = false;
@@ -104,7 +103,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       });
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         _isLoading = false;
         _hasError = true;
@@ -116,7 +115,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   // Load more media items for pagination
   Future<void> _loadMoreMediaItems() async {
     if (_isLoadingMore || !mounted) return;
-    
+
     setState(() {
       _isLoadingMore = true;
     });
@@ -128,9 +127,9 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
         perPage: _perPage,
         categorySlug: _selectedCategory,
       );
-      
+
       if (!mounted) return;
-      
+
       setState(() {
         _mediaItems.addAll(mediaPagination.media);
         _currentPage = nextPage;
@@ -139,11 +138,11 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       });
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         _isLoadingMore = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to load more media: $e')),
@@ -172,28 +171,29 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       return dateString;
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         // Add spacing above tabs
         const SizedBox(height: 20),
-        
+
         // Category filter tabs
         _buildCategoryFilters(),
-        
+
         // Content area
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadMediaItems,
-            child: _isLoading
-                ? _buildLoadingState()
-                : _hasError
+            child:
+                _isLoading
+                    ? _buildLoadingState()
+                    : _hasError
                     ? _buildErrorState()
                     : _mediaItems.isEmpty
-                        ? _buildEmptyState()
-                        : _buildMediaList(),
+                    ? _buildEmptyState()
+                    : _buildMediaList(),
           ),
         ),
       ],
@@ -207,6 +207,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
     }
 
     return Container(
+      color: Colors.transparent,
       height: 36, // Increased container height for more vertical space
       padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: ListView(
@@ -217,7 +218,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
             final index = entry.key;
             final category = entry.value;
             final categorySlug = _categorySlugs[index];
-            
+
             return Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 4.0,
@@ -225,12 +226,12 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
               ),
               child: _buildCategoryTab(category, categorySlug),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
   }
-  
+
   // Skeleton loading for category tabs
   Widget _buildCategorySkeleton() {
     return Container(
@@ -256,7 +257,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       ),
     );
   }
-  
+
   // Shimmer effect for skeleton loading
   Widget _buildShimmerEffect() {
     // Create a simple shimmer effect using animated opacity
@@ -277,10 +278,10 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       },
     );
   }
-  
+
   Widget _buildCategoryTab(String categoryName, String categorySlug) {
     final isSelected = _selectedCategory == categorySlug;
-    
+
     return GestureDetector(
       onTap: () => _changeCategory(categorySlug),
       child: Container(
@@ -316,7 +317,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
         if (index == _mediaItems.length) {
           return _buildLoadingMoreIndicator();
         }
-        
+
         return _buildMediaCard(_mediaItems[index]);
       },
     );
@@ -325,9 +326,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   Widget _buildMediaCard(MediaModel media) {
     return Container(
       margin: const EdgeInsets.only(bottom: 24, top: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,9 +358,9 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                   },
                 ),
               ),
-              
+
               // No category badge as requested
-              
+
               // Date at the bottom left
               Positioned(
                 bottom: 20,
@@ -387,7 +386,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
               ),
             ],
           ),
-          
+
           // Media content
           Padding(
             padding: const EdgeInsets.all(12.0),
@@ -405,7 +404,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                
+
                 // Description
                 Text(
                   media.description,
@@ -414,7 +413,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Read more button (styled like the Book Now button)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -450,9 +449,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   void _navigateToMediaDetails(MediaModel media) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => MediaDetailsScreen(media: media),
-      ),
+      MaterialPageRoute(builder: (context) => MediaDetailsScreen(media: media)),
     );
   }
 
@@ -480,7 +477,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
               child: _buildShimmerEffect(),
             ),
           ),
-          
+
           // Skeleton content
           Padding(
             padding: const EdgeInsets.all(12),
@@ -497,7 +494,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                
+
                 // Skeleton description lines
                 Container(
                   height: 12,
@@ -517,7 +514,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Skeleton button
                 Align(
                   alignment: Alignment.centerLeft,
@@ -541,9 +538,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
   Widget _buildLoadingMoreIndicator() {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 16),
-      child: Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 
@@ -552,18 +547,11 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 60,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.error_outline, size: 60, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
             _errorMessage,
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -585,18 +573,11 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.article_outlined,
-            size: 60,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.article_outlined, size: 60, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
             'No ${_selectedCategory} available',
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),

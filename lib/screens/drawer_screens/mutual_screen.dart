@@ -397,83 +397,80 @@ class _MutualContentState extends State<MutualContent> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                ElevatedButton.icon(
-                  // icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Create Mutual'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.meaRed,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 10,
-                    ),
-                    textStyle: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    minimumSize: const Size(0, 30),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ElevatedButton.icon(
+                // icon: const Icon(Icons.add, size: 18),
+                label: const Text('Create Mutual'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.meaRed,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 5,
+                    horizontal: 10,
                   ),
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const CreateMutualScreen(),
-                      ),
-                    );
-                    setState(() {}); // Refresh list after possible creation
-                  },
+                  textStyle: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  minimumSize: const Size(0, 30),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
                 ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<MutualItem>>(
-              future: _fetchMutuals(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  // Show shimmer placeholders while loading
-                  return SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: List.generate(
-                        3,
-                        (i) => _buildShimmerMutualCard(i + 1),
-                      )..add(const SizedBox(height: 100)),
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CreateMutualScreen(),
                     ),
                   );
-                } else if (snapshot.hasError) {
-                  return Center(child: Text('Failed to load mutuals'));
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(child: Text('No mutuals found'));
-                }
-                final mutualItems = snapshot.data!;
+                  setState(() {}); // Refresh list after possible creation
+                },
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<List<MutualItem>>(
+            future: _fetchMutuals(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                // Show shimmer placeholders while loading
                 return SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (int i = 0; i < mutualItems.length; i++)
-                        _buildMutualCard(i + 1, mutualItems[i]),
-                      const SizedBox(height: 100),
-                    ],
+                    children: List.generate(
+                      3,
+                      (i) => _buildShimmerMutualCard(i + 1),
+                    )..add(const SizedBox(height: 100)),
                   ),
                 );
-              },
-            ),
+              } else if (snapshot.hasError) {
+                return Center(child: Text('Failed to load mutuals'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return Center(child: Text('No mutuals found'));
+              }
+              final mutualItems = snapshot.data!;
+              return SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (int i = 0; i < mutualItems.length; i++)
+                      _buildMutualCard(i + 1, mutualItems[i]),
+                    const SizedBox(height: 100),
+                  ],
+                ),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

@@ -43,6 +43,7 @@ class AppTheme {
 
   // App theme
   static final ThemeData theme = ThemeData(
+    scaffoldBackgroundColor: Colors.white,
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
       seedColor: Colors.blue,

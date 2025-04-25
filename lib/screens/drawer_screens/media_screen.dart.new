@@ -146,7 +146,9 @@ class _MediaScreenState extends State<MediaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Container(
+      color: Colors.transparent,
+      child: Column(
       children: [
         // Secondary navigation bar
         const Padding(
@@ -186,7 +188,9 @@ class _MediaScreenState extends State<MediaScreen> {
           ),
         ),
       ],
-    );
+      // End Column
+    ),
+    // End Container
   }
 
   Widget _buildCategoryTab(String categoryName, String categorySlug) {

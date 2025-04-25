@@ -26,6 +26,7 @@ class PersonalScheduleScreen extends StatelessWidget {
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
       child: getContent(),
+      // Optionally, you can pass user and onSearch if needed
     );
   }
 }
@@ -254,7 +255,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      // color: Colors.white,
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

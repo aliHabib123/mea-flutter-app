@@ -78,7 +78,12 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.05),
+            color: Colors.black.withValues(
+              red: 0,
+              green: 0,
+              blue: 0,
+              alpha: 0.3,
+            ),
             blurRadius: 2,
             offset: const Offset(0, 2),
           ),
@@ -98,32 +103,32 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
             // Right side - Search icon or Menu icon
             _isSearching && !widget.isHomeScreen
                 ? Container(
-                    width: 48,
-                    height: 48,
-                    padding: const EdgeInsets.only(top: 4.0),
-                    alignment: Alignment.center,
-                    child: IconButton(
-                      icon: const Icon(Icons.close, size: 32),
-                      onPressed: _toggleSearch,
-                      color: AppTheme.meaGreen,
-                      iconSize: 32,
-                      padding: EdgeInsets.zero,
-                    ),
-                  )
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.only(top: 4.0),
+                  alignment: Alignment.center,
+                  child: IconButton(
+                    icon: const Icon(Icons.close, size: 32),
+                    onPressed: _toggleSearch,
+                    color: AppTheme.meaGreen,
+                    iconSize: 32,
+                    padding: EdgeInsets.zero,
+                  ),
+                )
                 : !_isSearching && !widget.isHomeScreen
                 ? Container(
-                    width: 48,
-                    height: 48,
-                    padding: const EdgeInsets.only(top: 4.0),
-                    alignment: Alignment.center,
-                    child: IconButton(
-                      icon: const Icon(Icons.search, size: 32),
-                      onPressed: _toggleSearch,
-                      color: AppTheme.meaGreen,
-                      iconSize: 32,
-                      padding: EdgeInsets.zero,
-                    ),
-                  )
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.only(top: 4.0),
+                  alignment: Alignment.center,
+                  child: IconButton(
+                    icon: const Icon(Icons.search, size: 32),
+                    onPressed: _toggleSearch,
+                    color: AppTheme.meaGreen,
+                    iconSize: 32,
+                    padding: EdgeInsets.zero,
+                  ),
+                )
                 : const SizedBox(width: 8),
             // Menu icon (animated or static)
             widget.menuIcon != null
