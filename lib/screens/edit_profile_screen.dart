@@ -1171,21 +1171,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           }
 
                                           if (mounted) {
-                                            final scaffoldMessenger =
-                                                ScaffoldMessenger.of(context);
-                                            scaffoldMessenger.showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                  'Profile updated successfully',
-                                                ),
-                                                backgroundColor: Colors.green,
-                                                duration: Duration(seconds: 2),
-                                              ),
-                                            );
-
-                                            // Wait for snackbar to be visible before popping
+                                            // No success snackbar, just a short delay before navigation
                                             await Future.delayed(
-                                              const Duration(milliseconds: 500),
+                                              const Duration(milliseconds: 300),
                                             );
                                             if (mounted) {
                                               debugPrint('NAVIGATION: Navigating to Shell Screen with Account tab selected');
