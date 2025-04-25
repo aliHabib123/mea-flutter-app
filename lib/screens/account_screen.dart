@@ -9,11 +9,7 @@ class AccountScreen extends StatefulWidget {
   final UserModel? user;
   final Function() onLogout;
 
-  const AccountScreen({
-    super.key,
-    required this.user,
-    required this.onLogout,
-  });
+  const AccountScreen({super.key, required this.user, required this.onLogout});
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -29,10 +25,14 @@ class _AccountScreenState extends State<AccountScreen> {
   void initState() {
     super.initState();
     _loadProfilePicture();
-    
+
     // Listen for profile picture updates
-    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
-      debugPrint('ACCOUNT SCREEN: Received profile picture update notification: $path');
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((
+      path,
+    ) {
+      debugPrint(
+        'ACCOUNT SCREEN: Received profile picture update notification: $path',
+      );
       if (mounted) {
         setState(() {
           _localProfilePicturePath = path;
@@ -40,14 +40,14 @@ class _AccountScreenState extends State<AccountScreen> {
       }
     });
   }
-  
+
   @override
   void didUpdateWidget(AccountScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Check if we should refresh the profile picture
     _checkForProfilePictureRefresh();
   }
-  
+
   @override
   void dispose() {
     // Cancel the subscription when the widget is disposed
@@ -74,13 +74,15 @@ class _AccountScreenState extends State<AccountScreen> {
         _localProfilePicturePath = path;
       });
     } else {
-      debugPrint('ACCOUNT SCREEN: No profile picture found or widget unmounted');
+      debugPrint(
+        'ACCOUNT SCREEN: No profile picture found or widget unmounted',
+      );
     }
   }
 
   Widget _buildProfilePicture() {
     final double size = 120.0;
-    
+
     // First try to use local profile picture if available
     if (_localProfilePicturePath != null) {
       // Use a Container with Image instead of CircleAvatar to have more control
@@ -102,16 +104,12 @@ class _AccountScreenState extends State<AccountScreen> {
           cacheHeight: null,
           errorBuilder: (context, error, stackTrace) {
             debugPrint('ACCOUNT SCREEN: Error loading profile picture: $error');
-            return Icon(
-              Icons.person,
-              size: size * 0.6,
-              color: Colors.white,
-            );
+            return Icon(Icons.person, size: size * 0.6, color: Colors.white);
           },
         ),
       );
     }
-    
+
     // If no local picture, try to use the URL from user model
     if (widget.user?.profilePictureUrl != null) {
       return CircleAvatar(
@@ -121,16 +119,12 @@ class _AccountScreenState extends State<AccountScreen> {
         child: _buildProfilePictureErrorHandler(size),
       );
     }
-    
+
     // Fallback to placeholder
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: AppTheme.meaGrey,
-      child: Icon(
-        Icons.person,
-        size: size * 0.6,
-        color: Colors.white,
-      ),
+      child: Icon(Icons.person, size: size * 0.6, color: Colors.white),
     );
   }
 
@@ -138,20 +132,14 @@ class _AccountScreenState extends State<AccountScreen> {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-      ),
+      decoration: const BoxDecoration(shape: BoxShape.circle),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
         child: Image.asset(
           'assets/images/placeholder_profile.png',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.person,
-              size: size * 0.6,
-              color: Colors.white,
-            );
+            return Icon(Icons.person, size: size * 0.6, color: Colors.white);
           },
         ),
       ),
@@ -167,32 +155,26 @@ class _AccountScreenState extends State<AccountScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 24),
-            
+
             // Profile picture
             _buildProfilePicture(),
-            
+
             const SizedBox(height: 16),
-            
+
             // User name
             Text(
               widget.user?.name ?? 'User',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            
+
             // User email
             Text(
               widget.user?.email ?? 'No email',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             // Account options
             _buildAccountOption(
               icon: Icons.person,
@@ -202,7 +184,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 Navigator.pushNamed(context, '/edit-profile');
               },
             ),
-            
+
             _buildAccountOption(
               icon: Icons.logout,
               title: 'Logout',
@@ -228,7 +210,12 @@ class _AccountScreenState extends State<AccountScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(red: 0, green: 0, blue: 0, alpha: 0.05),
+            color: Colors.black.withValues(
+              red: 0,
+              green: 0,
+              blue: 0,
+              alpha: 0.05,
+            ),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -248,20 +235,11 @@ class _AccountScreenState extends State<AccountScreen> {
             color: isDestructive ? AppTheme.meaRed : Colors.black87,
           ),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: Colors.grey,
-        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
-
-
-
-
 }
