@@ -90,7 +90,7 @@ class _AccountScreenState extends State<AccountScreen> {
         width: size,
         height: size,
         // Add a key based on the path to force rebuild when the path changes
-        key: ValueKey('profile_picture_${_localProfilePicturePath}'),
+        key: ValueKey('profile_picture_$_localProfilePicturePath'),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppTheme.meaGrey,

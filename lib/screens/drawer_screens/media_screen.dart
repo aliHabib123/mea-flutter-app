@@ -262,7 +262,14 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(color: Colors.white.withOpacity(0.3)),
+          child: Container(
+            color: Colors.white.withValues(
+              red: 255,
+              green: 255,
+              blue: 255,
+              alpha: 0.3,
+            ),
+          ),
         );
       },
       onEnd: () {
@@ -366,7 +373,12 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.7),
+                    color: Colors.black.withValues(
+                      red: 0,
+                      green: 0,
+                      blue: 0,
+                      alpha: 0.7,
+                    ),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
@@ -571,7 +583,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
           const Icon(Icons.article_outlined, size: 60, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
-            'No ${_selectedCategory} available',
+            'No $_selectedCategory available',
             style: const TextStyle(fontSize: 16, color: Colors.grey),
             textAlign: TextAlign.center,
           ),

@@ -13,10 +13,7 @@ class HomeMiddleBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.meaGreen.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppTheme.meaGreen.withOpacity(0.3),
-          width: 1,
-        ),
+        border: Border.all(color: AppTheme.meaGreen.withOpacity(0.3), width: 1),
       ),
       child: Stack(
         children: [
@@ -30,8 +27,18 @@ class HomeMiddleBanner extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      Colors.white.withOpacity(0.1),
-                      Colors.white.withOpacity(0.05),
+                      Colors.white.withValues(
+                        red: 255,
+                        green: 255,
+                        blue: 255,
+                        alpha: 0.1,
+                      ),
+                      Colors.white.withValues(
+                        red: 255,
+                        green: 255,
+                        blue: 255,
+                        alpha: 0.05,
+                      ),
                     ],
                   ).createShader(bounds);
                 },
@@ -53,7 +60,7 @@ class HomeMiddleBanner extends StatelessWidget {
               ),
             ),
           ),
-          
+
           // Content
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -77,15 +84,12 @@ class HomeMiddleBanner extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'Discover local services based on your location',
-                        style: TextStyle(
-                          color: Colors.grey[700],
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey[700], fontSize: 12),
                       ),
                     ],
                   ),
                 ),
-                
+
                 // Right side with button
                 Expanded(
                   flex: 2,
@@ -143,20 +147,17 @@ class DotPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = dotColor
-      ..style = PaintingStyle.fill;
+    final paint =
+        Paint()
+          ..color = dotColor
+          ..style = PaintingStyle.fill;
 
     final rows = (size.height / spacing).ceil();
     final cols = (size.width / spacing).ceil();
 
     for (int i = 0; i < rows; i++) {
       for (int j = 0; j < cols; j++) {
-        canvas.drawCircle(
-          Offset(j * spacing, i * spacing),
-          dotSize / 2,
-          paint,
-        );
+        canvas.drawCircle(Offset(j * spacing, i * spacing), dotSize / 2, paint);
       }
     }
   }

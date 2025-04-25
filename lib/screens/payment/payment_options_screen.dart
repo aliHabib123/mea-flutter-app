@@ -243,7 +243,12 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(
+                            red: 0,
+                            green: 0,
+                            blue: 0,
+                            alpha: 0.04,
+                          ),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
@@ -310,7 +315,12 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(
+                            red: 0,
+                            green: 0,
+                            blue: 0,
+                            alpha: 0.04,
+                          ),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),

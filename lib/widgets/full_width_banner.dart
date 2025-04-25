@@ -218,7 +218,12 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
                         Shadow(
                           offset: const Offset(1, 1),
                           blurRadius: 3,
-                          color: Colors.black.withOpacity(0.5),
+                          color: Colors.black.withValues(
+                            red: 0,
+                            green: 0,
+                            blue: 0,
+                            alpha: 0.5,
+                          ),
                         ),
                       ],
                     ),
@@ -238,7 +243,12 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
                         Shadow(
                           offset: const Offset(1, 1),
                           blurRadius: 2,
-                          color: Colors.black.withOpacity(0.5),
+                          color: Colors.black.withValues(
+                            red: 0,
+                            green: 0,
+                            blue: 0,
+                            alpha: 0.5,
+                          ),
                         ),
                       ],
                     ),

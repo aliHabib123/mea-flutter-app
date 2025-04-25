@@ -333,7 +333,14 @@ class _InsuranceContentState extends State<InsuranceContent> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(color: Colors.white.withOpacity(0.3)),
+          child: Container(
+            color: Colors.white.withValues(
+              red: 255,
+              green: 255,
+              blue: 255,
+              alpha: 0.3,
+            ),
+          ),
         );
       },
       onEnd: () {

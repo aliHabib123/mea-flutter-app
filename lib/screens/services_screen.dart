@@ -192,7 +192,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(color: Colors.white.withOpacity(0.3)),
+          child: Container(
+            color: Colors.white.withValues(
+              red: 255,
+              green: 255,
+              blue: 255,
+              alpha: 0.3,
+            ),
+          ),
         );
       },
       onEnd: () {
@@ -267,36 +274,35 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (_serviceCategories.isEmpty) {
       return Container();
     }
-    
+
     // Calculate how many rows we need
     final int itemCount = _serviceCategories.length;
-    final int rowCount = (itemCount + 2) ~/ 3; // Ceiling division for partial rows
-    
+    final int rowCount =
+        (itemCount + 2) ~/ 3; // Ceiling division for partial rows
+
     // Create a list of rows, each containing up to 3 items
     List<Widget> rows = [];
-    
+
     for (int i = 0; i < rowCount; i++) {
       // Calculate start and end indices for this row
       final int startIdx = i * 3;
       final int endIdx = (startIdx + 3 <= itemCount) ? startIdx + 3 : itemCount;
-      
+
       // Create a row with the items for this row
       List<Widget> rowItems = [];
       for (int j = startIdx; j < endIdx; j++) {
         rowItems.add(
-          Expanded(
-            child: _buildServiceCategoryItem(_serviceCategories[j]),
-          ),
+          Expanded(child: _buildServiceCategoryItem(_serviceCategories[j])),
         );
       }
-      
+
       // Add empty placeholders if needed to maintain layout
       if (endIdx - startIdx < 3) {
         for (int k = 0; k < 3 - (endIdx - startIdx); k++) {
           rowItems.add(Expanded(child: Container()));
         }
       }
-      
+
       // Add the row with proper spacing
       rows.add(
         Padding(
@@ -308,11 +314,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
       );
     }
-    
+
     // Return a column of rows
-    return Column(
-      children: rows,
-    );
+    return Column(children: rows);
   }
 
   Widget _buildServiceCategoryItem(ServiceCategoryModel category) {
@@ -341,7 +345,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(
+                      red: 0,
+                      green: 0,
+                      blue: 0,
+                      alpha: 0.1,
+                    ),
                     blurRadius: 4,
                     spreadRadius: 0.5,
                   ),

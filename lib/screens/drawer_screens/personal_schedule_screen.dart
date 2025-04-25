@@ -254,24 +254,21 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // color: Colors.white,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Schedule Viewer Section
-            _buildScheduleViewer(),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Schedule Viewer Section
+          _buildScheduleViewer(),
 
-            const SizedBox(height: 20),
+          const SizedBox(height: 20),
 
-            // Upload Form Section
-            _buildUploadForm(),
+          // Upload Form Section
+          _buildUploadForm(),
 
-            // Bottom padding to avoid overlap with navigation bar
-            const SizedBox(height: 200),
-          ],
-        ),
+          // Bottom padding to avoid overlap with navigation bar
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }

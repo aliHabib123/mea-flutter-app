@@ -63,7 +63,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(
+                        red: 0,
+                        green: 0,
+                        blue: 0,
+                        alpha: 0.1,
+                      ),
                       blurRadius: 10,
                       spreadRadius: 2,
                     ),

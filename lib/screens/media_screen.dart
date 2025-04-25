@@ -273,7 +273,12 @@ class _MediaScreenState extends State<MediaScreen> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withOpacity(0.7),
+                            Colors.black.withValues(
+                              red: 0,
+                              green: 0,
+                              blue: 0,
+                              alpha: 0.7,
+                            ),
                           ],
                           stops: const [0.6, 1.0],
                         ),
