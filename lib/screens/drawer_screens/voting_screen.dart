@@ -658,7 +658,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
 
                   // Vote button
                   const SizedBox(height: 16),

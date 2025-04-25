@@ -113,7 +113,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
         child: Image.file(
           file,
           // Add a key based on the file path to force rebuild when the path changes
-          key: ValueKey('profile_image_${_localProfilePicturePath}'),
+          key: ValueKey('profile_image_$_localProfilePicturePath'),
           fit: BoxFit.cover,
           // Disable caching to ensure we always load the latest image
           cacheWidth: null,

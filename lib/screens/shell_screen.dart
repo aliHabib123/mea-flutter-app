@@ -115,19 +115,19 @@ class _ShellScreenState extends State<ShellScreen>
         _navigateTo('/home');
       } else if (index == 1) {
         // Explore tab - update the selected index and show the cabin crew sales screen directly
-        print('Explore tab clicked');
+        debugPrint('Explore tab clicked');
         // No need to navigate, the _buildCurrentScreen method will show CabinCrewSalesScreen
       } else if (index == 2) {
         // Offers tab - update the selected index and show the offers screen directly
-        print('Offers tab clicked');
+        debugPrint('Offers tab clicked');
         // No need to navigate, the _buildCurrentScreen method will show OffersScreen
       } else if (index == 3) {
         // Services tab - update the selected index and show the services screen directly
-        print('Services tab clicked');
+        debugPrint('Services tab clicked');
         // No need to navigate, the _buildCurrentScreen method will show ServicesScreen
       } else if (index == 4) {
         // Account tab - update the selected index and show the account screen directly
-        print('Account tab clicked');
+        debugPrint('Account tab clicked');
         // No need to navigate, the _buildCurrentScreen method will show AccountScreen
       }
       // Add other bottom nav mappings as needed
@@ -399,7 +399,7 @@ class _ShellScreenState extends State<ShellScreen>
                 ),
                 onSearch: (query) {
                   // Handle search
-                  print('Search query: $query');
+                  debugPrint('Search query: $query');
                 },
               ),
 

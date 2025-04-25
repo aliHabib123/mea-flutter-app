@@ -135,25 +135,6 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
     }
   }
 
-  Future<void> _refreshItems() async {
-    // Save current scroll position
-    final double scrollPosition = _scrollController.position.pixels;
-
-    setState(() {
-      _currentPage = 1;
-    });
-    await _loadSaleItems();
-
-    // Restore scroll position after a small delay to allow rebuild
-    if (mounted) {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (_scrollController.hasClients) {
-          _scrollController.jumpTo(scrollPosition > 0 ? scrollPosition : 0);
-        }
-      });
-    }
-  }
-
   void _navigateToItemDetail(SaleItemModel item) {
     Navigator.push(
       context,
@@ -167,108 +148,102 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _refreshItems,
-      color: AppTheme.meaRed,
-      displacement: 0, // Minimize displacement when refreshing
-      edgeOffset: 0, // Start refresh indicator at the very top
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // No featured item at the top as requested
+    return SingleChildScrollView(
+      controller: _scrollController,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // No featured item at the top as requested
 
-            // Add top padding
-            const SizedBox(height: 20),
+          // Add top padding
+          const SizedBox(height: 20),
 
-            FutureBuilder<Map<String, dynamic>>(
-              future: _saleItemsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting &&
-                    _allItems.isEmpty) {
-                  return _buildShimmerLoading();
-                }
+          FutureBuilder<Map<String, dynamic>>(
+            future: _saleItemsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  _allItems.isEmpty) {
+                return _buildShimmerLoading();
+              }
 
-                if (snapshot.hasError && _allItems.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Text(
-                        'Error loading items: ${snapshot.error}',
-                        style: const TextStyle(color: Colors.red),
-                      ),
+              if (snapshot.hasError && _allItems.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Text(
+                      'Error loading items: ${snapshot.error}',
+                      style: const TextStyle(color: Colors.red),
                     ),
-                  );
-                }
-
-                // Always show shimmer when loading
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return _buildShimmerLoading();
-                }
-
-                // Only show "No items" when we have completed loading and there are truly no items
-                if (_allItems.isEmpty &&
-                    snapshot.connectionState != ConnectionState.waiting) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32.0),
-                      child: Text('No sale items available'),
-                    ),
-                  );
-                }
-
-                return Column(
-                  children: [
-                    _buildSaleItemsGrid(),
-
-                    // Load more indicator
-                    if (_isLoadingMore)
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppTheme.meaRed,
-                          ),
-                        ),
-                      ),
-
-                    // Load more button
-                    if (_currentPage < _totalPages && !_isLoadingMore)
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Center(
-                          child: ElevatedButton(
-                            onPressed: _loadNextPage,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.meaRed,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 12,
-                              ),
-                            ),
-                            child: Text(
-                              'LOAD MORE',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 );
-              },
-            ),
-            const SizedBox(height: 20),
-            // Loyalty banner at the bottom
-            const BlueInfoBanner(type: BannerType.loyalty, loyaltyPoints: 0),
+              }
 
-            // Bottom padding to avoid overlap with navigation bar
-            const SizedBox(height: 90),
-          ],
-        ),
+              // Always show shimmer when loading
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return _buildShimmerLoading();
+              }
+
+              // Only show "No items" when we have completed loading and there are truly no items
+              if (_allItems.isEmpty &&
+                  snapshot.connectionState != ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Text('No sale items available'),
+                  ),
+                );
+              }
+
+              return Column(
+                children: [
+                  _buildSaleItemsGrid(),
+
+                  // Load more indicator
+                  if (_isLoadingMore)
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.meaRed,
+                        ),
+                      ),
+                    ),
+
+                  // Load more button
+                  if (_currentPage < _totalPages && !_isLoadingMore)
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Center(
+                        child: ElevatedButton(
+                          onPressed: _loadNextPage,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaRed,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                          ),
+                          child: Text(
+                            'LOAD MORE',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          // Loyalty banner at the bottom
+          const BlueInfoBanner(type: BannerType.loyalty, loyaltyPoints: 0),
+
+          // Bottom padding to avoid overlap with navigation bar
+          const SizedBox(height: 90),
+        ],
       ),
     );
   }

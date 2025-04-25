@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
@@ -23,10 +21,12 @@ class AuthService {
   static const String _profilePictureKey = 'profile_picture_path';
 
   // Stream controller to notify widgets when the profile picture is refreshed
-  static final StreamController<String> profilePictureRefreshedController = StreamController<String>.broadcast();
+  static final StreamController<String> profilePictureRefreshedController =
+      StreamController<String>.broadcast();
 
   // Stream that widgets can listen to for profile picture updates
-  static Stream<String> get onProfilePictureRefreshed => profilePictureRefreshedController.stream;
+  static Stream<String> get onProfilePictureRefreshed =>
+      profilePictureRefreshedController.stream;
 
   // Singleton pattern
   static final AuthService _instance = AuthService._internal();
@@ -73,14 +73,16 @@ class AuthService {
       if (response.statusCode == 200) {
         // Get app directory for storing files
         final appDir = await getApplicationDocumentsDirectory();
-        
+
         // Use timestamp to ensure filename is always unique
         final timestamp = DateTime.now().millisecondsSinceEpoch;
         final fileName = 'profile_picture_$timestamp.jpg';
         final filePath = '${appDir.path}/$fileName';
-        
-        debugPrint('PROFILE PICTURE: Saving new profile picture with unique name: $fileName');
-        
+
+        debugPrint(
+          'PROFILE PICTURE: Saving new profile picture with unique name: $fileName',
+        );
+
         // Delete any existing profile pictures to save space
         await _cleanupOldProfilePictures(appDir.path, fileName);
 
@@ -117,9 +119,12 @@ class AuthService {
     }
     return null;
   }
-  
+
   /// Delete old profile pictures to save space
-  Future<void> _cleanupOldProfilePictures(String dirPath, String newFileName) async {
+  Future<void> _cleanupOldProfilePictures(
+    String dirPath,
+    String newFileName,
+  ) async {
     try {
       final directory = Directory(dirPath);
       if (await directory.exists()) {
@@ -128,10 +133,12 @@ class AuthService {
           if (entity is File) {
             final fileName = entity.path.split('/').last;
             // Only delete files that match the profile picture pattern but aren't the new file
-            if (fileName.startsWith('profile_picture_') && 
-                fileName.endsWith('.jpg') && 
+            if (fileName.startsWith('profile_picture_') &&
+                fileName.endsWith('.jpg') &&
                 fileName != newFileName) {
-              debugPrint('PROFILE PICTURE: Deleting old profile picture: $fileName');
+              debugPrint(
+                'PROFILE PICTURE: Deleting old profile picture: $fileName',
+              );
               await entity.delete();
             }
           }
@@ -218,7 +225,7 @@ class AuthService {
     // Note: title is now used as user_type instead of being sent separately
 
     // Prepare files for multipart form data if they exist
-    print('About to call API for registration');
+    debugPrint('About to call API for registration');
     final files = <String, Uint8List>{};
 
     if (profilePicture != null) {
@@ -373,65 +380,83 @@ class AuthService {
       rethrow;
     }
   }
-  
+
   /// Force refresh the profile picture from the server
   Future<bool> refreshProfilePicture() async {
     try {
       debugPrint('PROFILE REFRESH: Starting profile picture refresh');
-      
+
       // Get current user to access the profile picture URL
       final user = await getCurrentUser();
       if (user == null) {
         debugPrint('PROFILE REFRESH: Failed - User is null');
         return false;
       }
-      
+
       if (user.profilePictureUrl == null || user.profilePictureUrl!.isEmpty) {
         debugPrint('PROFILE REFRESH: Failed - Profile picture URL is empty');
         return false;
       }
-      
-      debugPrint('PROFILE REFRESH: Found profile picture URL: ${user.profilePictureUrl}');
-      
+
+      debugPrint(
+        'PROFILE REFRESH: Found profile picture URL: ${user.profilePictureUrl}',
+      );
+
       // Clear existing profile picture
       final prefs = await SharedPreferences.getInstance();
       final existingPath = prefs.getString(_profilePictureKey);
       if (existingPath != null) {
-        debugPrint('PROFILE REFRESH: Found existing cached profile picture at: $existingPath');
+        debugPrint(
+          'PROFILE REFRESH: Found existing cached profile picture at: $existingPath',
+        );
         final file = File(existingPath);
         if (await file.exists()) {
           await file.delete();
           debugPrint('PROFILE REFRESH: Deleted existing profile picture file');
         } else {
-          debugPrint('PROFILE REFRESH: Existing file not found on disk, just removing reference');
+          debugPrint(
+            'PROFILE REFRESH: Existing file not found on disk, just removing reference',
+          );
         }
         await prefs.remove(_profilePictureKey);
-        debugPrint('PROFILE REFRESH: Removed profile picture path from preferences');
+        debugPrint(
+          'PROFILE REFRESH: Removed profile picture path from preferences',
+        );
       } else {
-        debugPrint('PROFILE REFRESH: No existing profile picture path found in preferences');
+        debugPrint(
+          'PROFILE REFRESH: No existing profile picture path found in preferences',
+        );
       }
-      
+
       // Download and save the new profile picture
-      debugPrint('PROFILE REFRESH: Downloading new profile picture from: ${user.profilePictureUrl}');
+      debugPrint(
+        'PROFILE REFRESH: Downloading new profile picture from: ${user.profilePictureUrl}',
+      );
       await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
-      
+
       // Verify the picture was saved
       final newPath = prefs.getString(_profilePictureKey);
       if (newPath != null) {
         final newFile = File(newPath);
         if (await newFile.exists()) {
-          debugPrint('PROFILE REFRESH: Successfully saved new profile picture at: $newPath');
-          
+          debugPrint(
+            'PROFILE REFRESH: Successfully saved new profile picture at: $newPath',
+          );
+
           // Notify listeners that the profile picture has been refreshed
           profilePictureRefreshedController.add(newPath);
-          debugPrint('PROFILE REFRESH: Notified listeners about profile picture update');
+          debugPrint(
+            'PROFILE REFRESH: Notified listeners about profile picture update',
+          );
         } else {
           debugPrint('PROFILE REFRESH: Failed - New file was not created');
         }
       } else {
-        debugPrint('PROFILE REFRESH: Failed - New profile picture path was not saved');
+        debugPrint(
+          'PROFILE REFRESH: Failed - New profile picture path was not saved',
+        );
       }
-      
+
       return true;
     } catch (e) {
       debugPrint('PROFILE REFRESH: Error refreshing profile picture: $e');
@@ -477,9 +502,12 @@ class AuthService {
       } else {
         // Get current user to retrieve staff number
         final currentUser = await getCurrentUser();
-        if (currentUser?.staffNumber != null && currentUser!.staffNumber!.isNotEmpty) {
+        if (currentUser?.staffNumber != null &&
+            currentUser!.staffNumber!.isNotEmpty) {
           data['staff_number'] = currentUser.staffNumber;
-          debugPrint('Adding staff_number from current user: ${currentUser.staffNumber}');
+          debugPrint(
+            'Adding staff_number from current user: ${currentUser.staffNumber}',
+          );
         }
       }
 
@@ -494,18 +522,18 @@ class AuthService {
       if (bloodType != null && bloodType.isNotEmpty) {
         data['blood_type'] = bloodType;
       }
-      
+
       // Add user type if provided
       if (userType != null && userType.isNotEmpty) {
         data['user_type'] = userType;
       }
-      
+
       // Add password fields if provided
       if (password != null && password.isNotEmpty) {
         data['password'] = password;
         data['password_confirmation'] = passwordConfirmation ?? password;
       }
-      
+
       // Handle signature clearing explicitly
       if (clearSignature) {
         debugPrint('Adding clear_signature=true to request');
@@ -579,33 +607,38 @@ class AuthService {
         debugPrint('No new signature provided, keeping existing one');
       }
 
-        debugPrint('Sending multipart POST request to /api/user/profile');
-        response = await dio.post('/api/user/profile', data: formData);
+      debugPrint('Sending multipart POST request to /api/user/profile');
+      response = await dio.post('/api/user/profile', data: formData);
 
       debugPrint('Response status code: ${response.statusCode}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         debugPrint('Profile update successful');
         debugPrint('Response data: ${response.data}');
-        
+
         // Check if response.data is a Map
         if (response.data is! Map) {
-          debugPrint('Error: response.data is not a Map, it is a ${response.data.runtimeType}');
-          throw Exception('Invalid response format: expected Map, got ${response.data.runtimeType}');
+          debugPrint(
+            'Error: response.data is not a Map, it is a ${response.data.runtimeType}',
+          );
+          throw Exception(
+            'Invalid response format: expected Map, got ${response.data.runtimeType}',
+          );
         }
-        
+
         // Check if the response indicates success or contains errors
-        if (response.data.containsKey('success') && response.data['success'] == false) {
+        if (response.data.containsKey('success') &&
+            response.data['success'] == false) {
           debugPrint('API returned success: false');
-          
+
           // Check if there are validation errors
           if (response.data.containsKey('errors')) {
             debugPrint('Validation errors found in response');
             final errors = response.data['errors'] as Map<String, dynamic>;
-            
+
             // Format the errors to match the expected format in the UI
             final formattedErrors = <String, List<String>>{};
-            
+
             errors.forEach((key, value) {
               if (value is List) {
                 formattedErrors[key] = value.map((e) => e.toString()).toList();
@@ -613,20 +646,23 @@ class AuthService {
                 formattedErrors[key] = [value.toString()];
               }
             });
-            
+
             debugPrint('Formatted validation errors: $formattedErrors');
             throw Exception(formattedErrors);
           } else {
             // General error without specific validation errors
-            throw Exception('Profile update failed: ${response.data['message'] ?? 'Unknown error'}');
+            throw Exception(
+              'Profile update failed: ${response.data['message'] ?? 'Unknown error'}',
+            );
           }
         }
-        
+
         // Try different response formats
         UserModel user;
-        
+
         // Try to get user from 'data' field
-        if (response.data.containsKey('data') && response.data['data'] != null) {
+        if (response.data.containsKey('data') &&
+            response.data['data'] != null) {
           try {
             final userData = response.data['data'];
             user = UserModel.fromJson(userData);
@@ -634,11 +670,11 @@ class AuthService {
             debugPrint('Error parsing user from data field: $e');
             throw Exception('Failed to parse user data from response');
           }
-        } 
+        }
         // Try to use response directly if it has user fields
-        else if (response.data.containsKey('id') && 
-                response.data.containsKey('name') && 
-                response.data.containsKey('email')) {
+        else if (response.data.containsKey('id') &&
+            response.data.containsKey('name') &&
+            response.data.containsKey('email')) {
           try {
             user = UserModel.fromJson(response.data);
           } catch (e) {

@@ -607,8 +607,9 @@ class _MutualContentState extends State<MutualContent> {
                                               child,
                                               progress,
                                             ) {
-                                              if (progress == null)
+                                              if (progress == null) {
                                                 return child;
+                                              }
                                               return Center(
                                                 child: CircularProgressIndicator(
                                                   value:

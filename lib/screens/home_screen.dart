@@ -39,7 +39,7 @@ class HomeContent extends StatefulWidget {
 
 class _HomeContentState extends State<HomeContent> {
   void _handleBannerButtonPress(String buttonLink) {
-    print('Banner button pressed: $buttonLink');
+    debugPrint('Banner button pressed: $buttonLink');
 
     // Handle screen navigation with 'screen:' prefix
     if (buttonLink.startsWith('screen:')) {
@@ -58,7 +58,7 @@ class _HomeContentState extends State<HomeContent> {
           break;
         // Add more screen cases as needed
         default:
-          print('Unknown screen: $screenName');
+          debugPrint('Unknown screen: $screenName');
       }
     }
     // Handle screen navigation with 'page:' prefix (alternative format)
@@ -67,7 +67,7 @@ class _HomeContentState extends State<HomeContent> {
 
       // Convert page name to route path
       final routePath = '/$pageName';
-      print('Navigating to route: $routePath');
+      debugPrint('Navigating to route: $routePath');
 
       // Navigate to the specified page
       Navigator.of(context).pushReplacementNamed(routePath);
@@ -84,7 +84,7 @@ class _HomeContentState extends State<HomeContent> {
   }
 
   void _handleOfferTap(int offerId) async {
-    print('Offer tapped: $offerId');
+    debugPrint('Offer tapped: $offerId');
 
     // Show loading indicator
     showDialog(

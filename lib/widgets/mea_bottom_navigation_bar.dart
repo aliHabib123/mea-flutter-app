@@ -32,10 +32,14 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
   void initState() {
     super.initState();
     _loadUserData();
-    
+
     // Listen for profile picture updates
-    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
-      debugPrint('BOTTOM NAV: Received profile picture update notification: $path');
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((
+      path,
+    ) {
+      debugPrint(
+        'BOTTOM NAV: Received profile picture update notification: $path',
+      );
       if (mounted) {
         setState(() {
           _localProfilePicturePath = path;
@@ -43,14 +47,14 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
       }
     });
   }
-  
+
   @override
   void didUpdateWidget(MEABottomNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Check if we should refresh the profile picture
     _checkForProfilePictureRefresh();
   }
-  
+
   @override
   void dispose() {
     // Cancel the subscription when the widget is disposed
@@ -70,7 +74,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
 
   Future<void> _loadUserData() async {
     debugPrint('BOTTOM NAV: Loading profile picture and user data');
-    
+
     // Load profile picture path
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
@@ -103,7 +107,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
         child: Image.file(
           file,
           // Add a key based on the file path to force rebuild when the path changes
-          key: ValueKey('profile_icon_${_localProfilePicturePath}'),
+          key: ValueKey('profile_icon_$_localProfilePicturePath'),
           width: 24,
           height: 24,
           fit: BoxFit.cover,

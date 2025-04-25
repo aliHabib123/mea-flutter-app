@@ -526,7 +526,7 @@ class _MediaScreenState extends State<MediaScreen> {
           const Icon(Icons.article_outlined, size: 60, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
-            'No ${_selectedCategory} available',
+            'No $_selectedCategory available',
             style: const TextStyle(fontSize: 16, color: Colors.grey),
             textAlign: TextAlign.center,
           ),
