@@ -8,17 +8,13 @@ import 'package:mea_mobile/theme/app_theme.dart';
 class MediaScreen extends StatelessWidget {
   const MediaScreen({super.key});
 
+  static Widget getContent() => const MediaScreenContent();
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
-  static Widget getContent() {
-    return const MediaScreenContent();
-  }
 
   @override
   Widget build(BuildContext context) {
-    // This build method won't be used directly by the ShellScreen
-    // It's here for consistency with other screens and for direct navigation if needed
-    return const Scaffold(body: MediaScreenContent());
+    return getContent();
   }
 }
 
@@ -177,7 +173,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
     return Column(
       children: [
         // Add spacing above tabs
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
 
         // Category filter tabs
         _buildCategoryFilters(),
@@ -207,7 +203,6 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
     }
 
     return Container(
-      color: Colors.transparent,
       height: 36, // Increased container height for more vertical space
       padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: ListView(

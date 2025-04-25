@@ -342,7 +342,7 @@ class _ShellScreenState extends State<ShellScreen>
       case '/events-reservation':
         return _buildDrawerScreenContent(const EventsReservationScreen());
       case '/media':
-        return drawer.MediaScreen(); // Fix import conflict by using alias
+        return _buildDrawerScreenContent(const drawer.MediaScreen());
       case '/annual-leaves':
         return _buildDrawerScreenContent(const AnnualLeavesScreen());
       case '/about-us':
