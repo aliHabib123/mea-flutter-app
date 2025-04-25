@@ -954,7 +954,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             'Profile updated successfully: ${updatedUser.name}',
                                           );
                                           
-                                          // Refresh user profile data from the server
+                                          // Get the latest user data from the server
                                           try {
                                             debugPrint('PROFILE UPDATE: Starting profile refresh process');
                                             
@@ -963,17 +963,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             debugPrint('PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}');
                                             debugPrint('PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}');
                                             
-                                            // Always force refresh the profile picture to update it throughout the app
-                                            debugPrint('PROFILE UPDATE: Attempting to refresh profile picture cache');
-                                            final refreshSuccess = await _authService.refreshProfilePicture();
-                                            debugPrint('PROFILE UPDATE: Profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}');
+                                            // Only refresh profile picture if it was changed
+                                            final bool profilePictureChanged = _profilePictureFile != null;
                                             
-                                            // Update the local user data
+                                            // Update the local user data immediately
                                             setState(() {
                                               _user = refreshedUser;
                                               
                                               // Update profile picture URL if it was changed
-                                              if (_profilePictureFile != null) {
+                                              if (profilePictureChanged) {
                                                 debugPrint('PROFILE UPDATE: Updating local profile picture URL');
                                                 _profilePictureUrl = refreshedUser.profilePictureUrl;
                                                 _profilePictureFile = null; // Clear the file reference
@@ -985,6 +983,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 _signatureChanged = false; // Reset the change flag
                                               }
                                             });
+                                            
+                                            // If profile picture was changed, refresh it in the background
+                                            if (profilePictureChanged) {
+                                              // Use a microtask to run this in the background after current execution
+                                              Future.microtask(() async {
+                                                debugPrint('PROFILE UPDATE: Attempting to refresh profile picture cache in background');
+                                                final refreshSuccess = await _authService.refreshProfilePicture();
+                                                debugPrint('PROFILE UPDATE: Background profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}');
+                                              });
+                                            }
                                           } catch (refreshError) {
                                             debugPrint('Error refreshing profile: $refreshError');
                                             // Continue with the flow even if refresh fails
