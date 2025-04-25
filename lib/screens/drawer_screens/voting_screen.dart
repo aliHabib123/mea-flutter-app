@@ -8,6 +8,7 @@ import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:signature/signature.dart';
+import 'package:another_flushbar/flushbar.dart';
 
 class VotingScreen extends StatelessWidget {
   const VotingScreen({super.key});
@@ -324,30 +325,22 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
           }
         });
 
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    'Your vote has been submitted successfully!',
-                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: AppTheme.meaGreen,
-            duration: const Duration(seconds: 3),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+        // Show success message using Flushbar
+        Flushbar(
+          icon: const Icon(Icons.check_circle, color: Colors.white),
+          backgroundColor: AppTheme.meaGreen,
+          duration: const Duration(seconds: 3),
+          flushbarPosition: FlushbarPosition.TOP,
+          margin: const EdgeInsets.all(16),
+          borderRadius: BorderRadius.circular(8),
+          messageText: Text(
+            'Your vote has been submitted successfully!',
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
             ),
           ),
-        );
+        ).show(context);
       }
     }
   }

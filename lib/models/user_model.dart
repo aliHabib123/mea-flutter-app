@@ -17,7 +17,6 @@ class UserModel {
   final List<String>? roles; // Optional roles list
   final List<String>? permissions; // Optional permissions list
   final List<String> canAccess; // List of routes the user can access
-  final String? profilePicture;
   final String? profilePictureUrl;
   final String? signatureUrl;
   
@@ -37,7 +36,6 @@ class UserModel {
     this.roles, // Now optional
     this.permissions, // Now optional
     required this.canAccess,
-    this.profilePicture,
     this.profilePictureUrl,
     this.signatureUrl,
   });
@@ -102,8 +100,7 @@ class UserModel {
       roles: roles,
       permissions: permissions,
       canAccess: canAccess,
-      profilePicture: json['profile_picture'],
-      profilePictureUrl: json['profile_picture'],
+      profilePictureUrl: json['profile_picture_url'],
       signatureUrl: json['signature'],
     );
   }
@@ -126,7 +123,7 @@ class UserModel {
       'roles': roles,
       'permissions': permissions,
       'can_access': canAccess,
-      'profile_picture': profilePictureUrl,
+      'profile_picture_url': profilePictureUrl,
       'signature': signatureUrl,
     };
   }
@@ -146,7 +143,6 @@ class UserModel {
     List<String>? roles,
     List<String>? permissions,
     List<String>? canAccess,
-    String? profilePicture,
     String? profilePictureUrl,
   }) {
     return UserModel(
@@ -163,7 +159,6 @@ class UserModel {
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
       canAccess: canAccess ?? this.canAccess,
-      profilePicture: profilePicture ?? this.profilePicture,
       profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
     );
   }

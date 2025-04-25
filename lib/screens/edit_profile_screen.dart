@@ -961,7 +961,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             // Call the /auth/me API to get the latest user data
                                             final refreshedUser = await _authService.getUserProfile();
                                             debugPrint('PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}');
-                                            debugPrint('PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl}');
+                                            debugPrint('PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}');
                                             
                                             // Always force refresh the profile picture to update it throughout the app
                                             debugPrint('PROFILE UPDATE: Attempting to refresh profile picture cache');
