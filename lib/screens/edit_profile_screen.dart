@@ -10,6 +10,7 @@ import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:signature/signature.dart';
+import 'package:shimmer/shimmer.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -432,6 +433,177 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  // Show a loading overlay with shimmer effect for form submission
+  void _showLoadingOverlay() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shimmer loading effect
+                Shimmer.fromColors(
+                  baseColor: Colors.grey[300]!,
+                  highlightColor: Colors.grey[100]!,
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Updating Profile...',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // Build shimmer loading effect for initial page load
+  Widget _buildShimmerLoading() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Profile picture shimmer
+            Center(
+              child: Column(
+                children: [
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 120,
+                    height: 20,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            
+            // Section header
+            Container(
+              width: 180,
+              height: 24,
+              color: Colors.white,
+            ),
+            const SizedBox(height: 8),
+            Container(height: 1, color: Colors.white),
+            const SizedBox(height: 16),
+            
+            // Form fields (2x2 grid)
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 50,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    height: 50,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+            
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 50,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    height: 50,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+            
+            // Full width field
+            Container(
+              height: 50,
+              margin: const EdgeInsets.only(bottom: 12),
+              color: Colors.white,
+            ),
+            
+            // Another section
+            const SizedBox(height: 24),
+            Container(
+              width: 180,
+              height: 24,
+              color: Colors.white,
+            ),
+            const SizedBox(height: 8),
+            Container(height: 1, color: Colors.white),
+            const SizedBox(height: 16),
+            
+            // Signature area
+            Container(
+              height: 200,
+              margin: const EdgeInsets.only(bottom: 16),
+              color: Colors.white,
+            ),
+            
+            // Submit button
+            Center(
+              child: Container(
+                width: 200,
+                height: 50,
+                margin: const EdgeInsets.only(top: 24),
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -450,7 +622,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       body:
           _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? _buildShimmerLoading()
               : SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -888,10 +1060,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     : () async {
                                       // Validate form
                                       if (_formKey.currentState!.validate()) {
+                                        // Show loading overlay
+                                        _showLoadingOverlay();
                                         try {
-                                          setState(() {
-                                            _isLoading = true;
-                                          });
+                                          // Loading overlay is already shown
 
                                           // Debug log
                                           debugPrint('Updating profile with:');
@@ -1016,13 +1188,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               const Duration(milliseconds: 500),
                                             );
                                             if (mounted) {
-                                              Navigator.pop(context);
+                                              debugPrint('NAVIGATION: Navigating to Shell Screen with Account tab selected');
+                                              try {
+                                                // Navigate to the ShellScreen with the account tab selected (index 4)
+                                                Navigator.of(context, rootNavigator: true).pushReplacementNamed(
+                                                  '/home',
+                                                  arguments: {'initialTabIndex': 4},
+                                                );
+                                                debugPrint('NAVIGATION: Successfully navigated to Shell Screen with Account tab');
+                                              } catch (navError) {
+                                                debugPrint('NAVIGATION: Error navigating to Shell Screen: $navError');
+                                                
+                                                // Try fallback approaches
+                                                try {
+                                                  // Try regular pop as fallback
+                                                  debugPrint('NAVIGATION: Trying fallback with regular pop');
+                                                  Navigator.of(context).pop();
+                                                } catch (fallbackError) {
+                                                  debugPrint('NAVIGATION: All navigation attempts failed: $fallbackError');
+                                                }
+                                              }
                                             }
                                           }
                                         } catch (e) {
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
+                                          // Hide loading overlay
+                                          if (mounted) {
+                                            Navigator.of(context).pop(); // Remove loading overlay
+                                          }
 
                                           debugPrint(
                                             'Error updating profile: $e',
