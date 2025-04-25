@@ -51,10 +51,14 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
   void initState() {
     super.initState();
     _loadProfilePicture();
-    
+
     // Listen for profile picture updates
-    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((path) {
-      debugPrint('TOP NAV: Received profile picture update notification: $path');
+    _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((
+      path,
+    ) {
+      debugPrint(
+        'TOP NAV: Received profile picture update notification: $path',
+      );
       if (mounted) {
         setState(() {
           _localProfilePicturePath = path;
@@ -62,14 +66,14 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
       }
     });
   }
-  
+
   @override
   void didUpdateWidget(MEATopNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Check if we should refresh the profile picture
     _checkForProfilePictureRefresh();
   }
-  
+
   @override
   void dispose() {
     // Cancel the subscription when the widget is disposed
@@ -154,6 +158,18 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
           border: Border(
             bottom: BorderSide(color: Colors.grey.shade300, width: 1),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(
+                red: 0,
+                green: 0,
+                blue: 0,
+                alpha: 0.3,
+              ),
+              blurRadius: 1,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: SafeArea(
           child: Row(
@@ -235,7 +251,10 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                   onTap: () {
                     // Navigate to Account tab (index 4) via ShellScreen logic
                     // This works if ShellScreen is the ancestor and handles '/account' route
-                    Navigator.of(context).pushReplacementNamed('/home', arguments: {'initialTabIndex': 4});
+                    Navigator.of(context).pushReplacementNamed(
+                      '/home',
+                      arguments: {'initialTabIndex': 4},
+                    );
                   },
                   child: Container(
                     width: 50,
@@ -246,7 +265,12 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                       color:
                           _localProfilePicturePath == null &&
                                   widget.user?.profilePictureUrl == null
-                              ? AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.1)
+                              ? AppTheme.meaRed.withValues(
+                                red: AppTheme.meaRed.r / 255,
+                                green: AppTheme.meaRed.g / 255,
+                                blue: AppTheme.meaRed.b / 255,
+                                alpha: 0.1,
+                              )
                               : null,
                       border: Border.all(color: Colors.grey.shade300, width: 1),
                     ),

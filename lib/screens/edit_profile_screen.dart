@@ -61,7 +61,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   // Password visibility
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  
+
   bool _isLoading = true;
   UserModel? _user;
 
@@ -179,7 +179,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     debugPrint('Signature saved: ${_signatureImage?.length} bytes');
   }
-  
+
   Widget _buildSectionHeader(String title) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,19 +232,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           errorStyle: TextStyle(height: 0),
         ),
-        validator: isRequired
+        validator:
+            isRequired
                 ? (value) {
-                    if (value == null || value.isEmpty) {
-                      setState(() {
-                        _hasError[errorKey] = true;
-                      });
-                      return '';
-                    }
+                  if (value == null || value.isEmpty) {
                     setState(() {
-                      _hasError[errorKey] = false;
+                      _hasError[errorKey] = true;
                     });
-                    return null;
+                    return '';
                   }
+                  setState(() {
+                    _hasError[errorKey] = false;
+                  });
+                  return null;
+                }
                 : null,
       ),
     );
@@ -365,7 +366,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         : Colors.transparent,
                                 border: Border(
                                   bottom: BorderSide(
-                                    color: Colors.grey.withOpacity(0.3),
+                                    color: Color.fromRGBO(158, 158, 158, 0.3),
                                     width: 1,
                                   ),
                                 ),
@@ -503,26 +504,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Container(
-                    width: 120,
-                    height: 20,
-                    color: Colors.white,
-                  ),
+                  Container(width: 120, height: 20, color: Colors.white),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Section header
-            Container(
-              width: 180,
-              height: 24,
-              color: Colors.white,
-            ),
+            Container(width: 180, height: 24, color: Colors.white),
             const SizedBox(height: 8),
             Container(height: 1, color: Colors.white),
             const SizedBox(height: 16),
-            
+
             // Form fields (2x2 grid)
             Row(
               children: [
@@ -543,7 +536,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ],
             ),
-            
+
             Row(
               children: [
                 Expanded(
@@ -563,32 +556,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ],
             ),
-            
+
             // Full width field
             Container(
               height: 50,
               margin: const EdgeInsets.only(bottom: 12),
               color: Colors.white,
             ),
-            
+
             // Another section
             const SizedBox(height: 24),
-            Container(
-              width: 180,
-              height: 24,
-              color: Colors.white,
-            ),
+            Container(width: 180, height: 24, color: Colors.white),
             const SizedBox(height: 8),
             Container(height: 1, color: Colors.white),
             const SizedBox(height: 16),
-            
+
             // Signature area
             Container(
               height: 200,
               margin: const EdgeInsets.only(bottom: 16),
               color: Colors.white,
             ),
-            
+
             // Submit button
             Center(
               child: Container(
@@ -710,7 +699,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 label: 'Staff Number',
                                 isRequired: true,
                                 errorKey: 'staff_number',
-                                readOnly: true, // Staff number shouldn't be editable
+                                readOnly:
+                                    true, // Staff number shouldn't be editable
                               ),
                             ),
                             SizedBox(width: 12),
@@ -821,30 +811,40 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           displayMap: {
                             for (var option in userTypeOptions)
-                              option['value']!: option['display']!
+                              option['value']!: option['display']!,
                           },
                         ),
-                        
+
                         // Password Section
                         _buildSectionHeader('Change Password'),
-                        
+
                         // Password field
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
                             color: Colors.grey.withAlpha(30),
                             borderRadius: BorderRadius.zero,
-                            border: _hasError['password'] == true
-                                ? Border.all(color: Colors.red, width: 1.0)
-                                : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                            border:
+                                _hasError['password'] == true
+                                    ? Border.all(color: Colors.red, width: 1.0)
+                                    : Border.all(
+                                      color: Colors.grey.withAlpha(80),
+                                      width: 1.0,
+                                    ),
                           ),
                           child: TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
-                            style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                            style: GoogleFonts.poppins(
+                              color: Colors.black87,
+                              fontSize: 14,
+                            ),
                             decoration: InputDecoration(
                               labelText: 'New Password',
-                              labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                              labelStyle: GoogleFonts.poppins(
+                                color: Colors.black54,
+                                fontSize: 14,
+                              ),
                               border: InputBorder.none,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -852,7 +852,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
                                   color: Colors.black54,
                                 ),
                                 onPressed: () {
@@ -864,7 +866,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               errorStyle: TextStyle(height: 0),
                             ),
                             validator: (value) {
-                              if (value != null && value.isNotEmpty && value.length < 6) {
+                              if (value != null &&
+                                  value.isNotEmpty &&
+                                  value.length < 6) {
                                 setState(() {
                                   _hasError['password'] = true;
                                 });
@@ -877,24 +881,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             },
                           ),
                         ),
-                        
+
                         // Confirm Password field
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
                             color: Colors.grey.withAlpha(30),
                             borderRadius: BorderRadius.zero,
-                            border: _hasError['confirm_password'] == true
-                                ? Border.all(color: Colors.red, width: 1.0)
-                                : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                            border:
+                                _hasError['confirm_password'] == true
+                                    ? Border.all(color: Colors.red, width: 1.0)
+                                    : Border.all(
+                                      color: Colors.grey.withAlpha(80),
+                                      width: 1.0,
+                                    ),
                           ),
                           child: TextFormField(
                             controller: _confirmPasswordController,
                             obscureText: _obscureConfirmPassword,
-                            style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+                            style: GoogleFonts.poppins(
+                              color: Colors.black87,
+                              fontSize: 14,
+                            ),
                             decoration: InputDecoration(
                               labelText: 'Confirm Password',
-                              labelStyle: GoogleFonts.poppins(color: Colors.black54, fontSize: 14),
+                              labelStyle: GoogleFonts.poppins(
+                                color: Colors.black54,
+                                fontSize: 14,
+                              ),
                               border: InputBorder.none,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -902,19 +916,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                                  _obscureConfirmPassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
                                   color: Colors.black54,
                                 ),
                                 onPressed: () {
                                   setState(() {
-                                    _obscureConfirmPassword = !_obscureConfirmPassword;
+                                    _obscureConfirmPassword =
+                                        !_obscureConfirmPassword;
                                   });
                                 },
                               ),
                               errorStyle: TextStyle(height: 0),
                             ),
                             validator: (value) {
-                              if (_passwordController.text.isNotEmpty && 
+                              if (_passwordController.text.isNotEmpty &&
                                   value != _passwordController.text) {
                                 setState(() {
                                   _hasError['confirm_password'] = true;
@@ -1040,7 +1057,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         SizedBox(height: 24),
 
                         // Display validation errors if any
-                        if (_validationErrors != null && _validationErrors!.isNotEmpty)
+                        if (_validationErrors != null &&
+                            _validationErrors!.isNotEmpty)
                           ValidationErrorDisplay(
                             errors: _validationErrors!,
                             onDismiss: () {
@@ -1055,7 +1073,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Save Button
                         Center(
                           child: ElevatedButton(
-                            onPressed: _isLoading
+                            onPressed:
+                                _isLoading
                                     ? null
                                     : () async {
                                       // Validate form
@@ -1106,16 +1125,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 name: _nameController.text,
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
-                                                staffNumber: _staffNumberController.text,
-                                                address: _addressController.text,
+                                                staffNumber:
+                                                    _staffNumberController.text,
+                                                address:
+                                                    _addressController.text,
                                                 gender: _selectedGender,
                                                 bloodType: _selectedBloodType,
                                                 userType: _selectedUserType,
-                                                password: _passwordController.text.isNotEmpty ? _passwordController.text : null,
-                                                passwordConfirmation: _passwordController.text.isNotEmpty ? _confirmPasswordController.text : null,
-                                                profilePictureFile: _profilePictureFile,
-                                                signatureBytes: (_hasSignature && _signatureChanged) ? _signatureImage : null,
-                                                clearSignature: shouldClearSignature,
+                                                password:
+                                                    _passwordController
+                                                            .text
+                                                            .isNotEmpty
+                                                        ? _passwordController
+                                                            .text
+                                                        : null,
+                                                passwordConfirmation:
+                                                    _passwordController
+                                                            .text
+                                                            .isNotEmpty
+                                                        ? _confirmPasswordController
+                                                            .text
+                                                        : null,
+                                                profilePictureFile:
+                                                    _profilePictureFile,
+                                                signatureBytes:
+                                                    (_hasSignature &&
+                                                            _signatureChanged)
+                                                        ? _signatureImage
+                                                        : null,
+                                                clearSignature:
+                                                    shouldClearSignature,
                                               );
 
                                           debugPrint(
@@ -1125,48 +1164,73 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           debugPrint(
                                             'Profile updated successfully: ${updatedUser.name}',
                                           );
-                                          
+
                                           // Get the latest user data from the server
                                           try {
-                                            debugPrint('PROFILE UPDATE: Starting profile refresh process');
-                                            
+                                            debugPrint(
+                                              'PROFILE UPDATE: Starting profile refresh process',
+                                            );
+
                                             // Call the /auth/me API to get the latest user data
-                                            final refreshedUser = await _authService.getUserProfile();
-                                            debugPrint('PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}');
-                                            debugPrint('PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}');
-                                            
+                                            final refreshedUser =
+                                                await _authService
+                                                    .getUserProfile();
+                                            debugPrint(
+                                              'PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}',
+                                            );
+                                            debugPrint(
+                                              'PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}',
+                                            );
+
                                             // Only refresh profile picture if it was changed
-                                            final bool profilePictureChanged = _profilePictureFile != null;
-                                            
+                                            final bool profilePictureChanged =
+                                                _profilePictureFile != null;
+
                                             // Update the local user data immediately
                                             setState(() {
                                               _user = refreshedUser;
-                                              
+
                                               // Update profile picture URL if it was changed
                                               if (profilePictureChanged) {
-                                                debugPrint('PROFILE UPDATE: Updating local profile picture URL');
-                                                _profilePictureUrl = refreshedUser.profilePictureUrl;
-                                                _profilePictureFile = null; // Clear the file reference
+                                                debugPrint(
+                                                  'PROFILE UPDATE: Updating local profile picture URL',
+                                                );
+                                                _profilePictureUrl =
+                                                    refreshedUser
+                                                        .profilePictureUrl;
+                                                _profilePictureFile =
+                                                    null; // Clear the file reference
                                               }
-                                              
+
                                               // Update signature URL if it was changed
-                                              if (_signatureChanged && _hasSignature) {
-                                                _signatureUrl = refreshedUser.signatureUrl;
-                                                _signatureChanged = false; // Reset the change flag
+                                              if (_signatureChanged &&
+                                                  _hasSignature) {
+                                                _signatureUrl =
+                                                    refreshedUser.signatureUrl;
+                                                _signatureChanged =
+                                                    false; // Reset the change flag
                                               }
                                             });
-                                            
+
                                             // If profile picture was changed, refresh it in the background
                                             if (profilePictureChanged) {
                                               // Use a microtask to run this in the background after current execution
                                               Future.microtask(() async {
-                                                debugPrint('PROFILE UPDATE: Attempting to refresh profile picture cache in background');
-                                                final refreshSuccess = await _authService.refreshProfilePicture();
-                                                debugPrint('PROFILE UPDATE: Background profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}');
+                                                debugPrint(
+                                                  'PROFILE UPDATE: Attempting to refresh profile picture cache in background',
+                                                );
+                                                final refreshSuccess =
+                                                    await _authService
+                                                        .refreshProfilePicture();
+                                                debugPrint(
+                                                  'PROFILE UPDATE: Background profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}',
+                                                );
                                               });
                                             }
                                           } catch (refreshError) {
-                                            debugPrint('Error refreshing profile: $refreshError');
+                                            debugPrint(
+                                              'Error refreshing profile: $refreshError',
+                                            );
                                             // Continue with the flow even if refresh fails
                                           }
 
@@ -1176,24 +1240,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               const Duration(milliseconds: 300),
                                             );
                                             if (mounted) {
-                                              debugPrint('NAVIGATION: Navigating to Shell Screen with Account tab selected');
+                                              debugPrint(
+                                                'NAVIGATION: Navigating to Shell Screen with Account tab selected',
+                                              );
                                               try {
                                                 // Navigate to the ShellScreen with the account tab selected (index 4)
-                                                Navigator.of(context, rootNavigator: true).pushReplacementNamed(
+                                                Navigator.of(
+                                                  context,
+                                                  rootNavigator: true,
+                                                ).pushReplacementNamed(
                                                   '/home',
-                                                  arguments: {'initialTabIndex': 4},
+                                                  arguments: {
+                                                    'initialTabIndex': 4,
+                                                  },
                                                 );
-                                                debugPrint('NAVIGATION: Successfully navigated to Shell Screen with Account tab');
+                                                debugPrint(
+                                                  'NAVIGATION: Successfully navigated to Shell Screen with Account tab',
+                                                );
                                               } catch (navError) {
-                                                debugPrint('NAVIGATION: Error navigating to Shell Screen: $navError');
-                                                
+                                                debugPrint(
+                                                  'NAVIGATION: Error navigating to Shell Screen: $navError',
+                                                );
+
                                                 // Try fallback approaches
                                                 try {
                                                   // Try regular pop as fallback
-                                                  debugPrint('NAVIGATION: Trying fallback with regular pop');
+                                                  debugPrint(
+                                                    'NAVIGATION: Trying fallback with regular pop',
+                                                  );
                                                   Navigator.of(context).pop();
                                                 } catch (fallbackError) {
-                                                  debugPrint('NAVIGATION: All navigation attempts failed: $fallbackError');
+                                                  debugPrint(
+                                                    'NAVIGATION: All navigation attempts failed: $fallbackError',
+                                                  );
                                                 }
                                               }
                                             }
@@ -1201,125 +1280,223 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         } catch (e) {
                                           // Hide loading overlay
                                           if (mounted) {
-                                            Navigator.of(context).pop(); // Remove loading overlay
+                                            Navigator.of(
+                                              context,
+                                            ).pop(); // Remove loading overlay
                                           }
 
                                           debugPrint(
                                             'Error updating profile: $e',
                                           );
 
-                                          if (e.toString().contains('Exception:')) {
+                                          if (e.toString().contains(
+                                            'Exception:',
+                                          )) {
                                             // Handle validation errors
                                             try {
                                               // Extract the error content from the Exception
                                               String errorString = e.toString();
-                                              if (errorString.startsWith('Exception: ')) {
-                                                errorString = errorString.substring('Exception: '.length);
+                                              if (errorString.startsWith(
+                                                'Exception: ',
+                                              )) {
+                                                errorString = errorString
+                                                    .substring(
+                                                      'Exception: '.length,
+                                                    );
                                               }
-                                              
-                                              debugPrint('Attempting to parse error string: $errorString');
-                                              
+
+                                              debugPrint(
+                                                'Attempting to parse error string: $errorString',
+                                              );
+
                                               try {
                                                 // Try to parse as JSON first
-                                                Map<String, List<String>> validationErrors = {};
-                                                Map<String, bool> fieldErrors = {};
-                                                
+                                                Map<String, List<String>>
+                                                validationErrors = {};
+                                                Map<String, bool> fieldErrors =
+                                                    {};
+
                                                 // Check if the error string contains JSON-like structure
-                                                if (errorString.contains('{') && errorString.contains('}')) {
+                                                if (errorString.contains('{') &&
+                                                    errorString.contains('}')) {
                                                   // Extract the JSON part
-                                                  final jsonStart = errorString.indexOf('{');
-                                                  final jsonEnd = errorString.lastIndexOf('}') + 1;
-                                                  final jsonString = errorString.substring(jsonStart, jsonEnd);
-                                                  
-                                                  debugPrint('Extracted JSON string: $jsonString');
-                                                  
+                                                  final jsonStart = errorString
+                                                      .indexOf('{');
+                                                  final jsonEnd =
+                                                      errorString.lastIndexOf(
+                                                        '}',
+                                                      ) +
+                                                      1;
+                                                  final jsonString = errorString
+                                                      .substring(
+                                                        jsonStart,
+                                                        jsonEnd,
+                                                      );
+
+                                                  debugPrint(
+                                                    'Extracted JSON string: $jsonString',
+                                                  );
+
                                                   // Replace single quotes with double quotes for proper JSON parsing
-                                                  final String properJsonString = jsonString.replaceAll("'", '"');
-                                                  debugPrint('Formatted JSON string: $properJsonString');
-                                                  
+                                                  final String
+                                                  properJsonString = jsonString
+                                                      .replaceAll("'", '"');
+                                                  debugPrint(
+                                                    'Formatted JSON string: $properJsonString',
+                                                  );
+
                                                   try {
                                                     // Parse the JSON error
-                                                    final Map<String, dynamic> errorMap = jsonDecode(properJsonString);
-                                                    
+                                                    final Map<String, dynamic>
+                                                    errorMap = jsonDecode(
+                                                      properJsonString,
+                                                    );
+
                                                     // Check if there's an errors field in the response
-                                                    final Map<String, dynamic> validationErrorMap = 
-                                                        errorMap.containsKey('errors') ? 
-                                                        errorMap['errors'] as Map<String, dynamic> : 
-                                                        errorMap;
-                                                    
-                                                    debugPrint('Validation error map: $validationErrorMap');
-                                                    
+                                                    final Map<String, dynamic>
+                                                    validationErrorMap =
+                                                        errorMap.containsKey(
+                                                              'errors',
+                                                            )
+                                                            ? errorMap['errors']
+                                                                as Map<
+                                                                  String,
+                                                                  dynamic
+                                                                >
+                                                            : errorMap;
+
+                                                    debugPrint(
+                                                      'Validation error map: $validationErrorMap',
+                                                    );
+
                                                     // Set error flags for fields and collect validation messages
-                                                    validationErrorMap.forEach((key, value) {
+                                                    validationErrorMap.forEach((
+                                                      key,
+                                                      value,
+                                                    ) {
                                                       fieldErrors[key] = true;
-                                                      debugPrint('Setting error flag for field: $key');
-                                                      
+                                                      debugPrint(
+                                                        'Setting error flag for field: $key',
+                                                      );
+
                                                       // Collect validation messages
                                                       if (value is List) {
-                                                        validationErrors[key] = List<String>.from(value.map((e) => e.toString()));
+                                                        validationErrors[key] =
+                                                            List<String>.from(
+                                                              value.map(
+                                                                (e) =>
+                                                                    e.toString(),
+                                                              ),
+                                                            );
                                                       } else {
-                                                        validationErrors[key] = [value.toString()];
+                                                        validationErrors[key] =
+                                                            [value.toString()];
                                                       }
                                                     });
                                                   } catch (jsonError) {
                                                     // If JSON parsing fails, try manual parsing
-                                                    debugPrint('JSON parsing failed, trying manual parsing: $jsonError');
-                                                    
+                                                    debugPrint(
+                                                      'JSON parsing failed, trying manual parsing: $jsonError',
+                                                    );
+
                                                     // Manual parsing for the format {field: [error], field2: [error2]}
                                                     // This is a fallback for when JSON parsing fails
-                                                    final RegExp fieldPattern = RegExp(r'([a-zA-Z_]+): \[(.*?)\]');
-                                                    final matches = fieldPattern.allMatches(jsonString);
-                                                    
-                                                    for (final match in matches) {
-                                                      if (match.groupCount >= 2) {
-                                                        final field = match.group(1);
-                                                        final errorMsg = match.group(2);
-                                                        if (field != null && errorMsg != null) {
-                                                          fieldErrors[field] = true;
-                                                          validationErrors[field] = [errorMsg.replaceAll('\'', '')];
-                                                          debugPrint('Manually parsed error - Field: $field, Error: $errorMsg');
+                                                    final RegExp
+                                                    fieldPattern = RegExp(
+                                                      r'([a-zA-Z_]+): \[(.*?)\]',
+                                                    );
+                                                    final matches = fieldPattern
+                                                        .allMatches(jsonString);
+
+                                                    for (final match
+                                                        in matches) {
+                                                      if (match.groupCount >=
+                                                          2) {
+                                                        final field = match
+                                                            .group(1);
+                                                        final errorMsg = match
+                                                            .group(2);
+                                                        if (field != null &&
+                                                            errorMsg != null) {
+                                                          fieldErrors[field] =
+                                                              true;
+                                                          validationErrors[field] =
+                                                              [
+                                                                errorMsg
+                                                                    .replaceAll(
+                                                                      '\'',
+                                                                      '',
+                                                                    ),
+                                                              ];
+                                                          debugPrint(
+                                                            'Manually parsed error - Field: $field, Error: $errorMsg',
+                                                          );
                                                         }
                                                       }
                                                     }
                                                   }
                                                 }
-                                                
+
                                                 // If we have any validation errors, update the UI
-                                                if (validationErrors.isNotEmpty) {
+                                                if (validationErrors
+                                                    .isNotEmpty) {
                                                   // Update the UI
                                                   setState(() {
                                                     _hasError.clear();
-                                                    _hasError.addAll(fieldErrors);
-                                                    _validationErrors = validationErrors;
+                                                    _hasError.addAll(
+                                                      fieldErrors,
+                                                    );
+                                                    _validationErrors =
+                                                        validationErrors;
                                                     _isLoading = false;
                                                   });
-                                                  
-                                                  debugPrint('Set validation errors: $_validationErrors');
-                                                  
+
+                                                  debugPrint(
+                                                    'Set validation errors: $_validationErrors',
+                                                  );
+
                                                   // Scroll to the top to show validation errors
                                                   if (mounted) {
                                                     // Scroll to top after a short delay to ensure the UI is updated
-                                                    Future.delayed(const Duration(milliseconds: 100), () {
-                                                      if (mounted) {
-                                                        Scrollable.ensureVisible(
-                                                          _formKey.currentContext!,
-                                                          duration: const Duration(milliseconds: 300),
-                                                          alignment: 0.2,
-                                                        );
-                                                      }
-                                                    });
+                                                    Future.delayed(
+                                                      const Duration(
+                                                        milliseconds: 100,
+                                                      ),
+                                                      () {
+                                                        if (mounted) {
+                                                          Scrollable.ensureVisible(
+                                                            _formKey
+                                                                .currentContext!,
+                                                            duration:
+                                                                const Duration(
+                                                                  milliseconds:
+                                                                      300,
+                                                                ),
+                                                            alignment: 0.2,
+                                                          );
+                                                        }
+                                                      },
+                                                    );
                                                   }
                                                 } else {
-                                                  throw FormatException('Could not extract validation errors from: $errorString');
+                                                  throw FormatException(
+                                                    'Could not extract validation errors from: $errorString',
+                                                  );
                                                 }
                                               } catch (innerError) {
-                                                debugPrint('Error in inner parsing: $innerError');
+                                                debugPrint(
+                                                  'Error in inner parsing: $innerError',
+                                                );
                                                 throw innerError;
                                               }
                                             } catch (parseError) {
-                                              debugPrint('Error parsing validation errors: $parseError');
+                                              debugPrint(
+                                                'Error parsing validation errors: $parseError',
+                                              );
                                               if (mounted) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
                                                   SnackBar(
                                                     content: Text(
                                                       'Please check the form for errors',
@@ -1335,7 +1512,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                           } else {
                                             // Handle other errors
                                             if (mounted) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
                                                 SnackBar(
                                                   content: Text(
                                                     'Failed to update profile: ${e.toString()}',
