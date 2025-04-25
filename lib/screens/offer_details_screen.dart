@@ -35,9 +35,9 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Offerssss'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.blue,
+        title: Text(widget.offer.companyName),
+        backgroundColor: AppTheme.meaRed,
+        foregroundColor: Colors.white,
         elevation: 0,
       ),
       body: SingleChildScrollView(

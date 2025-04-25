@@ -35,12 +35,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.service.title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.meaRed,
+        foregroundColor: Colors.white,
+        title: Text(widget.service.title),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -116,7 +113,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                             ? Icons.star_half
                             : Icons.star_border,
                         color: Colors.amber,
-                        size: 24,
+                        size: 34,
                       );
                     }),
                     const SizedBox(width: 8),

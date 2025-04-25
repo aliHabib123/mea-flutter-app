@@ -231,20 +231,27 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
 
               // Profile picture
               if (widget.showProfilePicture)
-                Container(
-                  width: 50,
-                  height: 50,
-                  margin: const EdgeInsets.only(left: 8),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color:
-                        _localProfilePicturePath == null &&
-                                widget.user?.profilePictureUrl == null
-                            ? AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.1)
-                            : null,
-                    border: Border.all(color: Colors.grey.shade300, width: 1),
+                GestureDetector(
+                  onTap: () {
+                    // Navigate to Account tab (index 4) via ShellScreen logic
+                    // This works if ShellScreen is the ancestor and handles '/account' route
+                    Navigator.of(context).pushReplacementNamed('/home', arguments: {'initialTabIndex': 4});
+                  },
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    margin: const EdgeInsets.only(left: 8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color:
+                          _localProfilePicturePath == null &&
+                                  widget.user?.profilePictureUrl == null
+                              ? AppTheme.meaRed.withValues(red: AppTheme.meaRed.r / 255, green: AppTheme.meaRed.g / 255, blue: AppTheme.meaRed.b / 255, alpha: 0.1)
+                              : null,
+                      border: Border.all(color: Colors.grey.shade300, width: 1),
+                    ),
+                    child: _buildProfilePicture(),
                   ),
-                  child: _buildProfilePicture(),
                 ),
             ],
           ),

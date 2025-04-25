@@ -7,6 +7,7 @@ import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:transparent_image/transparent_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key});
@@ -348,40 +349,35 @@ class _OffersScreenState extends State<OffersScreen> {
                 borderRadius: BorderRadius.circular(
                   24,
                 ), // Increased border radius for more circular appearance
-                child: FadeInImage.memoryNetwork(
-                  placeholder: kTransparentImage,
-                  image: offer.imageUrl,
+                child: SizedBox(
                   width: double.infinity,
-                  height: 210, // Fixed height to match error and loading states
-                  fit:
-                      BoxFit
-                          .cover, // Changed to cover for better appearance with fixed height
-                  imageErrorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      height: 210,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(24),
+                  height: 210,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Shimmer.fromColors(
+                        baseColor: Colors.grey.shade300,
+                        highlightColor: Colors.grey.shade100,
+                        child: Container(color: Colors.grey.shade300),
                       ),
-                      child: const Center(
-                        child: Icon(Icons.image_not_supported, size: 50),
+                      FadeInImage.memoryNetwork(
+                        placeholder: kTransparentImage,
+                        image: offer.imageUrl,
+                        fit: BoxFit.cover,
+                        fadeInDuration: const Duration(milliseconds: 300),
+                        imageErrorBuilder:
+                            (context, error, stackTrace) => Container(
+                              color: Colors.grey.shade200,
+                              child: const Center(
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  size: 50,
+                                ),
+                              ),
+                            ),
                       ),
-                    );
-                  },
-                  placeholderFit: BoxFit.none,
-                  placeholderErrorBuilder: (context, error, stackTrace) {
-                    // Show skeleton loader as fallback
-                    return Container(
-                      height: 210, // Same fixed height as the image
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: _buildShimmerEffect(),
-                    );
-                  },
+                    ],
+                  ),
                 ),
               ),
 
@@ -421,14 +417,25 @@ class _OffersScreenState extends State<OffersScreen> {
                 child: Container(
                   width: 80, // Increased width
                   height: 80, // Increased height
-                  child: Image.network(
-                    offer.companyLogoUrl,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Center(
-                        child: Icon(Icons.business, size: 36),
-                      );
-                    },
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Shimmer.fromColors(
+                        baseColor: Colors.grey.shade300,
+                        highlightColor: Colors.grey.shade100,
+                        child: Container(color: Colors.grey.shade300),
+                      ),
+                      FadeInImage.memoryNetwork(
+                        placeholder: kTransparentImage,
+                        image: offer.companyLogoUrl,
+                        fit: BoxFit.contain,
+                        fadeInDuration: const Duration(milliseconds: 500),
+                        imageErrorBuilder:
+                            (context, error, stackTrace) => const Center(
+                              child: Icon(Icons.business, size: 36),
+                            ),
+                      ),
+                    ],
                   ),
                 ),
               ),
