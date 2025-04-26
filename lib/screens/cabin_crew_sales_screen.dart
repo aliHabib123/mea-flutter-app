@@ -239,7 +239,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
           ),
           const SizedBox(height: 20),
           // Loyalty banner at the bottom
-          const BlueInfoBanner(type: BannerType.loyalty, loyaltyPoints: 0),
+          const BlueInfoBanner(type: BannerType.loyalty),
 
           // Bottom padding to avoid overlap with navigation bar
           const SizedBox(height: 90),

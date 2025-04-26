@@ -228,7 +228,10 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
             ),
 
             // Loyalty banner at the bottom
-            const BlueInfoBanner(type: BannerType.loyalty, loyaltyPoints: 0),
+            BlueInfoBanner(
+              type: BannerType.loyalty,
+
+            ),
 
             // Bottom padding to avoid overlap with navigation bar
             //const SizedBox(height: 90),

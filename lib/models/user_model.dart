@@ -19,6 +19,7 @@ class UserModel {
   final List<String> canAccess; // List of routes the user can access
   final String? profilePictureUrl;
   final String? signatureUrl;
+  final int loyaltyPoints;
   
   UserModel({
     required this.id,
@@ -38,6 +39,7 @@ class UserModel {
     required this.canAccess,
     this.profilePictureUrl,
     this.signatureUrl,
+    this.loyaltyPoints = 0,
   });
   
   /// Create a user model from JSON
@@ -102,6 +104,7 @@ class UserModel {
       canAccess: canAccess,
       profilePictureUrl: json['profile_picture_url'],
       signatureUrl: json['signature'],
+      loyaltyPoints: json['loyalty_points'] ?? 0,
     );
   }
   
@@ -125,6 +128,7 @@ class UserModel {
       'can_access': canAccess,
       'profile_picture_url': profilePictureUrl,
       'signature': signatureUrl,
+      'loyalty_points': loyaltyPoints,
     };
   }
   
@@ -144,6 +148,7 @@ class UserModel {
     List<String>? permissions,
     List<String>? canAccess,
     String? profilePictureUrl,
+    int? loyaltyPoints,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -160,6 +165,8 @@ class UserModel {
       permissions: permissions ?? this.permissions,
       canAccess: canAccess ?? this.canAccess,
       profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
+      signatureUrl: signatureUrl,
+      loyaltyPoints: loyaltyPoints ?? this.loyaltyPoints,
     );
   }
 }

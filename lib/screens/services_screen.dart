@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
@@ -90,22 +89,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           // Loyalty banner at the bottom
           Padding(
             padding: const EdgeInsets.only(top: 16.0, bottom: 90.0),
-            child: BlueInfoBanner(
-              type: BannerType.loyalty,
-              loyaltyPoints: 1500,
-              onStartCollectingPressed: () {
-                // Handle collecting points action
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Start collecting points feature will be available soon!',
-                      style: GoogleFonts.poppins(),
-                    ),
-                    backgroundColor: AppTheme.meaGreen,
-                  ),
-                );
-              },
-            ),
+            child: BlueInfoBanner(type: BannerType.loyalty),
           ),
         ],
       ),

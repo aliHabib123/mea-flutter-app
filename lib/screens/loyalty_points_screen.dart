@@ -90,7 +90,6 @@ class _LoyaltyPointsContentState extends State<LoyaltyPointsContent> {
       children: [
         const BlueInfoBanner(
           type: BannerType.loyalty,
-          loyaltyPoints: 0,
           showButton: false,
         ),
         Padding(

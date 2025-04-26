@@ -446,22 +446,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
           ),
 
           // Loyalty Points Banner
-          BlueInfoBanner(
-            type: BannerType.loyalty,
-            loyaltyPoints: 1500,
-            onStartCollectingPressed: () {
-              // Handle collecting points action
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Start collecting points feature will be available soon!',
-                    style: GoogleFonts.poppins(),
-                  ),
-                  backgroundColor: AppTheme.meaGreen,
-                ),
-              );
-            },
-          ),
+          BlueInfoBanner(type: BannerType.loyalty),
 
           // Bottom spacing
           const SizedBox(height: 90),

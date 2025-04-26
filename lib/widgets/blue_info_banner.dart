@@ -1,29 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/screens/loyalty_points_screen.dart';
 
 enum BannerType { loyalty, social }
 
-class BlueInfoBanner extends StatelessWidget {
+class BlueInfoBanner extends StatefulWidget {
   final BannerType type;
-  final int? loyaltyPoints;
-  final VoidCallback? onStartCollectingPressed;
+
   final List<String>? socialLinks;
   final bool showButton;
 
   const BlueInfoBanner({
     super.key,
     required this.type,
-    this.loyaltyPoints,
-    this.onStartCollectingPressed,
+
     this.socialLinks,
-    this.showButton = true,
-  }) : assert(
-         (type == BannerType.loyalty && loyaltyPoints != null) ||
-             (type == BannerType.social),
-         'Loyalty points must be provided for loyalty banner type',
-       );
+    this.showButton = true
+  });
+
+  @override
+  State<BlueInfoBanner> createState() => _BlueInfoBannerState();
+}
+
+class _BlueInfoBannerState extends State<BlueInfoBanner> {
+  int _loyaltyPoints = 0;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLoyaltyPoints();
+  }
+
+  Future<void> _loadLoyaltyPoints() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userJson = prefs.getString('user_data');
+      if (userJson != null) {
+        final userMap = jsonDecode(userJson);
+        setState(() {
+          _loyaltyPoints = userMap['loyalty_points'] ?? 0;
+          _loading = false;
+        });
+      } else {
+        setState(() {
+          _loyaltyPoints = 0;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _loyaltyPoints = 0;
+        _loading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +65,16 @@ class BlueInfoBanner extends StatelessWidget {
       width: double.infinity,
       color: AppTheme.meaBlue,
       padding: const EdgeInsets.symmetric(vertical: 50.0, horizontal: 24.0),
-      child:
-          type == BannerType.loyalty
-              ? _buildLoyaltyContent(context)
-              : _buildSocialContent(),
+      child: widget.type == BannerType.loyalty
+          ? _buildLoyaltyContent(context)
+          : _buildSocialContent(),
     );
   }
 
   Widget _buildLoyaltyContent(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator(color: Colors.white));
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -48,11 +84,9 @@ class BlueInfoBanner extends StatelessWidget {
           child: Image.asset(
             'assets/icons/loyalty.png',
             width: 100,
-            // height: 80,
             fit: BoxFit.contain,
           ),
         ),
-
         // Column 2: Text content
         Expanded(
           child: Column(
@@ -67,14 +101,14 @@ class BlueInfoBanner extends StatelessWidget {
                 ),
               ),
               Text(
-                '$loyaltyPoints Loyalty pts.',
+                '$_loyaltyPoints Loyalty pts.',
                 style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),
-              if (showButton)
+              if (widget.showButton)
                 Transform.translate(
                   offset: const Offset(0, 0), // Move up to reduce space
                   child: TextButton(

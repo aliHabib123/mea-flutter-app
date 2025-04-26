@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
+
 import 'package:mea_mobile/widgets/banner_slider.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/crew_sales_box.dart';
@@ -169,19 +169,7 @@ class _HomeContentState extends State<HomeContent> {
           // Loyalty Points Banner
           BlueInfoBanner(
             type: BannerType.loyalty,
-            loyaltyPoints: 1500,
-            onStartCollectingPressed: () {
-              // Handle collecting points action
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Start collecting points feature will be available soon!',
-                    style: GoogleFonts.poppins(),
-                  ),
-                  backgroundColor: AppTheme.meaGreen,
-                ),
-              );
-            },
+
           ),
 
           // Bottom spacing for navigation bar
