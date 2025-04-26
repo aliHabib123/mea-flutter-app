@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:mea_mobile/services/annual_leaves_service.dart';
+import 'package:mea_mobile/services/api/api_constants.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/widgets/flushbar_utils.dart';
 
 class AnnualLeavesScreen extends StatelessWidget {
   const AnnualLeavesScreen({super.key});
@@ -160,7 +164,43 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                       ),
                       const SizedBox(height: 12),
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: _selectedRange == null ? null : () async {
+                          final startDate = _selectedRange!.start;
+                          final endDate = _selectedRange!.end;
+                          final notes = null; // Optionally add notes field
+                          showSuccessFlushbar(context, 'Submitting leave request...');
+                          try {
+                            final apiKey = ApiConstants.apiKey;
+                            final jwtToken = await AuthService().getToken();
+                            if (jwtToken == null) {
+                              showErrorFlushbar(context, 'You must be logged in.');
+                              return;
+                            }
+                            final service = AnnualLeavesService(
+                              apiKey: apiKey,
+                              jwtToken: jwtToken,
+                            );
+                            final response = await service.submitAnnualLeave(
+                              startDate: startDate.toIso8601String().split('T')[0],
+                              endDate: endDate.toIso8601String().split('T')[0],
+                              notes: notes,
+                            );
+                            if (response['success'] == true) {
+                              showSuccessFlushbar(context, 'Leave request submitted!');
+                              setState(() {
+                                _selectedRange = null;
+                              });
+                            } else if (response['errors'] != null) {
+                              final errors = response['errors'] as Map<String, dynamic>;
+                              final errorMsg = errors.values.map((e) => (e as List).join(', ')).join('\n');
+                              showErrorFlushbar(context, errorMsg);
+                            } else {
+                              showErrorFlushbar(context, 'Failed to submit leave request.');
+                            }
+                          } catch (e) {
+                            showErrorFlushbar(context, 'Error: $e');
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
