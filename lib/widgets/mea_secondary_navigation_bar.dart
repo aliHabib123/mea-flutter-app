@@ -50,6 +50,16 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
   }
 
   @override
+  void didUpdateWidget(MEASecondaryNavigationBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isHomeScreen != widget.isHomeScreen) {
+      setState(() {
+        _isSearching = widget.isHomeScreen;
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
