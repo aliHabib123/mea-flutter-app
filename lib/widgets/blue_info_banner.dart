@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/screens/loyalty_points_screen.dart';
 
 enum BannerType { loyalty, social }
 
@@ -28,14 +29,13 @@ class BlueInfoBanner extends StatelessWidget {
       width: double.infinity,
       color: AppTheme.meaBlue,
       padding: const EdgeInsets.symmetric(vertical: 50.0, horizontal: 24.0),
-      child:
-          type == BannerType.loyalty
-              ? _buildLoyaltyContent()
-              : _buildSocialContent(),
+      child: type == BannerType.loyalty
+            ? _buildLoyaltyContent(context)
+            : _buildSocialContent(),
     );
   }
 
-  Widget _buildLoyaltyContent() {
+  Widget _buildLoyaltyContent(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -74,7 +74,12 @@ class BlueInfoBanner extends StatelessWidget {
               Transform.translate(
                 offset: const Offset(0, 0), // Move up to reduce space
                 child: TextButton(
-                  onPressed: onStartCollectingPressed,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const LoyaltyPointsScreen()),
+                    );
+                  },
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
