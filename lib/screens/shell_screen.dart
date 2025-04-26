@@ -4,6 +4,7 @@ import 'package:mea_mobile/screens/account_screen.dart';
 import 'package:mea_mobile/screens/cabin_crew_sales_screen.dart';
 import 'package:mea_mobile/screens/home_screen.dart';
 import 'package:mea_mobile/screens/offers_screen.dart';
+import 'package:mea_mobile/screens/loyalty_points_screen.dart';
 import 'package:mea_mobile/screens/services_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -229,6 +230,8 @@ class _ShellScreenState extends State<ShellScreen>
       return AboutUsScreen.getContent();
     } else if (screen is ContactUsScreen) {
       return ContactUsScreen.getContent();
+    } else if (screen is LoyaltyPointsScreen) {
+      return LoyaltyPointsScreen.getContent();
     } else {
       // For screens that don't have a getContent method yet, just return the screen with padding
       // In the future, we can update all drawer screens to have a getContent method
@@ -282,6 +285,8 @@ class _ShellScreenState extends State<ShellScreen>
         return 'ABOUT US';
       case '/contact-us':
         return 'CONTACT US';
+      case '/loyalty-points':
+        return 'LOYALTY PTS.';
       default:
         return '';
     }
@@ -349,6 +354,8 @@ class _ShellScreenState extends State<ShellScreen>
         return _buildDrawerScreenContent(const AboutUsScreen());
       case '/contact-us':
         return _buildDrawerScreenContent(const ContactUsScreen());
+      case '/loyalty-points':
+        return _buildDrawerScreenContent(const LoyaltyPointsScreen());
       default:
         return const Center(child: Text('Screen not found'));
     }
