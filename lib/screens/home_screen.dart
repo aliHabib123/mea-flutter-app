@@ -149,7 +149,7 @@ class _HomeContentState extends State<HomeContent> {
           const FeaturedServiceCategories(),
 
           // Add spacing between service categories and middle banner
-          const SizedBox(height: 16),
+          //const SizedBox(height: 6),
 
           // Middle Banner Section
           Padding(
@@ -162,7 +162,7 @@ class _HomeContentState extends State<HomeContent> {
           ),
 
           // Crew Sales Box Section
-          const SizedBox(height: 24),
+          const SizedBox(height: 40),
           const CrewSalesBox(),
           // const SizedBox(height: 24),
 
