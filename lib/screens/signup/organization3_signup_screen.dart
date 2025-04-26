@@ -721,7 +721,7 @@ class _Organization3SignUpScreenState extends State<Organization3SignUpScreen> {
           final errors = e.validationErrors;
 
           // For debugging
-          print('Validation errors: $errors');
+          debugPrint('Validation errors: $errors');
 
           // Update UI with validation errors
           setState(() {

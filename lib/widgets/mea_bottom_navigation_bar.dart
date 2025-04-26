@@ -180,9 +180,8 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             child: Container(
               height: 90, // Navigation bar height
               decoration: BoxDecoration(
-                color: AppTheme.meaGrey.withOpacity(
-                  0.99,
-                ), // More transparent to see content behind
+                color:
+                    AppTheme.meaGrey, // More transparent to see content behind
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withAlpha(25),

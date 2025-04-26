@@ -416,7 +416,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           children: [
             // Section title
             Text(
-              'ATTACH IMAGES',
+              'ADD SCHEDULE',
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -580,7 +580,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               child: ElevatedButton(
                 onPressed: _isUploading ? null : _uploadSchedule,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.meaGreen,
+                  backgroundColor: AppTheme.meaRedSecondary,
                   foregroundColor: Colors.white,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(4)),
@@ -590,10 +590,10 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                     _isUploading
                         ? const CircularProgressIndicator(color: Colors.white)
                         : Text(
-                          'ATTACH',
+                          'SUBMIT SCHEDULE',
                           style: GoogleFonts.poppins(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.normal,
                           ),
                         ),
               ),

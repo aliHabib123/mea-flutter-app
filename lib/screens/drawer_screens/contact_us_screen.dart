@@ -410,8 +410,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.meaRed,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: AppTheme.meaRed
-                                .withOpacity(0.7),
+                            disabledBackgroundColor: AppTheme.meaRedOpacity70,
                             disabledForegroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(

@@ -316,7 +316,12 @@ class EventReservationDetailScreen extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(
+                                red: 0,
+                                green: 0,
+                                blue: 0,
+                                alpha: 128,
+                              ),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Icon(

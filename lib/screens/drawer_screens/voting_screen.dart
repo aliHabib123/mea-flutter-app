@@ -364,7 +364,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
           break;
         // Add more screen cases as needed
         default:
-          print('Unknown screen: $screenName');
+          debugPrint('Unknown screen: $screenName');
       }
     }
     // Handle screen navigation with 'page:' prefix (alternative format)

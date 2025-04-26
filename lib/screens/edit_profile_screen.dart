@@ -362,7 +362,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: BoxDecoration(
                                 color:
                                     isSelected
-                                        ? AppTheme.meaRed.withOpacity(0.1)
+                                        ? AppTheme.meaRedOpacity10
                                         : Colors.transparent,
                                 border: Border(
                                   bottom: BorderSide(
@@ -593,6 +593,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,

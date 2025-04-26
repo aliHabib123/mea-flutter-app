@@ -625,18 +625,22 @@ class _SyndicateRegistrationScreenState
                                                               color:
                                                                   isSelected
                                                                       ? AppTheme
-                                                                          .meaRed
-                                                                          .withOpacity(
-                                                                            0.9,
-                                                                          )
+                                                                          .meaRedOpacity90
                                                                       : Colors
                                                                           .transparent,
                                                               border: Border(
                                                                 bottom: BorderSide(
                                                                   color: Colors
                                                                       .grey
-                                                                      .withOpacity(
-                                                                        0.3,
+                                                                      .withValues(
+                                                                        red:
+                                                                            158,
+                                                                        green:
+                                                                            158,
+                                                                        blue:
+                                                                            158,
+                                                                        alpha:
+                                                                            76,
                                                                       ),
                                                                   width: 1,
                                                                 ),
@@ -916,18 +920,22 @@ class _SyndicateRegistrationScreenState
                                                               color:
                                                                   isSelected
                                                                       ? AppTheme
-                                                                          .meaRed
-                                                                          .withOpacity(
-                                                                            0.1,
-                                                                          )
+                                                                          .meaRedOpacity10
                                                                       : Colors
                                                                           .transparent,
                                                               border: Border(
                                                                 bottom: BorderSide(
                                                                   color: Colors
                                                                       .grey
-                                                                      .withOpacity(
-                                                                        0.3,
+                                                                      .withValues(
+                                                                        red:
+                                                                            158,
+                                                                        green:
+                                                                            158,
+                                                                        blue:
+                                                                            158,
+                                                                        alpha:
+                                                                            30,
                                                                       ),
                                                                   width: 1,
                                                                 ),

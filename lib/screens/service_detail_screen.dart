@@ -58,8 +58,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: Container(
-                width: 180,
-                height: 180,
+                width: 200,
+                height: 200,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -284,24 +284,26 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   const SizedBox(height: 16),
 
                   // Request button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed:
-                          () => _openWhatsApp(widget.service.companyPhone),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.meaRed,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed:
+                            () => _openWhatsApp(widget.service.companyPhone),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.meaRedSecondary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Request a Service',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        child: const Text(
+                          'REQUEST SERVICE',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                          ),
                         ),
                       ),
                     ),

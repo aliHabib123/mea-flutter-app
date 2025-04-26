@@ -38,9 +38,29 @@ class AppTheme {
   static const Color meaGreen = Color(0xFF2BA83D);
   static const Color meaBlue = Color(0xFF233767);
 
-  // Brand colors with opacity
-  static final Color meaRedOpacity10 = Color(0x1AC21539);
+  // Brand Secondary Colors
+  static const Color meaRedSecondary = Color(0xFFE50F43);
 
+  // Brand colors with opacity
+  static final Color meaRedOpacity10 = Color(0x1AC21539); // 10% opacity
+  static final Color meaRedOpacity20 = Color(0x33C21539); // 20% opacity
+  static final Color meaRedOpacity30 = Color(0x4DC21539); // 30% opacity
+  static final Color meaRedOpacity40 = Color(0x66C21539); // 40% opacity
+  static final Color meaRedOpacity50 = Color(0x80C21539); // 50% opacity
+  static final Color meaRedOpacity60 = Color(0x99C21539); // 60% opacity
+  static final Color meaRedOpacity70 = Color(0xB3C21539); // 70% opacity
+  static final Color meaRedOpacity80 = Color(0xCCC21539); // 80% opacity
+  static final Color meaRedOpacity90 = Color(0xE6C21539); // 90% opacity
+
+  static final Color meaGreenOpacity10 = const Color(0x1A2BA83D); // 10% opacity
+  static final Color meaGreenOpacity20 = const Color(0x332BA83D); // 20%
+  static final Color meaGreenOpacity30 = const Color(0x4D2BA83D); // 30%
+  static final Color meaGreenOpacity40 = const Color(0x662BA83D); // 40%
+  static final Color meaGreenOpacity50 = const Color(0x802BA83D); // 50%
+  static final Color meaGreenOpacity60 = const Color(0x992BA83D); // 60%
+  static final Color meaGreenOpacity70 = const Color(0xB32BA83D); // 70%
+  static final Color meaGreenOpacity80 = const Color(0xCC2BA83D); // 80%
+  static final Color meaGreenOpacity90 = const Color(0xE62BA83D); // 90%
   // Opacity variants
   static final Color meaRedOpacity75 = meaRed.withAlpha(191);
 

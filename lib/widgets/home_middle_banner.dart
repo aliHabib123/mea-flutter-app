@@ -11,9 +11,9 @@ class HomeMiddleBanner extends StatelessWidget {
       width: double.infinity,
       height: 120,
       decoration: BoxDecoration(
-        color: AppTheme.meaGreen.withOpacity(0.1),
+        color: AppTheme.meaGreenOpacity10,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.meaGreen.withOpacity(0.3), width: 1),
+        border: Border.all(color: AppTheme.meaGreenOpacity30, width: 1),
       ),
       child: Stack(
         children: [
@@ -50,7 +50,7 @@ class HomeMiddleBanner extends StatelessWidget {
                   ),
                   child: CustomPaint(
                     painter: DotPatternPainter(
-                      dotColor: AppTheme.meaGreen.withOpacity(0.1),
+                      dotColor: AppTheme.meaGreenOpacity10,
                       dotSize: 3,
                       spacing: 20,
                     ),
