@@ -140,12 +140,7 @@ class _OffersScreenState extends State<OffersScreen> {
         return Opacity(
           opacity: value,
           child: Container(
-            color: Colors.white.withValues(
-              red: 255,
-              green: 255,
-              blue: 255,
-              alpha: 0.3,
-            ),
+            color: Colors.white.withAlpha((value * 255).toInt()),
           ),
         );
       },
@@ -481,7 +476,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   child: ElevatedButton(
                     onPressed: () => _navigateToOfferDetails(context, offer),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.meaRed,
+                      backgroundColor: AppTheme.meaRedSecondary,
                       foregroundColor: Colors.white,
                       textStyle: const TextStyle(
                         fontWeight: FontWeight.bold,
