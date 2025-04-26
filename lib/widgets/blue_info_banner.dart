@@ -10,6 +10,7 @@ class BlueInfoBanner extends StatelessWidget {
   final int? loyaltyPoints;
   final VoidCallback? onStartCollectingPressed;
   final List<String>? socialLinks;
+  final bool showButton;
 
   const BlueInfoBanner({
     super.key,
@@ -17,6 +18,7 @@ class BlueInfoBanner extends StatelessWidget {
     this.loyaltyPoints,
     this.onStartCollectingPressed,
     this.socialLinks,
+    this.showButton = true,
   }) : assert(
          (type == BannerType.loyalty && loyaltyPoints != null) ||
              (type == BannerType.social),
@@ -29,9 +31,10 @@ class BlueInfoBanner extends StatelessWidget {
       width: double.infinity,
       color: AppTheme.meaBlue,
       padding: const EdgeInsets.symmetric(vertical: 50.0, horizontal: 24.0),
-      child: type == BannerType.loyalty
-            ? _buildLoyaltyContent(context)
-            : _buildSocialContent(),
+      child:
+          type == BannerType.loyalty
+              ? _buildLoyaltyContent(context)
+              : _buildSocialContent(),
     );
   }
 
@@ -71,32 +74,35 @@ class BlueInfoBanner extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              Transform.translate(
-                offset: const Offset(0, 0), // Move up to reduce space
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const LoyaltyPointsScreen()),
-                    );
-                  },
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'START COLLECTING POINTS',
-                    style: GoogleFonts.poppins(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Colors.white,
+              if (showButton)
+                Transform.translate(
+                  offset: const Offset(0, 0), // Move up to reduce space
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LoyaltyPointsScreen(),
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'START COLLECTING POINTS',
+                      style: GoogleFonts.poppins(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        decoration: TextDecoration.underline,
+                        decorationColor: Colors.white,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

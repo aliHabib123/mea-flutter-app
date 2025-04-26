@@ -38,6 +38,11 @@ class ApiService {
     _dio.options.headers['Authorization'] = 'Bearer $token';
   }
 
+  /// Set X-API-Key for authenticated requests
+  void setApiKey(String apiKey) {
+    _dio.options.headers['X-API-Key'] = apiKey;
+  }
+
   /// Clear auth token (for logout)
   void clearAuthToken() {
     _dio.options.headers.remove('Authorization');
