@@ -21,11 +21,16 @@ class LoyaltyPointsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only wrap with MEAScreenWrapper if navigated directly
     return MEAScreenWrapper(
       title: 'LOYALTY PTS.',
       selectedIndex: 0,
-      onBottomNavItemTapped: (index) {},
+      onBottomNavItemTapped: (index) {
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialTabIndex': index},
+        );
+      },
       child: getContent(),
     );
   }
