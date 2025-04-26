@@ -39,15 +39,14 @@ class _LoyaltyPointsScreenState extends State<LoyaltyPointsScreen> {
     try {
       await ReceiptsService.uploadReceipt(imageFile: _imageFile!);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Receipt attached!')));
+        showSuccessFlushbar(context, 'Receipt attached!');
+        setState(() {
+          _imageFile = null;
+        });
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to upload receipt: ${e.toString()}')),
-        );
+        showErrorFlushbar(context, 'Failed to upload receipt: ${e.toString()}');
       }
     } finally {
       if (mounted) {
