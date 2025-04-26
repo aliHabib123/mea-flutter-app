@@ -139,9 +139,7 @@ class _OffersScreenState extends State<OffersScreen> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(
-            color: Colors.white.withAlpha((value * 255).toInt()),
-          ),
+          child: Container(color: Colors.white.withOpacity(0.3)),
         );
       },
       onEnd: () {
