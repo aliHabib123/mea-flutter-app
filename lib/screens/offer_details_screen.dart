@@ -269,25 +269,28 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Book Now button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed: () => _openWhatsApp(widget.offer.companyPhone),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.meaRed,
-                        foregroundColor: Colors.white,
-                        textStyle: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed:
+                            () => _openWhatsApp(widget.offer.companyPhone),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.meaRedSecondary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                        child: const Text(
+                          'REQUEST SERVICE',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                          ),
                         ),
                       ),
-                      child: const Text('BOOK NOW'),
                     ),
                   ),
 
