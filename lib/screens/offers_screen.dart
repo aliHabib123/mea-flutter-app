@@ -6,6 +6,7 @@ import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:transparent_image/transparent_image.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -153,26 +154,40 @@ class _OffersScreenState extends State<OffersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Add spacing above tabs
-        const SizedBox(height: 20),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Full-width banner
+          FullWidthBanner(locationSlug: 'offers', height: 200),
+          const SizedBox(height: 20),
 
-        // Category filter tabs
-        _buildCategoryFilters(),
+          // Category filter tabs
+          _buildCategoryFilters(),
+          const SizedBox(height: 12),
 
-        // Offers list
-        Expanded(
-          child:
-              _isLoading
-                  ? _buildLoadingState()
-                  : _hasError
-                  ? _buildErrorState()
-                  : _offers.isEmpty
-                  ? _buildEmptyState()
-                  : _buildOffersList(),
-        ),
-      ],
+          // Offers list
+          if (_isLoading)
+            _buildLoadingState()
+          else if (_hasError)
+            _buildErrorState()
+          else if (_offers.isEmpty)
+            _buildEmptyState()
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: _offers.length,
+                itemBuilder: (context, index) {
+                  final offer = _offers[index];
+                  return _buildOfferCard(offer);
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -529,6 +544,8 @@ class _OffersScreenState extends State<OffersScreen> {
   // Skeleton loading for offers
   Widget _buildOffersSkeleton() {
     return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
       itemCount: 5, // Show 5 skeleton items
       padding: const EdgeInsets.fromLTRB(
         16.0,
