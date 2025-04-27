@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
@@ -34,10 +35,65 @@ class AnnouncementsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        'No announcements yet.',
-        style: GoogleFonts.poppins(fontSize: 18, color: Colors.grey),
+    return Container(
+      color: const Color(0xFFEBEBEB),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: 170,
+            child: Image.asset(
+              'assets/images/banner-test.webp',
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 0),
+              itemCount: 5, // static list of 5 for now
+              itemBuilder:
+                  (context, index) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: Color(0xFF000000),
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(right: 16),
+                            child: Icon(
+                              Icons.campaign,
+                              color: AppTheme.meaRed,
+                              size: 32,
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              'We have listed a new restaurant with a 20% discount',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+            ),
+          ),
+          const SizedBox(height: 140),
+        ],
       ),
     );
   }
