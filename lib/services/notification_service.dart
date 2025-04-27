@@ -30,28 +30,28 @@ class NotificationService {
       'This channel is used for important notifications.';
 
   Future<void> init() async {
-    print('========== INITIALIZING NOTIFICATION SERVICE ==========');
+    //print('========== INITIALIZING NOTIFICATION SERVICE ==========');
 
     // Print FCM token for debugging
     try {
       final fcmToken = await _messaging.getToken();
-      print('FCM Token: $fcmToken');
+      //print('FCM Token: $fcmToken');
 
       if (fcmToken == null || fcmToken.isEmpty) {
-        print('WARNING: FCM Token is null or empty!');
+        //print('WARNING: FCM Token is null or empty!');
       }
 
       // For iOS, also check APNS token
       if (Platform.isIOS) {
         final apnsToken = await _messaging.getAPNSToken();
-        print('APNS Token: $apnsToken');
+        //print('APNS Token: $apnsToken');
 
         if (apnsToken == null || apnsToken.isEmpty) {
-          print('WARNING: APNS Token is null or empty!');
+          //print('WARNING: APNS Token is null or empty!');
         }
       }
     } catch (e) {
-      print('ERROR getting FCM token: $e');
+      //print('ERROR getting FCM token: $e');
     }
 
     // Check for notifications received while app was in background
@@ -61,25 +61,25 @@ class NotificationService {
     try {
       if (Hive.isBoxOpen('notifications')) {
         _box = Hive.box<NotificationModel>('notifications');
-        print('Notifications box was already open, got reference');
+        //print('Notifications box was already open, got reference');
       } else {
         _box = await Hive.openBox<NotificationModel>('notifications');
-        print('Opened notifications box');
+        //print('Opened notifications box');
       }
 
-      print('Hive box status: isOpen=${_box.isOpen}, length=${_box.length}');
+      //print('Hive box status: isOpen=${_box.isOpen}, length=${_box.length}');
 
       // Log existing notifications
-      if (_box.isOpen && _box.length > 0) {
-        print('Existing notifications in Hive:');
-        for (var notification in _box.values) {
-          print('  - ID: ${notification.id}, Title: ${notification.title}');
-        }
-      } else {
-        print('No existing notifications in Hive');
-      }
+      // if (_box.isOpen && _box.length > 0) {
+      //   print('Existing notifications in Hive:');
+      //   for (var notification in _box.values) {
+      //     print('  - ID: ${notification.id}, Title: ${notification.title}');
+      //   }
+      // } else {
+      //   print('No existing notifications in Hive');
+      // }
     } catch (e) {
-      print('ERROR initializing Hive box: $e');
+      //print('ERROR initializing Hive box: $e');
     }
 
     // Initialize local notifications
@@ -227,48 +227,48 @@ class NotificationService {
   }
 
   // Show a foreground notification using flutter_local_notifications
-  Future<void> _showForegroundNotification(RemoteMessage message) async {
-    final notification = message.notification;
-    final android = message.notification?.android;
+  // Future<void> _showForegroundNotification(RemoteMessage message) async {
+  //   final notification = message.notification;
+  //   final android = message.notification?.android;
 
-    if (notification != null && android != null) {
-      print('Showing Android foreground notification: ${notification.title}');
+  //   if (notification != null && android != null) {
+  //     print('Showing Android foreground notification: ${notification.title}');
 
-      await _localNotifications.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            _channelId,
-            _channelName,
-            channelDescription: _channelDescription,
-            icon: android.smallIcon ?? '@mipmap/ic_launcher',
-            // Use a default color since android.color is a String? and we need a Color?
-            importance: Importance.max,
-            priority: Priority.high,
-          ),
-        ),
-        payload: message.data.toString(),
-      );
-    } else if (notification != null) {
-      print('Showing iOS foreground notification: ${notification.title}');
+  //     await _localNotifications.show(
+  //       notification.hashCode,
+  //       notification.title,
+  //       notification.body,
+  //       NotificationDetails(
+  //         android: AndroidNotificationDetails(
+  //           _channelId,
+  //           _channelName,
+  //           channelDescription: _channelDescription,
+  //           icon: android.smallIcon ?? '@mipmap/ic_launcher',
+  //           // Use a default color since android.color is a String? and we need a Color?
+  //           importance: Importance.max,
+  //           priority: Priority.high,
+  //         ),
+  //       ),
+  //       payload: message.data.toString(),
+  //     );
+  //   } else if (notification != null) {
+  //     print('Showing iOS foreground notification: ${notification.title}');
 
-      await _localNotifications.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        const NotificationDetails(
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
-        ),
-        payload: message.data.toString(),
-      );
-    }
-  }
+  //     await _localNotifications.show(
+  //       notification.hashCode,
+  //       notification.title,
+  //       notification.body,
+  //       const NotificationDetails(
+  //         iOS: DarwinNotificationDetails(
+  //           presentAlert: true,
+  //           presentBadge: true,
+  //           presentSound: true,
+  //         ),
+  //       ),
+  //       payload: message.data.toString(),
+  //     );
+  //   }
+  // }
 
   Future<void> _saveNotification(RemoteMessage message) async {
     print('========== SAVING NOTIFICATION TO HIVE ==========');
@@ -487,40 +487,47 @@ class NotificationService {
 
             // Check if this notification already exists in Hive
             bool isDuplicate = false;
-            
+
             // First check by ID if not null
             if (notification.id != null) {
               final existingNotification = _box.get(notification.id.toString());
               if (existingNotification != null) {
-                print('Notification already exists in Hive with same ID, skipping: ${notification.title}');
+                print(
+                  'Notification already exists in Hive with same ID, skipping: ${notification.title}',
+                );
                 isDuplicate = true;
               }
             }
-            
+
             // If ID check didn't find a duplicate, check by title and content
             if (!isDuplicate) {
               for (final existingNotification in _box.values) {
                 // If title matches and it's a recent notification (within the last hour)
                 if (existingNotification.title == notification.title) {
-                  final timeDifference = DateTime.now().difference(existingNotification.receivedAt);
+                  final timeDifference = DateTime.now().difference(
+                    existingNotification.receivedAt,
+                  );
                   if (timeDifference.inHours < 1) {
-                    print('Similar notification found in Hive (same title, recent), skipping: ${notification.title}');
+                    print(
+                      'Similar notification found in Hive (same title, recent), skipping: ${notification.title}',
+                    );
                     isDuplicate = true;
                     break;
                   }
                 }
               }
             }
-            
+
             if (isDuplicate) {
               continue;
             }
 
             // Create a notification model and save to Hive
             // Generate a unique ID if the notification ID is null
-            final String notificationId = notification.id?.toString() ?? 
+            final String notificationId =
+                notification.id?.toString() ??
                 'notification_${DateTime.now().millisecondsSinceEpoch}_${_randomId()}';
-                
+
             final model = NotificationModel(
               id: notificationId,
               title: notification.title ?? 'Notification',

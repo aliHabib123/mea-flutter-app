@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/screens/shell_screen.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A full-width drawer that opens when the burger menu icon is tapped.
@@ -304,36 +306,101 @@ class MEADrawer extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-          child: Center(
-            child: ElevatedButton.icon(
-              icon: Image.asset(
-                'assets/icons/whatsapp.png',
-                width: 24,
-                height: 24,
-                color: Colors.white,
-              ),
-              label: Text(
-                'JOIN OUR WHATSAPP GROUP',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.normal,
-                  color: Colors.white,
+          child: Row(
+            children: [
+              // Cabin Crew Sales button
+              Expanded(
+                flex: 2, // Smaller flex compared to WhatsApp button
+                child: SizedBox(
+                  height: 48, // Fixed height for both buttons
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(); // Close the drawer
+
+                      // Navigate to the ShellScreen with the explore tab selected
+                      // This will show the Cabin Crew Sales screen with proper navigation
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => const ShellScreen(
+                                initialRoute: '/cabin-crew-sales',
+                              ),
+                        ),
+                        (route) => false, // Remove all previous routes
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaBlue,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12.0,
+                        horizontal: 6.0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    child: Text(
+                      'CABIN CREW SALES',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF33A93E),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
-                  vertical: 12.0,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
+
+              const SizedBox(width: 8.0), // Spacing between buttons
+              // WhatsApp button
+              Expanded(
+                flex: 3, // Larger flex compared to Cabin Crew button
+                child: SizedBox(
+                  height: 48, // Fixed height for both buttons
+                  child: ElevatedButton.icon(
+                    icon: Image.asset(
+                      'assets/icons/whatsapp.png',
+                      width: 24,
+                      height: 24,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      'JOIN WHATSAPP',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF33A93E),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 12.0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    onPressed: () async {
+                      // WhatsApp group invite URL
+                      const url =
+                          'https://chat.whatsapp.com/Jvd9WcQX6yI1Byj7UZdTUk';
+                      if (await canLaunchUrl(Uri.parse(url))) {
+                        await launchUrl(Uri.parse(url));
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not launch WhatsApp'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ),
               ),
-              onPressed: () {
-                // Open WhatsApp group
-              },
-            ),
+            ],
           ),
         ),
       ],

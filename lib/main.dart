@@ -15,57 +15,58 @@ import 'firebase_options.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // IMPORTANT: This function runs in a separate isolate (background process)
   // It will not display logs in the main console unless you're debugging
-  
+
   // Ensure Firebase is initialized
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  
+
   // Print debug info
-  print('========== BACKGROUND MESSAGE HANDLER TRIGGERED ==========');
-  print('Message ID: ${message.messageId}');
-  print('Message Type: ${message.notification != null ? "Notification" : "Data only"}');
-  print('Notification Title: ${message.notification?.title}');
-  print('Notification Body: ${message.notification?.body}');
-  print('Data Payload: ${message.data}');
-  print('Sent Time: ${message.sentTime}');
-  print('TTL: ${message.ttl}');
-  
+  // print('========== BACKGROUND MESSAGE HANDLER TRIGGERED ==========');
+  // print('Message ID: ${message.messageId}');
+  // print('Message Type: ${message.notification != null ? "Notification" : "Data only"}');
+  // print('Notification Title: ${message.notification?.title}');
+  // print('Notification Body: ${message.notification?.body}');
+  // print('Data Payload: ${message.data}');
+  // print('Sent Time: ${message.sentTime}');
+  // print('TTL: ${message.ttl}');
+
   try {
     // Initialize Hive
     await Hive.initFlutter();
     Hive.registerAdapter(NotificationModelAdapter());
     final box = await Hive.openBox<NotificationModel>('notifications');
-    
-    print('Hive initialized in background handler, box open: ${box.isOpen}');
-    
+
+    //print('Hive initialized in background handler, box open: ${box.isOpen}');
+
     // Always create a notification model regardless of message type
     // First try to use the notification payload
     final notification = message.notification;
-    String notificationId = message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString();
+    String notificationId =
+        message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString();
     String title;
     String body;
-    
+
     if (notification != null) {
       // Use notification payload
       title = notification.title ?? 'New Notification';
       body = notification.body ?? '';
-      print('Creating notification model from notification payload');
+      //print('Creating notification model from notification payload');
     } else if (message.data.containsKey('title')) {
       // Use data payload if it has title
       title = message.data['title'] ?? 'New Notification';
       body = message.data['body'] ?? '';
-      print('Creating notification model from data payload');
+      //print('Creating notification model from data payload');
     } else if (!message.data.isEmpty) {
       // Use generic title with data
       title = 'New Message';
       body = 'You have received a new message';
-      print('Creating generic notification for data-only message');
+      //print('Creating generic notification for data-only message');
     } else {
       // Fallback for empty messages
       title = 'New Notification';
       body = 'You have received a new notification';
-      print('Creating fallback notification for empty message');
+      //print('Creating fallback notification for empty message');
     }
-    
+
     // Create the notification model
     final model = NotificationModel(
       id: notificationId,
@@ -74,22 +75,24 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       receivedAt: DateTime.now(),
       isRead: false,
     );
-    
+
     // Save to Hive
     await box.put(model.id, model);
-    print('Background notification saved to Hive with ID: ${model.id}');
-    
+    //print('Background notification saved to Hive with ID: ${model.id}');
+
     // Verify it was saved
     final saved = box.get(model.id);
     if (saved != null) {
-      print('VERIFICATION SUCCESS: Notification saved to Hive');
-      print('Title: ${saved.title}');
-      print('Body: ${saved.body}');
+      // print('VERIFICATION SUCCESS: Notification saved to Hive');
+      // print('Title: ${saved.title}');
+      // print('Body: ${saved.body}');
     } else {
-      print('VERIFICATION FAILED: Notification not found in Hive after saving!');
+      // print(
+      //   'VERIFICATION FAILED: Notification not found in Hive after saving!',
+      // );
     }
   } catch (e) {
-    print('ERROR in background message handler: $e');
+    //print('ERROR in background message handler: $e');
   }
 }
 
@@ -98,11 +101,13 @@ class _AppLifecycleObserver extends WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     print('========== APP LIFECYCLE CHANGED: $state ==========');
-    
+
     if (state == AppLifecycleState.resumed) {
       // App resumed from background, check for notifications
-      print('App resumed from background, checking for pending notifications...');
-      
+      print(
+        'App resumed from background, checking for pending notifications...',
+      );
+
       // Create a small delay to ensure everything is initialized
       Future.delayed(const Duration(milliseconds: 500), () {
         print('Executing delayed check for pending notifications');
@@ -121,12 +126,10 @@ class _AppLifecycleObserver extends WidgetsBindingObserver {
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Firebase with options
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   // Set the background message handler
   try {
     print('Registering Firebase background message handler...');
@@ -135,56 +138,67 @@ void main() async {
   } catch (e) {
     print('ERROR registering background message handler: $e');
   }
-  
+
   // Request notification permissions
   await FirebaseMessaging.instance.requestPermission(
     alert: true,
     badge: true,
     sound: true,
   );
-  
-    // For iOS, we need a different approach to handle FCM token
+
+  // For iOS, we need a different approach to handle FCM token
   if (Platform.isIOS) {
     print('iOS platform detected, implementing robust token handling');
-    
+
     // Request explicit notification permissions first
-    final notificationSettings = await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
+    final notificationSettings = await FirebaseMessaging.instance
+        .requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+          provisional: false,
+        );
+    print(
+      'User notification settings: ${notificationSettings.authorizationStatus}',
     );
-    print('User notification settings: ${notificationSettings.authorizationStatus}');
-    
+
     // Set foreground notification presentation options
     // Setting alert to false prevents iOS system from showing notifications in foreground
     // Our flutter_local_notifications will handle foreground notifications instead
-    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-      alert: false,  // Don't show system notification in foreground
-      badge: true,   // Still update the app badge
-      sound: true,   // Still play notification sound
-    );
-    
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+          alert: false, // Don't show system notification in foreground
+          badge: true, // Still update the app badge
+          sound: true, // Still play notification sound
+        );
+
     // Print detailed iOS app information
-    print('iOS Bundle ID: ${Platform.isIOS ? await FirebaseMessaging.instance.getAPNSToken() : "Not iOS"}');
-    print('iOS App Group: ${Platform.isIOS ? "Check Xcode for App Group settings" : "Not iOS"}');
-    print('iOS Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}');
-    
+    print(
+      'iOS Bundle ID: ${Platform.isIOS ? await FirebaseMessaging.instance.getAPNSToken() : "Not iOS"}',
+    );
+    print(
+      'iOS App Group: ${Platform.isIOS ? "Check Xcode for App Group settings" : "Not iOS"}',
+    );
+    print(
+      'iOS Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
+    );
+
     // Start a periodic timer to check for tokens
     int attempts = 0;
     Timer.periodic(const Duration(seconds: 5), (timer) async {
       attempts++;
       print('Token check attempt: $attempts');
-      
+
       // Check notification settings
-      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
       print('Current notification settings: ${settings.authorizationStatus}');
-      
+
       // Check APNS token
       try {
         final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
         print('APNS Token check: $apnsToken');
-        
+
         if (apnsToken != null) {
           // If we have an APNS token, try to get the FCM token
           try {
@@ -202,21 +216,23 @@ void main() async {
       } catch (e) {
         print('Error checking APNS token: $e');
       }
-      
+
       // Limit attempts to avoid infinite checking
       if (attempts >= 20) {
         print('Reached maximum token check attempts. Stopping checks.');
         timer.cancel();
       }
     });
-    
+
     // Set up a listener for token refresh
-    FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
-      print('FCM Token refreshed: $fcmToken');
-      // Here you would typically send this token to your server
-    }).onError((err) {
-      print('FCM token refresh error: $err');
-    });
+    FirebaseMessaging.instance.onTokenRefresh
+        .listen((fcmToken) {
+          print('FCM Token refreshed: $fcmToken');
+          // Here you would typically send this token to your server
+        })
+        .onError((err) {
+          print('FCM token refresh error: $err');
+        });
   } else {
     // For non-iOS platforms, we can get the token directly
     try {
@@ -226,24 +242,24 @@ void main() async {
       print('Error getting FCM token: $e');
     }
   }
-  
+
   // Initialize Hive for local storage
   await Hive.initFlutter();
   Hive.registerAdapter(NotificationModelAdapter());
   await Hive.openBox<NotificationModel>('notifications');
-  
+
   // Initialize NotificationService after Firebase and Hive are ready
   await NotificationService().init();
-  
+
   // Add app lifecycle observer to check for notifications when app is resumed
   WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
-  
+
   // Set preferred orientations to portrait only
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
   // Run the app
   runApp(const App());
 }

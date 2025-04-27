@@ -2,7 +2,7 @@
 class ApiConstants {
   // Base URL for API requests
   static const String baseUrl =
-      'https://41bf-2001-8f8-193d-b53-1d09-ecbc-2c95-93b.ngrok-free.app';
+      'https://0354-2001-8f8-193d-b53-6c36-f8b0-2dc4-483b.ngrok-free.app';
   //static const String baseUrl = 'https://mea.thirteencube.com';
 
   // Uncomment and use this for more dynamic handling if needed
