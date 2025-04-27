@@ -12,6 +12,8 @@ import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 /// bottom navigation bar, and the sliding panel drawer. It also manages the
 /// animation for the burger-to-X transition.
 class MEAScreenWrapper extends StatefulWidget {
+  final bool useSecondaryTheme;
+
   /// The title to display in the secondary navigation bar.
   final String title;
 
@@ -36,6 +38,7 @@ class MEAScreenWrapper extends StatefulWidget {
   final Widget? floatingActionButton;
 
   const MEAScreenWrapper({
+    this.useSecondaryTheme = false,
     super.key,
     required this.title,
     required this.child,
@@ -120,6 +123,7 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
                   ),
                 ),
                 onSearch: widget.onSearch,
+                useSecondaryTheme: widget.useSecondaryTheme,
               ),
 
               // Main content

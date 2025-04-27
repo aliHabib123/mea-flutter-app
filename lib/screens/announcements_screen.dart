@@ -14,6 +14,7 @@ class AnnouncementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MEAScreenWrapper(
+      useSecondaryTheme: true,
       title: 'ANNOUNCEMENTS',
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {

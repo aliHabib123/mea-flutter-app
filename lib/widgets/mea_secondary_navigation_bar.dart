@@ -8,6 +8,8 @@ import 'package:mea_mobile/theme/app_theme.dart';
 /// On the home screen, the search field is always open. On internal pages,
 /// it shows a title and a search icon that can be tapped to open the search field.
 class MEASecondaryNavigationBar extends StatefulWidget {
+  final bool useSecondaryTheme;
+
   /// The title to display on internal pages. If null, the search field will be shown.
   final String? title;
 
@@ -25,6 +27,7 @@ class MEASecondaryNavigationBar extends StatefulWidget {
   final Widget? menuIcon;
 
   const MEASecondaryNavigationBar({
+    this.useSecondaryTheme = false,
     super.key,
     this.title,
     this.isHomeScreen = false,
@@ -85,7 +88,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: widget.useSecondaryTheme ? AppTheme.meaRed : Colors.white,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
@@ -120,7 +123,10 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                   child: IconButton(
                     icon: const Icon(Icons.close, size: 32),
                     onPressed: _toggleSearch,
-                    color: AppTheme.meaGreen,
+                    color:
+                        widget.useSecondaryTheme
+                            ? Colors.white
+                            : AppTheme.meaGreen,
                     iconSize: 32,
                     padding: EdgeInsets.zero,
                   ),
@@ -134,7 +140,10 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                   child: IconButton(
                     icon: const Icon(Icons.search, size: 32),
                     onPressed: _toggleSearch,
-                    color: AppTheme.meaGreen,
+                    color:
+                        widget.useSecondaryTheme
+                            ? Colors.white
+                            : AppTheme.meaGreen,
                     iconSize: 32,
                     padding: EdgeInsets.zero,
                   ),
@@ -147,6 +156,10 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                   child: IconButton(
                     icon: widget.menuIcon!,
                     onPressed: widget.onMenuTap,
+                    color:
+                        widget.useSecondaryTheme
+                            ? Colors.white
+                            : AppTheme.meaRed,
                     padding: EdgeInsets.zero,
                   ),
                 )
@@ -155,7 +168,10 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                   child: IconButton(
                     icon: const Icon(Icons.menu, size: 28),
                     onPressed: widget.onMenuTap,
-                    color: AppTheme.meaRed,
+                    color:
+                        widget.useSecondaryTheme
+                            ? Colors.white
+                            : AppTheme.meaRed,
                     iconSize: 32,
                     padding: EdgeInsets.zero,
                   ),
@@ -213,7 +229,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
         style: GoogleFonts.poppins(
           fontSize: 18,
           fontWeight: FontWeight.w500, // Medium weight
-          color: Colors.black,
+          color: widget.useSecondaryTheme ? Colors.white : Colors.black,
         ),
       ),
     );
