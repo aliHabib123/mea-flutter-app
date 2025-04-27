@@ -37,9 +37,9 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
     _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((
       path,
     ) {
-      debugPrint(
-        'BOTTOM NAV: Received profile picture update notification: $path',
-      );
+      // debugPrint(
+      //   'BOTTOM NAV: Received profile picture update notification: $path',
+      // );
       if (mounted) {
         setState(() {
           _localProfilePicturePath = path;
@@ -73,28 +73,28 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
   }
 
   Future<void> _loadUserData() async {
-    debugPrint('BOTTOM NAV: Loading profile picture and user data');
+    //debugPrint('BOTTOM NAV: Loading profile picture and user data');
 
     // Load profile picture path
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
-      debugPrint('BOTTOM NAV: Found profile picture at $path');
+      //debugPrint('BOTTOM NAV: Found profile picture at $path');
       setState(() {
         _localProfilePicturePath = path;
       });
     } else {
-      debugPrint('BOTTOM NAV: No profile picture found or widget unmounted');
+      //debugPrint('BOTTOM NAV: No profile picture found or widget unmounted');
     }
 
     // Load user data
     final user = await _authService.getCurrentUser();
     if (user != null && mounted) {
-      debugPrint('BOTTOM NAV: Loaded user data for ${user.name}');
+      //debugPrint('BOTTOM NAV: Loaded user data for ${user.name}');
       setState(() {
         _user = user;
       });
     } else {
-      debugPrint('BOTTOM NAV: No user data found or widget unmounted');
+      //debugPrint('BOTTOM NAV: No user data found or widget unmounted');
     }
   }
 
@@ -115,7 +115,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
           cacheWidth: null,
           cacheHeight: null,
           errorBuilder: (context, error, stackTrace) {
-            debugPrint('BOTTOM NAV: Error loading profile icon: $error');
+            //debugPrint('BOTTOM NAV: Error loading profile icon: $error');
             return Icon(
               Icons.person,
               color:

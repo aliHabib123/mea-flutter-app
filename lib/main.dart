@@ -13,14 +13,109 @@ import 'firebase_options.dart';
 // Define a top-level function to handle background messages
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // IMPORTANT: This function runs in a separate isolate (background process)
+  // It will not display logs in the main console unless you're debugging
+  
   // Ensure Firebase is initialized
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   
   // Print debug info
-  print('Handling a background message: ${message.messageId}');
-  print('Background message title: ${message.notification?.title}');
-  print('Background message body: ${message.notification?.body}');
-  print('Background message data: ${message.data}');
+  print('========== BACKGROUND MESSAGE HANDLER TRIGGERED ==========');
+  print('Message ID: ${message.messageId}');
+  print('Message Type: ${message.notification != null ? "Notification" : "Data only"}');
+  print('Notification Title: ${message.notification?.title}');
+  print('Notification Body: ${message.notification?.body}');
+  print('Data Payload: ${message.data}');
+  print('Sent Time: ${message.sentTime}');
+  print('TTL: ${message.ttl}');
+  
+  try {
+    // Initialize Hive
+    await Hive.initFlutter();
+    Hive.registerAdapter(NotificationModelAdapter());
+    final box = await Hive.openBox<NotificationModel>('notifications');
+    
+    print('Hive initialized in background handler, box open: ${box.isOpen}');
+    
+    // Always create a notification model regardless of message type
+    // First try to use the notification payload
+    final notification = message.notification;
+    String notificationId = message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString();
+    String title;
+    String body;
+    
+    if (notification != null) {
+      // Use notification payload
+      title = notification.title ?? 'New Notification';
+      body = notification.body ?? '';
+      print('Creating notification model from notification payload');
+    } else if (message.data.containsKey('title')) {
+      // Use data payload if it has title
+      title = message.data['title'] ?? 'New Notification';
+      body = message.data['body'] ?? '';
+      print('Creating notification model from data payload');
+    } else if (!message.data.isEmpty) {
+      // Use generic title with data
+      title = 'New Message';
+      body = 'You have received a new message';
+      print('Creating generic notification for data-only message');
+    } else {
+      // Fallback for empty messages
+      title = 'New Notification';
+      body = 'You have received a new notification';
+      print('Creating fallback notification for empty message');
+    }
+    
+    // Create the notification model
+    final model = NotificationModel(
+      id: notificationId,
+      title: title,
+      body: body,
+      receivedAt: DateTime.now(),
+      isRead: false,
+    );
+    
+    // Save to Hive
+    await box.put(model.id, model);
+    print('Background notification saved to Hive with ID: ${model.id}');
+    
+    // Verify it was saved
+    final saved = box.get(model.id);
+    if (saved != null) {
+      print('VERIFICATION SUCCESS: Notification saved to Hive');
+      print('Title: ${saved.title}');
+      print('Body: ${saved.body}');
+    } else {
+      print('VERIFICATION FAILED: Notification not found in Hive after saving!');
+    }
+  } catch (e) {
+    print('ERROR in background message handler: $e');
+  }
+}
+
+// Observer to handle app lifecycle changes
+class _AppLifecycleObserver extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    print('========== APP LIFECYCLE CHANGED: $state ==========');
+    
+    if (state == AppLifecycleState.resumed) {
+      // App resumed from background, check for notifications
+      print('App resumed from background, checking for pending notifications...');
+      
+      // Create a small delay to ensure everything is initialized
+      Future.delayed(const Duration(milliseconds: 500), () {
+        print('Executing delayed check for pending notifications');
+        NotificationService().checkForPendingNotifications();
+      });
+    } else if (state == AppLifecycleState.paused) {
+      print('App paused (going to background)');
+    } else if (state == AppLifecycleState.inactive) {
+      print('App inactive (may be switching to another app)');
+    } else if (state == AppLifecycleState.detached) {
+      print('App detached (may be terminated)');
+    }
+  }
 }
 
 void main() async {
@@ -33,7 +128,13 @@ void main() async {
   );
   
   // Set the background message handler
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  try {
+    print('Registering Firebase background message handler...');
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    print('Successfully registered Firebase background message handler');
+  } catch (e) {
+    print('ERROR registering background message handler: $e');
+  }
   
   // Request notification permissions
   await FirebaseMessaging.instance.requestPermission(
@@ -133,6 +234,9 @@ void main() async {
   
   // Initialize NotificationService after Firebase and Hive are ready
   await NotificationService().init();
+  
+  // Add app lifecycle observer to check for notifications when app is resumed
+  WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
   
   // Set preferred orientations to portrait only
   await SystemChrome.setPreferredOrientations([

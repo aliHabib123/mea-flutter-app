@@ -7,7 +7,7 @@ import 'dart:developer' as developer;
 /// Service for handling sale box related API calls
 class SaleBoxService {
   final ApiService _apiService = ApiService();
-  
+
   /// Get all sale items with pagination
   Future<Map<String, dynamic>> getSaleItems({
     int page = 1,
@@ -22,40 +22,39 @@ class SaleBoxService {
         'page': page,
         'per_page': perPage,
       };
-      
+
       // Add optional parameters if provided
       if (categoryId != null) {
         queryParams['category_id'] = categoryId;
       }
-      
+
       if (featured != null) {
         queryParams['featured'] = featured ? 1 : 0;
       }
-      
+
       if (userId != null) {
         queryParams['user_id'] = userId;
       }
-      
+
       // Make API request
       final response = await _apiService.get(
         '/api/sale-box/items',
         queryParams: queryParams,
       );
-      
+
       // Log the response for debugging
-      developer.log('Response from API: $response');
-      
+      //developer.log('Response from API: $response');
+
       // Check if the response has the expected structure
       if (response is Map && response['success'] == true) {
         // Parse the pagination data
         final paginationData = response['data'];
-        
+
         // Extract items and convert to models
         final List<dynamic> itemsData = paginationData['data'] ?? [];
-        final List<SaleItemModel> items = itemsData
-            .map((item) => SaleItemModel.fromJson(item))
-            .toList();
-        
+        final List<SaleItemModel> items =
+            itemsData.map((item) => SaleItemModel.fromJson(item)).toList();
+
         // Return pagination info and items
         return {
           'items': items,
@@ -65,7 +64,10 @@ class SaleBoxService {
         };
       } else {
         throw ApiException(
-          message: response is Map ? (response['message'] ?? 'Failed to get sale items') : 'Invalid response format',
+          message:
+              response is Map
+                  ? (response['message'] ?? 'Failed to get sale items')
+                  : 'Invalid response format',
           statusCode: 0,
         );
       }
@@ -75,30 +77,28 @@ class SaleBoxService {
         statusCode: e.response?.statusCode ?? 0,
       );
     } catch (e) {
-      throw ApiException(
-        message: 'Unexpected error: $e',
-        statusCode: 0,
-      );
+      throw ApiException(message: 'Unexpected error: $e', statusCode: 0);
     }
   }
-  
+
   /// Get sale item details by ID
   Future<SaleItemModel> getSaleItemById(int id) async {
     try {
       // Make API request
-      final response = await _apiService.get(
-        '/api/sale-box/items/$id',
-      );
-      
+      final response = await _apiService.get('/api/sale-box/items/$id');
+
       // Log the response for debugging
       developer.log('Response from API for item $id: $response');
-      
+
       // Check if the response has the expected structure
       if (response is Map && response['success'] == true) {
         return SaleItemModel.fromJson(response['data']);
       } else {
         throw ApiException(
-          message: response is Map ? (response['message'] ?? 'Failed to get sale item details') : 'Invalid response format',
+          message:
+              response is Map
+                  ? (response['message'] ?? 'Failed to get sale item details')
+                  : 'Invalid response format',
           statusCode: 0,
         );
       }

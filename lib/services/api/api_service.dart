@@ -243,11 +243,11 @@ class ApiService {
       }
 
       // For debugging purposes
-      if (kDebugMode) {
-        print(' content-type: ${e.response!.headers.map['content-type']}');
-        print('Response Text:');
-        print('${e.response!.data}');
-      }
+      // if (kDebugMode) {
+      //   print(' content-type: ${e.response!.headers.map['content-type']}');
+      //   print('Response Text:');
+      //   print('${e.response!.data}');
+      // }
 
       return ApiException(
         statusCode: e.response!.statusCode ?? 500,

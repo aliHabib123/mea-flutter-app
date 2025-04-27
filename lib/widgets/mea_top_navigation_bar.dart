@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/notification_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 
@@ -45,21 +46,40 @@ class MEATopNavigationBar extends StatefulWidget
 class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
   String? _localProfilePicturePath;
   final AuthService _authService = AuthService();
+  final NotificationService _notificationService = NotificationService();
   DateTime _lastRefreshTime = DateTime.now();
   StreamSubscription? _profilePictureSubscription;
+  StreamSubscription? _notificationSubscription;
+  int _unreadNotificationCount = 0;
 
   @override
   void initState() {
     super.initState();
     _loadProfilePicture();
+    _initNotifications();
+  }
+
+  void _initNotifications() {
+    // Get initial unread count
+    _unreadNotificationCount = _notificationService.getUnreadCount();
+
+    // Force an initial update of the unread count
+    _notificationService.updateUnreadCount();
+
+    // Listen for notification count updates
+    _notificationSubscription = _notificationService.unreadCountStream.listen((
+      count,
+    ) {
+      setState(() {
+        _unreadNotificationCount = count;
+      });
+    });
 
     // Listen for profile picture updates
     _profilePictureSubscription = AuthService.onProfilePictureRefreshed.listen((
       path,
     ) {
-      debugPrint(
-        'TOP NAV: Received profile picture update notification: $path',
-      );
+      //debugPrint('TOP NAV: Received profile picture update notification: $path');
       if (mounted) {
         setState(() {
           _localProfilePicturePath = path;
@@ -79,6 +99,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
   void dispose() {
     // Cancel the subscription when the widget is disposed
     _profilePictureSubscription?.cancel();
+    _notificationSubscription?.cancel();
     super.dispose();
   }
 
@@ -93,15 +114,15 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
   }
 
   Future<void> _loadProfilePicture() async {
-    debugPrint('TOP NAV: Loading profile picture');
+    //debugPrint('TOP NAV: Loading profile picture');
     final path = await _authService.getProfilePicturePath();
     if (path != null && mounted) {
-      debugPrint('TOP NAV: Found profile picture at $path');
+      //debugPrint('TOP NAV: Found profile picture at $path');
       setState(() {
         _localProfilePicturePath = path;
       });
     } else {
-      debugPrint('TOP NAV: No profile picture found or widget unmounted');
+      //debugPrint('TOP NAV: No profile picture found or widget unmounted');
     }
   }
 
@@ -120,7 +141,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
           cacheWidth: null,
           cacheHeight: null,
           errorBuilder: (context, error, stackTrace) {
-            debugPrint('TOP NAV: Error loading profile image: $error');
+            //debugPrint('TOP NAV: Error loading profile image: $error');
             return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
           },
         ),
@@ -135,6 +156,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
           widget.user!.profilePictureUrl!,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
+            //debugPrint('TOP NAV: Error loading profile image: $error');
             return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
           },
         ),
@@ -218,12 +240,17 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                         height: 26,
                       ),
                       onPressed: () {
+                        // Reset notification count when opening announcements screen
+                        _notificationService.resetNotificationCount();
+
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const AnnouncementsScreen()),
+                          MaterialPageRoute(
+                            builder: (context) => const AnnouncementsScreen(),
+                          ),
                         );
                       },
                     ),
-                    if (widget.notificationCount > 0)
+                    if (_unreadNotificationCount > 0)
                       Positioned(
                         left: 0,
                         top: 8,
@@ -234,9 +261,9 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                             shape: BoxShape.circle,
                           ),
                           child: Text(
-                            widget.notificationCount > 99
+                            _unreadNotificationCount > 99
                                 ? '99+'
-                                : widget.notificationCount.toString(),
+                                : _unreadNotificationCount.toString(),
                             style: GoogleFonts.poppins(
                               fontSize: 10,
                               color: Colors.white,

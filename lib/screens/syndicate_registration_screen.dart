@@ -43,7 +43,7 @@ class _SyndicateRegistrationScreenState
   String? _selectedMaritalStatus;
 
   // Children list
-  List<Child> _children = [];
+  final List<Child> _children = [];
 
   // Validation errors
   Map<String, bool> _hasError = {};

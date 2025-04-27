@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:mea_mobile/services/notification_service.dart';
+import 'package:mea_mobile/models/notification_model.dart';
+import 'package:intl/intl.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class AnnouncementsScreen extends StatelessWidget {
   const AnnouncementsScreen({super.key});
@@ -30,9 +34,74 @@ class AnnouncementsScreen extends StatelessWidget {
   }
 }
 
-class AnnouncementsContent extends StatelessWidget {
+class AnnouncementsContent extends StatefulWidget {
   const AnnouncementsContent({super.key});
 
+  @override
+  State<AnnouncementsContent> createState() => _AnnouncementsContentState();
+}
+
+class _AnnouncementsContentState extends State<AnnouncementsContent> with WidgetsBindingObserver {
+  late List<NotificationModel> _notifications;
+  final NotificationService _notificationService = NotificationService();
+  StreamSubscription? _notificationSubscription;
+  
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadNotifications();
+    
+    // Listen for new notifications
+    _notificationSubscription = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('AnnouncementsScreen received foreground message: ${message.notification?.title}');
+      
+      // Wait a moment for the notification to be saved to Hive
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          setState(() {
+            print('AnnouncementsScreen refreshing notifications list after new message');
+            _loadNotifications();
+          });
+        }
+      });
+    });
+  }
+  
+  void _loadNotifications() {
+    print('AnnouncementsScreen: Loading notifications from service');
+    
+    // Reset notification count when viewing this screen
+    _notificationService.resetNotificationCount();
+    
+    // Get notifications from Hive
+    _notifications = _notificationService.getNotifications();
+    
+    print('AnnouncementsScreen: Loaded ${_notifications.length} notifications');
+  }
+  
+  @override
+  void dispose() {
+    print('AnnouncementsScreen: Disposing and marking all notifications as read');
+    
+    // Mark all notifications as read when leaving the screen
+    _notificationService.markAllAsRead();
+    
+    WidgetsBinding.instance.removeObserver(this);
+    _notificationSubscription?.cancel();
+    super.dispose();
+  }
+  
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh notifications when app is resumed
+      setState(() {
+        _loadNotifications();
+      });
+    }
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -50,50 +119,127 @@ class AnnouncementsContent extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 0),
-              itemCount: 5, // static list of 5 for now
-              itemBuilder:
-                  (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            color: Color(0xFF000000),
-                            width: 1,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(right: 16),
-                            child: Icon(
-                              Icons.campaign,
-                              color: AppTheme.meaRed,
-                              size: 32,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'We have listed a new restaurant with a 20% discount',
-                              style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+            child: _notifications.isEmpty
+                ? _buildEmptyState()
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 0),
+                    itemCount: _notifications.length,
+                    itemBuilder: (context, index) {
+                      final notification = _notifications[index];
+                      return _buildNotificationItem(notification);
+                    },
                   ),
-            ),
           ),
           const SizedBox(height: 140),
         ],
+      ),
+    );
+  }
+  
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.notifications_off_outlined,
+            size: 64,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No notifications yet',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'You will see notifications here when they arrive',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.grey[500],
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildNotificationItem(NotificationModel notification) {
+    return GestureDetector(
+      onTap: () {
+        // Commented out individual notification marking as per requirement
+        // We now mark all as read when leaving the screen instead
+        /*
+        setState(() {
+          if (!notification.isRead) {
+            notification.isRead = true;
+            notification.save();
+          }
+        });
+        */
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: Color(0xFF000000),
+                width: 1,
+              ),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(right: 16, top: 2),
+                child: Icon(
+                  Icons.campaign,
+                  color: notification.isRead ? Colors.grey : AppTheme.meaRed,
+                  size: 24,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      notification.title,
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: notification.isRead ? FontWeight.normal : FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      notification.body,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      DateFormat('MMM d, yyyy • h:mm a').format(notification.receivedAt),
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.black45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
