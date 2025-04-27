@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -217,7 +218,9 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                         height: 26,
                       ),
                       onPressed: () {
-                        // Handle notification tap
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (context) => const AnnouncementsScreen()),
+                        );
                       },
                     ),
                     if (widget.notificationCount > 0)
