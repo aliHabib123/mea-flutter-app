@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "457394411172",
+    "project_id": "mea-crew",
+    "storage_bucket": "mea-crew.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:457394411172:android:398a7141565879a78af831",
+        "android_client_info": {
+          "package_name": "com.meaapp.testflight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGw1mr2HyMu734y4fBreKM-4kUIyEEbZc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

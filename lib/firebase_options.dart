@@ -14,10 +14,7 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can create these using the Firebase console.',
-        );
+        return android;
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
@@ -41,6 +38,14 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyDGw1mr2HyMu734y4fBreKM-4kUIyEEbZc',
+    appId: '1:457394411172:android:398a7141565879a78af831',
+    messagingSenderId: '457394411172',
+    projectId: 'mea-crew',
+    storageBucket: 'mea-crew.firebasestorage.app',
+  );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCumEfkpWY5S02ouWRP-U56g6DFpK_pMFg',
