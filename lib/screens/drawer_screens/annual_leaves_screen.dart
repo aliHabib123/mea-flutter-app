@@ -303,12 +303,17 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
         const SizedBox(height: 16),
         const SizedBox(height: 16),
         Expanded(
-          child: _isLoading
-              ? ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-                  itemCount: 5 + 2, // 5 shimmer + 2 summary
-                  itemBuilder: (context, idx) {
-                    if (idx < 5) {
+          child:
+              _isLoading
+                  ? ListView.builder(
+                    padding: const EdgeInsets.only(
+                      top: 16,
+                      bottom: 16,
+                      left: 16,
+                      right: 16,
+                    ),
+                    itemCount: 3, // 3 shimmer only
+                    itemBuilder: (context, idx) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: AnimatedContainer(
@@ -322,78 +327,62 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                           width: double.infinity,
                         ),
                       );
-                    } else if (idx == 5) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Center(
-                          child: Text(
-                            'Holidays Taken: ${(_holidaysTaken != null && _holidaysTaken!.isNotEmpty) ? _holidaysTaken : '0 DAYS'}',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.meaGreen,
-                              fontSize: 16,
+                    },
+                  )
+                  : ListView.builder(
+                    padding: const EdgeInsets.only(
+                      top: 16,
+                      bottom: 150,
+                      left: 16,
+                      right: 16,
+                    ),
+                    itemCount: _leaves.length + 2, // holidays + 2 summary
+                    itemBuilder: (context, idx) {
+                      if (idx < _leaves.length) {
+                        final leave = _leaves[idx];
+                        final start = DateTime.parse(leave['start_date']);
+                        final end = DateTime.parse(leave['end_date']);
+                        final days = leave['number_of_days'] ?? 0;
+                        return _buildHolidayRow(
+                          context,
+                          idx + 1,
+                          start,
+                          end,
+                          days,
+                        );
+                      } else if (idx == _leaves.length) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 20, bottom: 16.0),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Holidays Taken: ${(_holidaysTaken != null && _holidaysTaken!.isNotEmpty) ? _holidaysTaken : '0 DAYS'}',
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.normal,
+                                color: AppTheme.meaGreen,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    } else {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: Center(
-                          child: Text(
-                            'Remaining: ${(_remainingDays != null && _remainingDays!.isNotEmpty) ? _remainingDays : '0 DAYS'}',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.meaGreen,
-                              fontSize: 16,
+                        );
+                      } else {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Remaining: ${(_remainingDays != null && _remainingDays!.isNotEmpty) ? _remainingDays : '0 DAYS'}',
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.normal,
+                                color: AppTheme.meaGreen,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }
-                  },
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-                  itemCount: _leaves.length + 2, // holidays + 2 summary
-                  itemBuilder: (context, idx) {
-                    if (idx < _leaves.length) {
-                      final leave = _leaves[idx];
-                      final start = DateTime.parse(leave['start_date']);
-                      final end = DateTime.parse(leave['end_date']);
-                      final days = leave['number_of_days'] ?? 0;
-                      return _buildHolidayRow(context, idx + 1, start, end, days);
-                    } else if (idx == _leaves.length) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Center(
-                          child: Text(
-                            'Holidays Taken: ${(_holidaysTaken != null && _holidaysTaken!.isNotEmpty) ? _holidaysTaken : '0 DAYS'}',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.meaGreen,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      );
-                    } else {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: Center(
-                          child: Text(
-                            'Remaining: ${(_remainingDays != null && _remainingDays!.isNotEmpty) ? _remainingDays : '0 DAYS'}',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.meaGreen,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
+                        );
+                      }
+                    },
+                  ),
         ),
       ],
     );
