@@ -22,7 +22,7 @@ class AnnualLeavesScreen extends StatelessWidget {
       title: 'ANNUAL LEAVES',
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
-      child: getContent(),
+      child: _AnnualLeavesContent(),
     );
   }
 }
@@ -33,6 +33,53 @@ class _AnnualLeavesContent extends StatefulWidget {
 }
 
 class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
+  List<Map<String, dynamic>> _leaves = [];
+  bool _isLoading = true;
+  String? _holidaysTaken;
+  String? _remainingDays;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchAnnualLeaves();
+  }
+
+  Future<void> _fetchAnnualLeaves() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final apiKey = ApiConstants.apiKey;
+      final jwtToken = await AuthService().getToken();
+      if (jwtToken == null) return;
+      final service = AnnualLeavesService(apiKey: apiKey, jwtToken: jwtToken);
+      final response = await service.getAnnualLeaves();
+      if (response['success'] == true && response['data'] != null) {
+        if (!mounted) return;
+        setState(() {
+          _leaves = List<Map<String, dynamic>>.from(response['data']['leaves']);
+          _holidaysTaken = response['data']['holidays_taken'];
+          _remainingDays = response['data']['remaining_days'];
+          _isLoading = false;
+        });
+        debugPrint(
+          'Fetched: holidaysTaken=$_holidaysTaken, remainingDays=$_remainingDays',
+        );
+      } else {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   Widget _buildHolidayRow(
     BuildContext context,
     int index,
@@ -164,43 +211,72 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                       ),
                       const SizedBox(height: 12),
                       ElevatedButton(
-                        onPressed: _selectedRange == null ? null : () async {
-                          final startDate = _selectedRange!.start;
-                          final endDate = _selectedRange!.end;
-                          final notes = null; // Optionally add notes field
-                          showSuccessFlushbar(context, 'Submitting leave request...');
-                          try {
-                            final apiKey = ApiConstants.apiKey;
-                            final jwtToken = await AuthService().getToken();
-                            if (jwtToken == null) {
-                              showErrorFlushbar(context, 'You must be logged in.');
-                              return;
-                            }
-                            final service = AnnualLeavesService(
-                              apiKey: apiKey,
-                              jwtToken: jwtToken,
-                            );
-                            final response = await service.submitAnnualLeave(
-                              startDate: startDate.toIso8601String().split('T')[0],
-                              endDate: endDate.toIso8601String().split('T')[0],
-                              notes: notes,
-                            );
-                            if (response['success'] == true) {
-                              showSuccessFlushbar(context, 'Leave request submitted!');
-                              setState(() {
-                                _selectedRange = null;
-                              });
-                            } else if (response['errors'] != null) {
-                              final errors = response['errors'] as Map<String, dynamic>;
-                              final errorMsg = errors.values.map((e) => (e as List).join(', ')).join('\n');
-                              showErrorFlushbar(context, errorMsg);
-                            } else {
-                              showErrorFlushbar(context, 'Failed to submit leave request.');
-                            }
-                          } catch (e) {
-                            showErrorFlushbar(context, 'Error: $e');
-                          }
-                        },
+                        onPressed:
+                            _selectedRange == null
+                                ? null
+                                : () async {
+                                  final startDate = _selectedRange!.start;
+                                  final endDate = _selectedRange!.end;
+                                  final notes =
+                                      null; // Optionally add notes field
+                                  showSuccessFlushbar(
+                                    context,
+                                    'Submitting leave request...',
+                                  );
+                                  try {
+                                    final apiKey = ApiConstants.apiKey;
+                                    final jwtToken =
+                                        await AuthService().getToken();
+                                    if (jwtToken == null) {
+                                      showErrorFlushbar(
+                                        context,
+                                        'You must be logged in.',
+                                      );
+                                      return;
+                                    }
+                                    final service = AnnualLeavesService(
+                                      apiKey: apiKey,
+                                      jwtToken: jwtToken,
+                                    );
+                                    final response = await service
+                                        .submitAnnualLeave(
+                                          startDate:
+                                              startDate.toIso8601String().split(
+                                                'T',
+                                              )[0],
+                                          endDate:
+                                              endDate.toIso8601String().split(
+                                                'T',
+                                              )[0],
+                                          notes: notes,
+                                        );
+                                    if (response['success'] == true) {
+                                      showSuccessFlushbar(
+                                        context,
+                                        'Leave request submitted!',
+                                      );
+                                      setState(() {
+                                        _selectedRange = null;
+                                      });
+                                      await _fetchAnnualLeaves();
+                                    } else if (response['errors'] != null) {
+                                      final errors =
+                                          response['errors']
+                                              as Map<String, dynamic>;
+                                      final errorMsg = errors.values
+                                          .map((e) => (e as List).join(', '))
+                                          .join('\n');
+                                      showErrorFlushbar(context, errorMsg);
+                                    } else {
+                                      showErrorFlushbar(
+                                        context,
+                                        'Failed to submit leave request.',
+                                      );
+                                    }
+                                  } catch (e) {
+                                    showErrorFlushbar(context, 'Error: $e');
+                                  }
+                                },
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
@@ -227,32 +303,97 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
         const SizedBox(height: 16),
         const SizedBox(height: 16),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            children: [
-              _buildHolidayRow(
-                context,
-                1,
-                DateTime(2025, 4, 28),
-                DateTime(2025, 4, 30),
-                2,
-              ),
-              _buildHolidayRow(
-                context,
-                2,
-                DateTime(2025, 5, 10),
-                DateTime(2025, 5, 15),
-                5,
-              ),
-              _buildHolidayRow(
-                context,
-                3,
-                DateTime(2025, 6, 1),
-                DateTime(2025, 6, 3),
-                2,
-              ),
-            ],
-          ),
+          child: _isLoading
+              ? ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                  itemCount: 5 + 2, // 5 shimmer + 2 summary
+                  itemBuilder: (context, idx) {
+                    if (idx < 5) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 800),
+                          curve: Curves.easeInOut,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          height: 56,
+                          width: double.infinity,
+                        ),
+                      );
+                    } else if (idx == 5) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Center(
+                          child: Text(
+                            'Holidays Taken: ${(_holidaysTaken != null && _holidaysTaken!.isNotEmpty) ? _holidaysTaken : '0 DAYS'}',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.meaGreen,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    } else {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Center(
+                          child: Text(
+                            'Remaining: ${(_remainingDays != null && _remainingDays!.isNotEmpty) ? _remainingDays : '0 DAYS'}',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.meaGreen,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                  itemCount: _leaves.length + 2, // holidays + 2 summary
+                  itemBuilder: (context, idx) {
+                    if (idx < _leaves.length) {
+                      final leave = _leaves[idx];
+                      final start = DateTime.parse(leave['start_date']);
+                      final end = DateTime.parse(leave['end_date']);
+                      final days = leave['number_of_days'] ?? 0;
+                      return _buildHolidayRow(context, idx + 1, start, end, days);
+                    } else if (idx == _leaves.length) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Center(
+                          child: Text(
+                            'Holidays Taken: ${(_holidaysTaken != null && _holidaysTaken!.isNotEmpty) ? _holidaysTaken : '0 DAYS'}',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.meaGreen,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    } else {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Center(
+                          child: Text(
+                            'Remaining: ${(_remainingDays != null && _remainingDays!.isNotEmpty) ? _remainingDays : '0 DAYS'}',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.meaGreen,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
         ),
       ],
     );

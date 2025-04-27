@@ -8,6 +8,11 @@ class AnnualLeavesService {
     _apiService.setAuthToken(jwtToken);
   }
 
+  Future<Map<String, dynamic>> getAnnualLeaves() async {
+    final response = await _apiService.get('/api/annual-leaves');
+    return response as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> submitAnnualLeave({
     required String startDate,
     required String endDate,
