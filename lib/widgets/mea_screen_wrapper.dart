@@ -118,7 +118,10 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
                   child: AnimatedIcon(
                     icon: AnimatedIcons.menu_close,
                     progress: _animationController,
-                    color: AppTheme.meaRed,
+                    color:
+                        widget.useSecondaryTheme
+                            ? Colors.white
+                            : AppTheme.meaRed,
                     size: 40, // Consistent large icon size for all screens
                   ),
                 ),

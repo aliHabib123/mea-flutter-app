@@ -166,7 +166,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                 : Container(
                   alignment: Alignment.center,
                   child: IconButton(
-                    icon: const Icon(Icons.menu, size: 28),
+                    icon: const Icon(Icons.menu, size: 32),
                     onPressed: widget.onMenuTap,
                     color:
                         widget.useSecondaryTheme
