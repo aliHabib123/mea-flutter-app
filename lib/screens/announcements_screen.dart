@@ -81,7 +81,7 @@ class AnnouncementsContent extends StatelessWidget {
                             child: Text(
                               'We have listed a new restaurant with a 20% discount',
                               style: GoogleFonts.poppins(
-                                fontSize: 14,
+                                fontSize: 15,
                                 color: Colors.black87,
                               ),
                             ),
