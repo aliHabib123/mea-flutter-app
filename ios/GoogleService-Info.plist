@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.meaapp.testflight</string>
+	<string>com.mea.crewapp</string>
 	<key>PROJECT_ID</key>
 	<string>mea-crew</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:457394411172:ios:4ef325d75d673deb8af831</string>
+	<string>1:457394411172:ios:b40d2e1387fc5df08af831</string>
 </dict>
 </plist>

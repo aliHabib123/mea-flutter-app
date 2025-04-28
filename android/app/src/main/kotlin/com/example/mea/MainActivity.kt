@@ -1,4 +1,4 @@
-package com.meaapp.testflight
+package com.mea.crewapp
 
 import io.flutter.embedding.android.FlutterActivity
 

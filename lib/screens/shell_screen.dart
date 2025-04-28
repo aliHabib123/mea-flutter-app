@@ -404,10 +404,7 @@ class _ShellScreenState extends State<ShellScreen>
                     size: 40, // Consistent large icon size for all screens
                   ),
                 ),
-                onSearch: (query) {
-                  // Handle search
-                  debugPrint('Search query: $query');
-                },
+                // Removed custom onSearch handler to use default search navigation
               ),
 
               // Main content

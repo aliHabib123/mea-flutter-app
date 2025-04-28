@@ -180,12 +180,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
                     size: 40,
                   ),
                 ),
-                onSearch: (query) {
-                  // Handle search
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Searching for: $query')),
-                  );
-                },
+                // Removed custom onSearch handler to use default search navigation
               ),
 
               // Content area
