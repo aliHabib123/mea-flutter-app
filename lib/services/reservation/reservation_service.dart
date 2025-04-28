@@ -26,25 +26,19 @@ class ReservationService {
   
   /// Fetches user's reservations
   /// 
-  /// This will be implemented when the API is provided
+  /// Returns a list of all reservations made by the authenticated user
   Future<List<dynamic>> getUserReservations() async {
     try {
-      // This is a placeholder until the API endpoint is provided
-      // Will be replaced with actual API call:
-      // final response = await _apiService.get('/api/user/reservations');
+      final response = await _apiService.get('/api/reservations/my');
       
-      // For now, return an empty list
-      return [];
+      developer.log('User reservations response: $response');
       
-      // When API is available, uncomment this code:
-      /*
       if (response['success'] == true && response['data'] != null) {
         final List<dynamic> reservationsJson = response['data'];
         return reservationsJson;
       } else {
         throw Exception('Failed to load user reservations: ${response['message'] ?? 'Unknown error'}');
       }
-      */
     } catch (e) {
       developer.log('Error fetching user reservations: $e');
       rethrow;

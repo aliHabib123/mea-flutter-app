@@ -48,18 +48,8 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
       // Use the reservation service to fetch user reservations
       _reservationsFuture = _reservationService.getUserReservations().then((data) {
         // Convert the dynamic data to UserReservationModel objects
-        // This will be updated when the API is provided
         return data.map<UserReservationModel>((json) {
-          // For now, return an empty list since we don't have the API yet
-          return UserReservationModel(
-            id: 0,
-            title: '',
-            reservationDate: DateTime.now(),
-            tableName: '',
-            numberOfGuests: 0,
-            guestNames: [],
-            status: '',
-          );
+          return UserReservationModel.fromJson(json);
         }).toList();
       });
     });
@@ -413,38 +403,61 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
   }
 }
 
-// Temporary model for user reservations until API is provided
 class UserReservationModel {
   final int id;
-  final String title;
-  final DateTime reservationDate;
-  final String tableName;
+  final String name;
+  final String? email;
+  final String? phone;
   final int numberOfGuests;
   final List<String> guestNames;
-  final String? seatmapImageUrl;
+  final DateTime reservationDate;
+  final String? specialRequests;
   final String status;
+  final DateTime createdAt;
+  final String tableName;
+  final int tableId;
+  final int tableCapacity;
+  final String title;
+  final String? description;
+  final String? seatmapImageUrl;
 
   UserReservationModel({
     required this.id,
-    required this.title,
-    required this.reservationDate,
-    required this.tableName,
+    required this.name,
+    this.email,
+    this.phone,
     required this.numberOfGuests,
     required this.guestNames,
-    this.seatmapImageUrl,
+    required this.reservationDate,
+    this.specialRequests,
     required this.status,
+    required this.createdAt,
+    required this.tableName,
+    required this.tableId,
+    required this.tableCapacity,
+    required this.title,
+    this.description,
+    this.seatmapImageUrl,
   });
 
   factory UserReservationModel.fromJson(Map<String, dynamic> json) {
     return UserReservationModel(
       id: json['id'],
-      title: json['title'],
-      reservationDate: DateTime.parse(json['reservation_date']),
-      tableName: json['table']['name'],
-      numberOfGuests: json['number_of_guests'],
+      name: json['name'] ?? 'Unknown',
+      email: json['email'],
+      phone: json['phone'],
+      numberOfGuests: json['number_of_guests'] ?? 0,
       guestNames: List<String>.from(json['guests_names'] ?? []),
-      seatmapImageUrl: json['seatmap_image_url'],
-      status: json['status'],
+      reservationDate: DateTime.parse(json['reservation_date']),
+      specialRequests: json['special_requests'],
+      status: json['status'] ?? 'unknown',
+      createdAt: DateTime.parse(json['created_at']),
+      tableName: json['table']?['name'] ?? 'Unknown Table',
+      tableId: json['table']?['id'] ?? 0,
+      tableCapacity: json['table']?['capacity'] ?? 0,
+      title: json['reservation']?['title'] ?? 'Reservation',
+      description: json['reservation']?['description'],
+      seatmapImageUrl: json['reservation']?['seatmap_image_url'],
     );
   }
 }
