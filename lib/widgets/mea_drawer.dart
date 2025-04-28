@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/screens/shell_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,7 +32,60 @@ class MEADrawer extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 0.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Banner at the top
+              SizedBox(
+                width: double.infinity,
+                height: 170,
+                child: Image.asset(
+                  'assets/images/banner-test.webp',
+                  fit: BoxFit.cover,
+                ),
+              ),
+
+              // Microphone button for announcements
+              Padding(
+                padding: const EdgeInsets.only(top: 20.0),
+                child: Center(
+                  child: ElevatedButton.icon(
+                    icon: const Icon(
+                      Icons.campaign,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    label: Text(
+                      'ANNOUNCEMENTS',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaRed,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0,
+                        vertical: 12.0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pop(); // Close the drawer
+
+                      // Navigate to the announcements screen
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AnnouncementsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
               // Drawer menu items
               ..._buildMenuItems(context),
 
@@ -164,7 +218,7 @@ class MEADrawer extends StatelessWidget {
     final List<Widget> rows = [];
 
     // Add a small padding at the top
-    rows.add(const SizedBox(height: 12));
+    // rows.add(const SizedBox(height: 12));
 
     // Create rows with 3 items each
     for (int i = 0; i < rowCount; i++) {

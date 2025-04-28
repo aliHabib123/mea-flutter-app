@@ -41,57 +41,64 @@ class AnnouncementsContent extends StatefulWidget {
   State<AnnouncementsContent> createState() => _AnnouncementsContentState();
 }
 
-class _AnnouncementsContentState extends State<AnnouncementsContent> with WidgetsBindingObserver {
+class _AnnouncementsContentState extends State<AnnouncementsContent>
+    with WidgetsBindingObserver {
   late List<NotificationModel> _notifications;
   final NotificationService _notificationService = NotificationService();
   StreamSubscription? _notificationSubscription;
-  
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadNotifications();
-    
+
     // Listen for new notifications
-    _notificationSubscription = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('AnnouncementsScreen received foreground message: ${message.notification?.title}');
-      
+    _notificationSubscription = FirebaseMessaging.onMessage.listen((
+      RemoteMessage message,
+    ) {
+      print(
+        'AnnouncementsScreen received foreground message: ${message.notification?.title}',
+      );
+
       // Wait a moment for the notification to be saved to Hive
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
           setState(() {
-            print('AnnouncementsScreen refreshing notifications list after new message');
+            //print('AnnouncementsScreen refreshing notifications list after new message');
             _loadNotifications();
           });
         }
       });
     });
   }
-  
+
   void _loadNotifications() {
-    print('AnnouncementsScreen: Loading notifications from service');
-    
+    //print('AnnouncementsScreen: Loading notifications from service');
+
     // Reset notification count when viewing this screen
     _notificationService.resetNotificationCount();
-    
+
     // Get notifications from Hive
     _notifications = _notificationService.getNotifications();
-    
-    print('AnnouncementsScreen: Loaded ${_notifications.length} notifications');
+
+    //print('AnnouncementsScreen: Loaded ${_notifications.length} notifications');
   }
-  
+
   @override
   void dispose() {
-    print('AnnouncementsScreen: Disposing and marking all notifications as read');
-    
+    // print(
+    //   'AnnouncementsScreen: Disposing and marking all notifications as read',
+    // );
+
     // Mark all notifications as read when leaving the screen
     _notificationService.markAllAsRead();
-    
+
     WidgetsBinding.instance.removeObserver(this);
     _notificationSubscription?.cancel();
     super.dispose();
   }
-  
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -101,7 +108,7 @@ class _AnnouncementsContentState extends State<AnnouncementsContent> with Widget
       });
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -117,25 +124,26 @@ class _AnnouncementsContentState extends State<AnnouncementsContent> with Widget
               fit: BoxFit.cover,
             ),
           ),
-          const SizedBox(height: 24),
+          // const SizedBox(height: 24),
           Expanded(
-            child: _notifications.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 0),
-                    itemCount: _notifications.length,
-                    itemBuilder: (context, index) {
-                      final notification = _notifications[index];
-                      return _buildNotificationItem(notification);
-                    },
-                  ),
+            child:
+                _notifications.isEmpty
+                    ? _buildEmptyState()
+                    : ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 0),
+                      itemCount: _notifications.length,
+                      itemBuilder: (context, index) {
+                        final notification = _notifications[index];
+                        return _buildNotificationItem(notification);
+                      },
+                    ),
           ),
           const SizedBox(height: 140),
         ],
       ),
     );
   }
-  
+
   Widget _buildEmptyState() {
     return Center(
       child: Column(
@@ -158,17 +166,14 @@ class _AnnouncementsContentState extends State<AnnouncementsContent> with Widget
           const SizedBox(height: 8),
           Text(
             'You will see notifications here when they arrive',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.grey[500],
-            ),
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[500]),
             textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
-  
+
   Widget _buildNotificationItem(NotificationModel notification) {
     return GestureDetector(
       onTap: () {
@@ -189,36 +194,32 @@ class _AnnouncementsContentState extends State<AnnouncementsContent> with Widget
           padding: const EdgeInsets.symmetric(vertical: 18),
           decoration: const BoxDecoration(
             border: Border(
-              bottom: BorderSide(
-                color: Color(0xFF000000),
-                width: 1,
-              ),
+              bottom: BorderSide(color: Color(0xFF000000), width: 1),
             ),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 margin: const EdgeInsets.only(right: 16, top: 2),
-                child: Icon(
-                  Icons.campaign,
-                  color: notification.isRead ? Colors.grey : AppTheme.meaRed,
-                  size: 24,
-                ),
+                child: Icon(Icons.campaign, color: AppTheme.meaRed, size: 50),
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      notification.title,
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: notification.isRead ? FontWeight.normal : FontWeight.w600,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
+                    // Text(
+                    //   notification.title,
+                    //   style: GoogleFonts.poppins(
+                    //     fontSize: 13,
+                    //     fontWeight:
+                    //         notification.isRead
+                    //             ? FontWeight.bold
+                    //             : FontWeight.bold,
+                    //     color: Colors.black87,
+                    //   ),
+                    // ),
+                    // const SizedBox(height: 4),
                     Text(
                       notification.body,
                       style: GoogleFonts.poppins(
@@ -228,10 +229,13 @@ class _AnnouncementsContentState extends State<AnnouncementsContent> with Widget
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      DateFormat('MMM d, yyyy • h:mm a').format(notification.receivedAt),
+                      DateFormat(
+                        'MMM d, yyyy • h:mm a',
+                      ).format(notification.receivedAt),
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: Colors.black45,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
                       ),
                     ),
                   ],
