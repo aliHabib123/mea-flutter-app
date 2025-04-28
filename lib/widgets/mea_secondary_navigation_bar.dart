@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/screens/search_results_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 /// A secondary navigation bar that appears below the main top navigation bar.
@@ -78,9 +79,36 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
   }
 
   void _handleSearch(String value) {
+    // Don't search if query is empty or too short
+    if (value.trim().length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please enter at least 2 characters to search',
+            style: GoogleFonts.poppins(),
+          ),
+          backgroundColor: AppTheme.meaRed,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    
+    // Clear the search field
+    _searchController.clear();
+    
+    // If onSearch callback is provided, use it (for backward compatibility)
     if (widget.onSearch != null) {
       widget.onSearch!(value);
+      return;
     }
+    
+    // Otherwise, navigate to the search results screen
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SearchResultsScreen(searchQuery: value),
+      ),
+    );
   }
 
   @override
@@ -212,6 +240,7 @@ class _MEASecondaryNavigationBarState extends State<MEASecondaryNavigationBar> {
                 ),
                 textAlignVertical: TextAlignVertical.center,
                 style: GoogleFonts.poppins(fontSize: 14),
+                textInputAction: TextInputAction.search,
                 onSubmitted: _handleSearch,
               ),
             ),

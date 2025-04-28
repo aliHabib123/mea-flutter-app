@@ -49,5 +49,10 @@
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.meaapp.testflight.refresh</string>
+		<string>com.meaapp.testflight.processing</string>
+	</array>
 </dict>
 </plist>
