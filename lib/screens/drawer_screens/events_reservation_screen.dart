@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/reservation_model.dart';
 import 'package:mea_mobile/services/reservation/reservation_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/flushbar_utils.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:shimmer/shimmer.dart';
@@ -346,6 +347,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                   // ),
                   const SizedBox(height: 8),
                   _buildTablesList(event.tables),
+                  const SizedBox(height: 50),
                 ],
               ),
             ),
@@ -377,19 +379,266 @@ class EventReservationDetailScreen extends StatelessWidget {
       ),
       itemCount: tables.length,
       itemBuilder: (context, index) {
-        return Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Text(
-              tables[index].name,
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w500,
-                decoration: TextDecoration.underline,
-                fontSize: 14,
+        final table = tables[index];
+        return InkWell(
+          onTap: () => _showTableReservationDialog(context, table),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                table.name,
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                  decoration: TextDecoration.underline,
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
           ),
+        );
+      },
+    );
+  }
+
+  void _showTableReservationDialog(
+    BuildContext context,
+    ReservationTableModel table,
+  ) {
+    int? selectedSeats;
+    List<TextEditingController> guestControllers = [];
+    final ReservationService _reservationService = ReservationService();
+    bool _isSubmitting = false;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            // Create controllers for guest names based on selected seats
+            if (selectedSeats != null &&
+                guestControllers.length != selectedSeats) {
+              guestControllers = List.generate(
+                selectedSeats!,
+                (_) => TextEditingController(),
+              );
+            }
+
+            return Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(0),
+              ),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 24.0,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Dialog header with title and close button
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          table.name,
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          color: AppTheme.meaRed,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(context).pop(),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          iconSize: 40,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Dropdown for selecting number of seats
+                    DropdownButtonFormField<int>(
+                      decoration: InputDecoration(
+                        labelText: 'Number of seats',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(0),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                      ),
+                      value: selectedSeats,
+                      items:
+                          [1, 2].map((int value) {
+                            return DropdownMenuItem<int>(
+                              value: value,
+                              child: Text(
+                                value.toString(),
+                                style: GoogleFonts.poppins(fontSize: 16),
+                              ),
+                            );
+                          }).toList(),
+                      onChanged: (int? newValue) {
+                        setState(() {
+                          selectedSeats = newValue;
+                        });
+                      },
+                    ),
+
+                    // Guest name input fields
+                    if (selectedSeats != null) ...[
+                      const SizedBox(height: 24),
+                      ...List.generate(selectedSeats!, (index) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: TextField(
+                            controller: guestControllers[index],
+                            decoration: InputDecoration(
+                              labelText: 'Enter Guest Name ${index + 1}',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(0),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 20,
+                              ),
+                            ),
+                            style: GoogleFonts.poppins(fontSize: 16),
+                          ),
+                        );
+                      }),
+                    ],
+
+                    // Confirm button
+                    if (selectedSeats != null) ...[
+                      const SizedBox(height: 16),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaGreen,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 8,
+                            ),
+                            minimumSize: const Size(180, 50),
+                          ),
+                          onPressed:
+                              _isSubmitting
+                                  ? null
+                                  : () async {
+                                    // Check if all guest names are filled
+                                    bool allFilled = guestControllers.every(
+                                      (controller) =>
+                                          controller.text.trim().isNotEmpty,
+                                    );
+
+                                    if (allFilled) {
+                                      // Set submitting state
+                                      setState(() {
+                                        _isSubmitting = true;
+                                      });
+
+                                      try {
+                                        // Get current date and time in the required format
+                                        final now = DateTime.now();
+                                        final reservationDate =
+                                            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
+                                            '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00';
+
+                                        // Extract guest names from controllers
+                                        final guestNames =
+                                            guestControllers
+                                                .map(
+                                                  (controller) =>
+                                                      controller.text.trim(),
+                                                )
+                                                .toList();
+
+                                        // Submit reservation to API
+                                        final response =
+                                            await _reservationService
+                                                .submitTableReservation(
+                                                  reservationId: event.id,
+                                                  tableId: table.id,
+                                                  numberOfGuests:
+                                                      selectedSeats!,
+                                                  guestNames: guestNames,
+                                                  reservationDate:
+                                                      reservationDate,
+                                                );
+
+                                        // Close dialog
+                                        Navigator.of(context).pop();
+
+                                        // Check response and show appropriate message
+                                        if (response['success'] == true) {
+                                          showSuccessFlushbar(
+                                            context,
+                                            response['message'] ??
+                                                'Seats reserved successfully!',
+                                          );
+                                        } else {
+                                          showErrorFlushbar(
+                                            context,
+                                            response['message'] ??
+                                                'Failed to reserve seats',
+                                          );
+                                        }
+                                      } catch (e) {
+                                        // Close dialog
+                                        Navigator.of(context).pop();
+
+                                        // Show error message
+                                        showErrorFlushbar(
+                                          context,
+                                          'Error: ${e.toString()}',
+                                        );
+                                      }
+                                    } else {
+                                      // Show error for empty fields
+                                      showErrorFlushbar(
+                                        context,
+                                        'Please enter all guest names',
+                                      );
+                                    }
+                                  },
+                          child:
+                              _isSubmitting
+                                  ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                  : Text(
+                                    'Confirm seats selection',
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );

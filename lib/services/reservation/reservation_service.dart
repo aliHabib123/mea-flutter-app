@@ -23,4 +23,56 @@ class ReservationService {
       rethrow;
     }
   }
+
+  /// Submits a new table reservation
+  /// 
+  /// Parameters:
+  /// - reservationId: ID of the event reservation
+  /// - tableId: ID of the table being reserved
+  /// - numberOfGuests: Number of guests for the reservation
+  /// - guestNames: List of guest names
+  /// - reservationDate: Date and time of the reservation in format 'YYYY-MM-DD HH:MM:SS'
+  /// 
+  /// Returns a Map containing the response from the API
+  Future<Map<String, dynamic>> submitTableReservation({
+    required int reservationId,
+    required int tableId,
+    required int numberOfGuests,
+    required List<String> guestNames,
+    required String reservationDate,
+    String? name,
+    String? email,
+    String? phone,
+    String? specialRequests,
+  }) async {
+    try {
+      final Map<String, dynamic> requestBody = {
+        'reservation_id': reservationId,
+        'reservation_table_id': tableId,
+        'number_of_guests': numberOfGuests,
+        'guests_names': guestNames,
+        'reservation_date': reservationDate,
+      };
+
+      // Add optional fields if provided
+      if (name != null) requestBody['name'] = name;
+      if (email != null) requestBody['email'] = email;
+      if (phone != null) requestBody['phone'] = phone;
+      if (specialRequests != null) requestBody['special_requests'] = specialRequests;
+
+      developer.log('Submitting reservation: $requestBody');
+      
+      final response = await _apiService.post(
+        '/api/reservations/book',
+        data: requestBody,
+      );
+      
+      developer.log('Reservation response: $response');
+      
+      return response;
+    } catch (e) {
+      developer.log('Error submitting reservation: $e');
+      rethrow;
+    }
+  }
 }
