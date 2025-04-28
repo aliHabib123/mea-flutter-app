@@ -20,7 +20,14 @@ class MyReservationsScreen extends StatelessWidget {
     return MEAScreenWrapper(
       title: 'MY RESERVATIONS',
       selectedIndex: 0,
-      onBottomNavItemTapped: (index) {},
+      // onBottomNavItemTapped: (index) {},
+      onBottomNavItemTapped: (index) {
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialTabIndex': index},
+        );
+      },
       child: getContent(),
     );
   }
