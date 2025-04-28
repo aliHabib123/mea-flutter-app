@@ -128,7 +128,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize Firebase with options
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  } catch (e) {
+    // If Firebase is already initialized, this will catch the error
+    // This can happen if Firebase was already initialized by the native code
+    print('Firebase initialization error (may be already initialized): $e');
+  }
 
   // Set the background message handler
   try {
