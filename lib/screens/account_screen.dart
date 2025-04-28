@@ -82,7 +82,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildProfilePicture() {
-    final double size = 120.0;
+    final double size = 80.0;
 
     // First try to use local profile picture if available
     if (_localProfilePicturePath != null) {
@@ -157,21 +157,42 @@ class _AccountScreenState extends State<AccountScreen> {
           children: [
             const SizedBox(height: 24),
 
-            // Profile picture
-            _buildProfilePicture(),
-
-            const SizedBox(height: 16),
-
-            // User name
-            Text(
-              widget.user?.name ?? 'User',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-
-            // User email
-            Text(
-              widget.user?.email ?? 'No email',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            // Profile picture and user info in a row
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Profile picture (left column)
+                _buildProfilePicture(),
+                
+                const SizedBox(width: 16),
+                
+                // User info (right column)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // User name
+                      Text(
+                        widget.user?.name ?? 'User',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      
+                      const SizedBox(height: 4),
+                      
+                      // User email
+                      Text(
+                        widget.user?.email ?? 'No email',
+                        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 32),
