@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account/my_reservations_screen.dart';
+import 'package:mea_mobile/screens/account/my_sales_box_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
@@ -216,6 +217,20 @@ class _AccountScreenState extends State<AccountScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => const MyReservationsScreen(),
+                  ),
+                );
+              },
+            ),
+
+            _buildAccountOption(
+              icon: Icons.shopping_bag,
+              title: 'My Sales Box',
+              onTap: () {
+                // Navigate to my sales box screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MySalesBoxScreen(),
                   ),
                 );
               },

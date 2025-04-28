@@ -46,7 +46,9 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
   Future<void> _loadReservations() async {
     setState(() {
       // Use the reservation service to fetch user reservations
-      _reservationsFuture = _reservationService.getUserReservations().then((data) {
+      _reservationsFuture = _reservationService.getUserReservations().then((
+        data,
+      ) {
         // Convert the dynamic data to UserReservationModel objects
         return data.map<UserReservationModel>((json) {
           return UserReservationModel.fromJson(json);
@@ -117,9 +119,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
                       ),
                       child: Text(
                         'Try Again',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -133,11 +133,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.event_busy,
-                      color: Colors.grey,
-                      size: 64,
-                    ),
+                    const Icon(Icons.event_busy, color: Colors.grey, size: 64),
                     const SizedBox(height: 16),
                     Text(
                       'No Reservations Found',
@@ -205,9 +201,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
   Widget _buildReservationCard(UserReservationModel reservation) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -223,15 +217,16 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
               ),
             ),
             const SizedBox(height: 8),
-            
+
             // Reservation date
             Row(
               children: [
                 const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
                 const SizedBox(width: 8),
                 Text(
-                  DateFormat('EEEE, MMMM d, yyyy • h:mm a')
-                      .format(reservation.reservationDate),
+                  DateFormat(
+                    'EEEE, MMMM d, yyyy • h:mm a',
+                  ).format(reservation.reservationDate),
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     color: Colors.grey[700],
@@ -240,7 +235,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
               ],
             ),
             const SizedBox(height: 4),
-            
+
             // Table name
             Row(
               children: [
@@ -256,7 +251,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
               ],
             ),
             const SizedBox(height: 4),
-            
+
             // Number of guests
             Row(
               children: [
@@ -272,7 +267,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             // Guest names
             if (reservation.guestNames.isNotEmpty) ...[
               Text(
@@ -286,33 +281,38 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: reservation.guestNames.map((name) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      name,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  );
-                }).toList(),
+                children:
+                    reservation.guestNames.map((name) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          name,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      );
+                    }).toList(),
               ),
               const SizedBox(height: 12),
             ],
-            
+
             // Seatmap button
             if (reservation.seatmapImageUrl != null)
               InkWell(
-                onTap: () => _showSeatmapDialog(context, reservation.seatmapImageUrl!),
+                onTap:
+                    () => _showSeatmapDialog(
+                      context,
+                      reservation.seatmapImageUrl!,
+                    ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -328,11 +328,7 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.map,
-                        size: 16,
-                        color: AppTheme.meaBlue,
-                      ),
+                      const Icon(Icons.map, size: 16, color: AppTheme.meaBlue),
                       const SizedBox(width: 8),
                       Text(
                         'View Seatmap',
@@ -355,50 +351,51 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
   void _showSeatmapDialog(BuildContext context, String imageUrl) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Seatmap',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+      builder:
+          (context) => Dialog(
+            insetPadding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Seatmap',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(context).pop(),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.7,
+                    ),
+                    child: PhotoView(
+                      imageProvider: NetworkImage(imageUrl),
+                      minScale: PhotoViewComputedScale.contained,
+                      maxScale: PhotoViewComputedScale.covered * 2,
+                      backgroundDecoration: const BoxDecoration(
+                        color: Colors.transparent,
+                      ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: Container(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.7,
                 ),
-                child: PhotoView(
-                  imageProvider: NetworkImage(imageUrl),
-                  minScale: PhotoViewComputedScale.contained,
-                  maxScale: PhotoViewComputedScale.covered * 2,
-                  backgroundDecoration: const BoxDecoration(
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }
