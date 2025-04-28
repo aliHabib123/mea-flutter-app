@@ -46,6 +46,12 @@ class MySalesBoxContent extends StatefulWidget {
 class _MySalesBoxContentState extends State<MySalesBoxContent> {
   final SalesService _salesService = SalesService();
   late Future<List<SalesItemModel>> _salesItemsFuture;
+  
+  // Pagination variables
+  int _currentPage = 1;
+  final int _itemsPerPage = 10;
+  bool _hasMoreItems = true;
+  List<SalesItemModel> _salesItems = [];
 
   @override
   void initState() {
@@ -53,22 +59,51 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
     _loadSalesItems();
   }
 
-  Future<void> _loadSalesItems() async {
+  Future<void> _loadSalesItems({bool refresh = false}) async {
+    if (refresh) {
+      setState(() {
+        _currentPage = 1;
+        _hasMoreItems = true;
+        _salesItems = [];
+      });
+    }
+    
     setState(() {
-      // Use the sales service to fetch user sales items
-      _salesItemsFuture = _salesService.getUserSalesItems().then((data) {
+      // Use the sales service to fetch user sales items with pagination
+      _salesItemsFuture = _salesService.getUserSalesItems(
+        page: _currentPage,
+        perPage: _itemsPerPage,
+      ).then((data) {
         // Convert the dynamic data to SalesItemModel objects
-        return data.map<SalesItemModel>((json) {
+        final newItems = data.map<SalesItemModel>((json) {
           return SalesItemModel.fromJson(json);
         }).toList();
+        
+        // Check if we've reached the end of the list
+        if (newItems.length < _itemsPerPage) {
+          _hasMoreItems = false;
+        }
+        
+        // If refreshing, return just the new items, otherwise append them
+        if (refresh) {
+          return newItems;
+        } else {
+          _salesItems.addAll(newItems);
+          return _salesItems;
+        }
       });
     });
   }
 
   Future<void> _refreshSalesItems() async {
-    setState(() {
-      _loadSalesItems();
-    });
+    await _loadSalesItems(refresh: true);
+  }
+  
+  Future<void> _loadMoreItems() async {
+    if (_hasMoreItems) {
+      _currentPage++;
+      await _loadSalesItems();
+    }
   }
 
   void _showAddSalesItemDialog() {
@@ -285,13 +320,30 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
   }
 
   Widget _buildSalesItemsList(List<SalesItemModel> salesItems) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: salesItems.length,
-      itemBuilder: (context, index) {
-        final item = salesItems[index];
-        return _buildSalesItemCard(item);
+    return NotificationListener<ScrollNotification>(
+      onNotification: (ScrollNotification scrollInfo) {
+        if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
+          // User has scrolled to the end, load more items
+          _loadMoreItems();
+        }
+        return true;
       },
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: salesItems.length + (_hasMoreItems ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index < salesItems.length) {
+            final item = salesItems[index];
+            return _buildSalesItemCard(item);
+          } else {
+            // Show loading indicator at the bottom
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.0),
+              child: Center(child: CircularProgressIndicator(color: AppTheme.meaRed)),
+            );
+          }
+        },
+      ),
     );
   }
 
@@ -468,7 +520,11 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _contactPhoneController = TextEditingController();
+  final TextEditingController _contactEmailController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
   final List<File> _selectedImages = [];
+  int? _selectedCategoryId;
   bool _isSubmitting = false;
 
   @override
@@ -476,6 +532,9 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
     _titleController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
+    _contactPhoneController.dispose();
+    _contactEmailController.dispose();
+    _locationController.dispose();
     super.dispose();
   }
 
@@ -537,6 +596,16 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
         description: _descriptionController.text.trim(),
         price: price,
         images: _selectedImages,
+        contactPhone: _contactPhoneController.text.trim().isNotEmpty 
+            ? _contactPhoneController.text.trim() 
+            : null,
+        contactEmail: _contactEmailController.text.trim().isNotEmpty 
+            ? _contactEmailController.text.trim() 
+            : null,
+        location: _locationController.text.trim().isNotEmpty 
+            ? _locationController.text.trim() 
+            : null,
+        saleCategoryId: _selectedCategoryId,
       );
 
       if (mounted) {
@@ -559,7 +628,7 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -594,7 +663,7 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
                 decoration: InputDecoration(
                   labelText: 'Title',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -611,7 +680,7 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
                 decoration: InputDecoration(
                   labelText: 'Description',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -630,7 +699,7 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
                   labelText: 'Price',
                   prefixText: '\$ ',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -641,6 +710,59 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+              ),
+              const SizedBox(height: 16),
+              
+              // Contact Phone field
+              TextField(
+                controller: _contactPhoneController,
+                decoration: InputDecoration(
+                  labelText: 'Contact Phone (optional)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(0),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                ),
+                style: GoogleFonts.poppins(fontSize: 16),
+                keyboardType: TextInputType.phone,
+              ),
+              const SizedBox(height: 16),
+              
+              // Contact Email field
+              TextField(
+                controller: _contactEmailController,
+                decoration: InputDecoration(
+                  labelText: 'Contact Email (optional)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(0),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                ),
+                style: GoogleFonts.poppins(fontSize: 16),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+              
+              // Location field
+              TextField(
+                controller: _locationController,
+                decoration: InputDecoration(
+                  labelText: 'Location (optional)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(0),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                ),
+                style: GoogleFonts.poppins(fontSize: 16),
               ),
               const SizedBox(height: 24),
 
