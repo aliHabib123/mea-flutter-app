@@ -81,6 +81,7 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false, // Prevent keyboard from causing overflow
       extendBody:
           true, // Allow content to extend behind the bottom navigation bar
       appBar: MEATopNavigationBar(

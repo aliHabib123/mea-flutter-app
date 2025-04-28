@@ -4,7 +4,7 @@ import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/services/offers/offers_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mea_mobile/widgets/blue_info_banner.dart';
+
 import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:transparent_image/transparent_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -287,43 +287,7 @@ class _OffersScreenState extends State<OffersScreen> {
     );
   }
 
-  Widget _buildOffersList() {
-    // Calculate the total number of items: offers + loading indicator (if any) + loyalty banner
-    int totalItems =
-        _offers.length + (_isLoadingMore ? 1 : 0) + 1; // +1 for loyalty banner
 
-    return ListView.builder(
-      controller: _scrollController,
-      // Remove horizontal padding to allow edge-to-edge content
-      padding: const EdgeInsets.only(
-        top: 16.0,
-        bottom: 16.0,
-      ), // Keep vertical padding only
-      itemCount: totalItems,
-      itemBuilder: (context, index) {
-        // Show loading indicator if we're at the end of the offers and loading more
-        if (_isLoadingMore && index == _offers.length) {
-          return _buildLoadingIndicator();
-        }
-
-        // Show loyalty banner at the end of the list
-        if (index == totalItems - 1) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 16.0, bottom: 74.0),
-            child: BlueInfoBanner(type: BannerType.loyalty),
-          );
-        }
-
-        // Show offer card for all other indices
-        final offer = _offers[index];
-        // Add horizontal padding only to the offer cards
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: _buildOfferCard(offer),
-        );
-      },
-    );
-  }
 
   Widget _buildOfferCard(OfferModel offer) {
     return Container(
@@ -702,12 +666,7 @@ class _OffersScreenState extends State<OffersScreen> {
     );
   }
 
-  Widget _buildLoadingIndicator() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16.0),
-      child: Center(child: CircularProgressIndicator()),
-    );
-  }
+
 
   Color _hexToColor(String hexString) {
     final buffer = StringBuffer();

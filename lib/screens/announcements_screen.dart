@@ -57,9 +57,9 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
     _notificationSubscription = FirebaseMessaging.onMessage.listen((
       RemoteMessage message,
     ) {
-      print(
-        'AnnouncementsScreen received foreground message: ${message.notification?.title}',
-      );
+      //print(
+      //  'AnnouncementsScreen received foreground message: ${message.notification?.title}',
+      //);
 
       // Wait a moment for the notification to be saved to Hive
       Future.delayed(const Duration(milliseconds: 500), () {
@@ -111,6 +111,9 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
 
   @override
   Widget build(BuildContext context) {
+    // Get the bottom padding to account for the navigation bar
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 80; // 80px for bottom nav
+    
     return Container(
       color: const Color(0xFFEBEBEB),
       child: Column(
@@ -124,12 +127,18 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
               fit: BoxFit.cover,
             ),
           ),
-          // const SizedBox(height: 24),
+          // Expanded with a SingleChildScrollView to handle overflow
           Expanded(
-            child:
-                _notifications.isEmpty
-                    ? _buildEmptyState()
-                    : ListView.builder(
+            child: SingleChildScrollView(
+              // Add padding at the bottom to prevent content from being hidden behind keyboard
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: _notifications.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                      // Use shrinkWrap with a non-scrollable ListView inside a SingleChildScrollView
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(vertical: 0),
                       itemCount: _notifications.length,
                       itemBuilder: (context, index) {
@@ -137,8 +146,9 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
                         return _buildNotificationItem(notification);
                       },
                     ),
+            ),
           ),
-          const SizedBox(height: 140),
+          // Removed fixed height SizedBox that was causing overflow
         ],
       ),
     );

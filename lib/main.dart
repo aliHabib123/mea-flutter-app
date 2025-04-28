@@ -55,7 +55,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       title = message.data['title'] ?? 'New Notification';
       body = message.data['body'] ?? '';
       //print('Creating notification model from data payload');
-    } else if (!message.data.isEmpty) {
+    } else if (message.data.isNotEmpty) {
       // Use generic title with data
       title = 'New Message';
       body = 'You have received a new message';
@@ -100,25 +100,25 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class _AppLifecycleObserver extends WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    print('========== APP LIFECYCLE CHANGED: $state ==========');
+    //print('========== APP LIFECYCLE CHANGED: $state ==========');
 
     if (state == AppLifecycleState.resumed) {
       // App resumed from background, check for notifications
-      print(
-        'App resumed from background, checking for pending notifications...',
-      );
+      //print(
+      //  'App resumed from background, checking for pending notifications...',
+      //);
 
       // Create a small delay to ensure everything is initialized
       Future.delayed(const Duration(milliseconds: 500), () {
-        print('Executing delayed check for pending notifications');
+        //print('Executing delayed check for pending notifications');
         NotificationService().checkForPendingNotifications();
       });
     } else if (state == AppLifecycleState.paused) {
-      print('App paused (going to background)');
+      //print('App paused (going to background)');
     } else if (state == AppLifecycleState.inactive) {
-      print('App inactive (may be switching to another app)');
+      //print('App inactive (may be switching to another app)');
     } else if (state == AppLifecycleState.detached) {
-      print('App detached (may be terminated)');
+      //print('App detached (may be terminated)');
     }
   }
 }
@@ -132,11 +132,11 @@ void main() async {
 
   // Set the background message handler
   try {
-    print('Registering Firebase background message handler...');
+    //print('Registering Firebase background message handler...');
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    print('Successfully registered Firebase background message handler');
+    //print('Successfully registered Firebase background message handler');
   } catch (e) {
-    print('ERROR registering background message handler: $e');
+    //print('ERROR registering background message handler: $e');
   }
 
   // Request notification permissions
@@ -148,19 +148,17 @@ void main() async {
 
   // For iOS, we need a different approach to handle FCM token
   if (Platform.isIOS) {
-    print('iOS platform detected, implementing robust token handling');
+    //print('iOS platform detected, implementing robust token handling');
 
     // Request explicit notification permissions first
-    final notificationSettings = await FirebaseMessaging.instance
+    await FirebaseMessaging.instance
         .requestPermission(
           alert: true,
           badge: true,
           sound: true,
           provisional: false,
         );
-    print(
-      'User notification settings: ${notificationSettings.authorizationStatus}',
-    );
+    // Permission settings are not being used since debug prints are commented out
 
     // Set foreground notification presentation options
     // Setting alert to false prevents iOS system from showing notifications in foreground
@@ -173,53 +171,51 @@ void main() async {
         );
 
     // Print detailed iOS app information
-    print(
-      'iOS Bundle ID: ${Platform.isIOS ? await FirebaseMessaging.instance.getAPNSToken() : "Not iOS"}',
-    );
-    print(
-      'iOS App Group: ${Platform.isIOS ? "Check Xcode for App Group settings" : "Not iOS"}',
-    );
-    print(
-      'iOS Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
-    );
+    //print(
+    //  'iOS Bundle ID: ${Platform.isIOS ? await FirebaseMessaging.instance.getAPNSToken() : "Not iOS"}',
+    //);
+    //print(
+    //  'iOS App Group: ${Platform.isIOS ? "Check Xcode for App Group settings" : "Not iOS"}',
+    //);
+    //print(
+    //  'iOS Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
+    //);
 
     // Start a periodic timer to check for tokens
     int attempts = 0;
     Timer.periodic(const Duration(seconds: 5), (timer) async {
       attempts++;
-      print('Token check attempt: $attempts');
+      //print('Token check attempt: $attempts');
 
-      // Check notification settings
-      final settings =
-          await FirebaseMessaging.instance.getNotificationSettings();
-      print('Current notification settings: ${settings.authorizationStatus}');
+      // Notification settings check removed since it's not being used
+      // Previously checked with: await FirebaseMessaging.instance.getNotificationSettings()
 
       // Check APNS token
       try {
         final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-        print('APNS Token check: $apnsToken');
+        //print('APNS Token check: $apnsToken');
 
         if (apnsToken != null) {
           // If we have an APNS token, try to get the FCM token
           try {
             final fcmToken = await FirebaseMessaging.instance.getToken();
-            print('FCM Token obtained: $fcmToken');
+            //print('FCM Token obtained: $fcmToken');
             // Once we have both tokens, we can stop the timer
             if (fcmToken != null) {
               timer.cancel();
-              print('Token monitoring completed successfully');
+              //print('Token monitoring completed successfully');
             }
           } catch (e) {
-            print('Error getting FCM token: $e');
+            //print('Error getting FCM token: $e');
           }
         }
       } catch (e) {
-        print('Error checking APNS token: $e');
+        //print('Error checking APNS token: $e');
       }
 
       // Limit attempts to avoid infinite checking
       if (attempts >= 20) {
-        print('Reached maximum token check attempts. Stopping checks.');
+        //print('Reached maximum token check attempts. Stopping checks.');
         timer.cancel();
       }
     });
@@ -227,19 +223,20 @@ void main() async {
     // Set up a listener for token refresh
     FirebaseMessaging.instance.onTokenRefresh
         .listen((fcmToken) {
-          print('FCM Token refreshed: $fcmToken');
+          //print('FCM Token refreshed: $fcmToken');
           // Here you would typically send this token to your server
         })
         .onError((err) {
-          print('FCM token refresh error: $err');
+          //print('FCM token refresh error: $err');
         });
   } else {
     // For non-iOS platforms, we can get the token directly
     try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
-      print('FCM Token: $fcmToken');
+      // Get token but don't store it since we're not using it
+      await FirebaseMessaging.instance.getToken();
+      // FCM token retrieval successful but not used (print statements commented out)
     } catch (e) {
-      print('Error getting FCM token: $e');
+      // Error handling for token retrieval (print statement commented out)
     }
   }
 

@@ -407,7 +407,7 @@ class EventReservationDetailScreen extends StatelessWidget {
   ) {
     int? selectedSeats;
     List<TextEditingController> guestControllers = [];
-    final ReservationService _reservationService = ReservationService();
+    final ReservationService reservationService = ReservationService();
     bool _isSubmitting = false;
 
     showDialog(
@@ -567,7 +567,7 @@ class EventReservationDetailScreen extends StatelessWidget {
 
                                         // Submit reservation to API
                                         final response =
-                                            await _reservationService
+                                            await reservationService
                                                 .submitTableReservation(
                                                   reservationId: event.id,
                                                   tableId: table.id,

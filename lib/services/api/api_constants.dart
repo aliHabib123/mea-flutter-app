@@ -1,31 +1,9 @@
 /// Constants for API endpoints and configuration
 class ApiConstants {
-  // Base URL for API requests
-  // static const String baseUrl =
-  //     'https://0354-2001-8f8-193d-b53-6c36-f8b0-2dc4-483b.ngrok-free.app';
-  static const String baseUrl = 'https://mea.thirteencube.com';
-
-  // Uncomment and use this for more dynamic handling if needed
-  /*
-  static String get baseUrl {
-    // For physical devices (both iOS and Android)
-    if (Platform.isAndroid || Platform.isIOS) {
-      return 'http://192.168.1.2:8000'; // Your computer's IP address
-    }
-    
-    // For iOS simulator
-    if (Platform.isIOS) {
-      return 'http://127.0.0.1:8000';
-    }
-    // For Android emulator
-    else if (Platform.isAndroid) {
-      return 'http://10.0.2.2:8000';
-    }
-    
-    // Default fallback
-    return 'http://127.0.0.1:8000';
-  }
-  */
+  // Base URL for API requestsgit add
+  static const String baseUrl =
+      'https://0354-2001-8f8-193d-b53-6c36-f8b0-2dc4-483b.ngrok-free.app';
+  //static const String baseUrl = 'https://mea.thirteencube.com';
 
   // API Key
   static const String apiKey =
