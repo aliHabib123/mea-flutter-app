@@ -366,23 +366,24 @@ class AuthService {
       if (token == null) {
         throw Exception('Not authenticated');
       }
-      
+
       // Call the delete account endpoint
       final response = await _apiService.delete('/api/auth/delete-account');
-      
+
       // Clear local storage after successful deletion
       await _clearToken();
       await _clearUser();
-      
+
       return {
         'success': true,
-        'message': response['message'] ?? 'Your account has been permanently deleted'
+        'message':
+            response['message'] ?? 'Your account has been permanently deleted',
       };
     } catch (e) {
       debugPrint('Error deleting account: $e');
       return {
         'success': false,
-        'message': 'Failed to delete account. Please try again.'
+        'message': 'Failed to delete account. Please try again.',
       };
     }
   }
