@@ -33,16 +33,22 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
     try {
       final categories = await _servicesService.getServiceCategories();
-      setState(() {
-        _serviceCategories = categories;
-        _isLoading = false;
-      });
+      // Check if widget is still mounted before updating state
+      if (mounted) {
+        setState(() {
+          _serviceCategories = categories;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _hasError = true;
-        _errorMessage = 'Failed to load services. Please try again.';
-      });
+      // Check if widget is still mounted before updating state
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+          _errorMessage = 'Failed to load services. Please try again.';
+        });
+      }
     }
   }
 

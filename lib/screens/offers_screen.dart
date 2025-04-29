@@ -71,20 +71,26 @@ class _OffersScreenState extends State<OffersScreen> {
         categoryId: _activeCategoryId,
       );
 
-      setState(() {
-        _categories = categories;
-        _offers = offersPagination.offers;
-        _currentPage = offersPagination.currentPage;
-        _lastPage = offersPagination.lastPage;
-        _nextPageUrl = offersPagination.nextPageUrl;
-        _isLoading = false;
-      });
+      // Check if widget is still mounted before updating state
+      if (mounted) {
+        setState(() {
+          _categories = categories;
+          _offers = offersPagination.offers;
+          _currentPage = offersPagination.currentPage;
+          _lastPage = offersPagination.lastPage;
+          _nextPageUrl = offersPagination.nextPageUrl;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _hasError = true;
-        _errorMessage = e.toString();
-        _isLoading = false;
-      });
+      // Check if widget is still mounted before updating state
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _errorMessage = e.toString();
+          _isLoading = false;
+        });
+      }
     }
   }
 

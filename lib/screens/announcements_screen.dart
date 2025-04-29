@@ -112,8 +112,9 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
   @override
   Widget build(BuildContext context) {
     // Get the bottom padding to account for the navigation bar
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 80; // 80px for bottom nav
-    
+    final bottomPadding =
+        MediaQuery.of(context).padding.bottom + 80; // 80px for bottom nav
+
     return Container(
       color: const Color(0xFFEBEBEB),
       child: Column(
@@ -133,19 +134,20 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
               // Add padding at the bottom to prevent content from being hidden behind keyboard
               padding: EdgeInsets.only(bottom: bottomPadding),
               physics: const AlwaysScrollableScrollPhysics(),
-              child: _notifications.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                      // Use shrinkWrap with a non-scrollable ListView inside a SingleChildScrollView
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(vertical: 0),
-                      itemCount: _notifications.length,
-                      itemBuilder: (context, index) {
-                        final notification = _notifications[index];
-                        return _buildNotificationItem(notification);
-                      },
-                    ),
+              child:
+                  _notifications.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.builder(
+                        // Use shrinkWrap with a non-scrollable ListView inside a SingleChildScrollView
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 0),
+                        itemCount: _notifications.length,
+                        itemBuilder: (context, index) {
+                          final notification = _notifications[index];
+                          return _buildNotificationItem(notification);
+                        },
+                      ),
             ),
           ),
           // Removed fixed height SizedBox that was causing overflow

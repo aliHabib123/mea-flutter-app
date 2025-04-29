@@ -88,10 +88,7 @@ class _LoyaltyPointsContentState extends State<LoyaltyPointsContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const BlueInfoBanner(
-          type: BannerType.loyalty,
-          showButton: false,
-        ),
+        const BlueInfoBanner(type: BannerType.loyalty, showButton: false),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Column(

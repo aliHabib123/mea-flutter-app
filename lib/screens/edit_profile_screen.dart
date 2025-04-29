@@ -85,6 +85,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _loadUserProfile() async {
+    if (!mounted) return;
+    
     setState(() {
       _isLoading = true;
     });
@@ -93,6 +95,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // Get user profile from API
       final response = await _authService.getUserProfile();
 
+      // Check if widget is still mounted before calling setState
+      if (!mounted) return;
+      
       setState(() {
         _user = response;
 
@@ -117,18 +122,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
+      
       setState(() {
         _isLoading = false;
       });
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to load profile: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to load profile: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

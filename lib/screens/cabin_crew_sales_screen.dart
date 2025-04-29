@@ -89,11 +89,13 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
       _saleItemsFuture = Future.value(result);
     } catch (e) {
       developer.log('Error loading sale items: $e');
-      setState(() {
-        _isLoadingMore = false;
-        // Set a completed future with an error
-        _saleItemsFuture = Future.error(e);
-      });
+      if (mounted) {
+        setState(() {
+          _isLoadingMore = false;
+          // Set a completed future with an error
+          _saleItemsFuture = Future.error(e);
+        });
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading items: ${e.toString()}')),

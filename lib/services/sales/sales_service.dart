@@ -94,14 +94,14 @@ class SalesService {
         formData.fields.add(MapEntry('sale_category_id', saleCategoryId.toString()));
       }
       
-      // Add image files with the correct field name 'images'
+      // Add image files with the correct field name 'images[]' to ensure it's treated as an array
       for (int i = 0; i < images.length; i++) {
         final file = images[i];
         final fileName = file.path.split('/').last;
         
         formData.files.add(
           MapEntry(
-            'images',  // This matches the curl command
+            'images[]',  // Using array notation for the field name
             await MultipartFile.fromFile(
               file.path,
               filename: fileName,

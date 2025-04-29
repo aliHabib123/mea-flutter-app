@@ -26,8 +26,8 @@ class MutualScreen extends StatelessWidget {
       children: [
         MEAScreenWrapper(
           title: 'MUTUAL',
-          selectedIndex: 0,
-          onBottomNavItemTapped: (index) {},
+          // selectedIndex: 0,
+          // onBottomNavItemTapped: (index) {},
           child: getContent(),
         ),
         Align(

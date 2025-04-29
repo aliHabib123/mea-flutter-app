@@ -3,6 +3,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Centralized API service for handling all HTTP requests
 class ApiService {
@@ -31,6 +32,35 @@ class ApiService {
         LogInterceptor(requestBody: true, responseBody: true),
       );
     }
+    
+    // Add auth token interceptor to ensure token is always included
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          // Get token from SharedPreferences for each request
+          final prefs = await SharedPreferences.getInstance();
+          final token = prefs.getString('auth_token');
+          
+          // If token exists, add it to the request headers
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+            debugPrint('Added auth token to request: ${options.uri}');
+          } else {
+            debugPrint('No auth token available for request: ${options.uri}');
+          }
+          
+          return handler.next(options);
+        },
+        onError: (DioException error, handler) {
+          // Handle 401 errors (unauthorized)
+          if (error.response?.statusCode == 401) {
+            debugPrint('Received 401 unauthorized error: ${error.requestOptions.uri}');
+            // You could implement token refresh logic here if needed
+          }
+          return handler.next(error);
+        },
+      ),
+    );
   }
 
   /// Set auth token for authenticated requests
