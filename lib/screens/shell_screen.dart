@@ -363,7 +363,25 @@ class _ShellScreenState extends State<ShellScreen>
 
   @override
   Widget build(BuildContext context) {
-    final bool allowBackNavigation = _currentRoute != '/home';
+    final List<String> noBackNavigationRoutes = [
+      '/home',
+      '/mutual',
+      '/personal-schedule',
+      '/voting',
+      '/transport-complaint',
+      '/complaint',
+      '/insurance',
+      '/events-reservation',
+      '/media',
+      '/annual-leaves',
+      '/about-us',
+      '/contact-us',
+      '/loyalty-points',
+    ];
+
+    // Check if current route is in the list of routes that should not allow back
+    final bool allowBackNavigation =
+        !noBackNavigationRoutes.contains(_currentRoute);
     return PopScope(
       canPop: allowBackNavigation,
       child: Scaffold(
