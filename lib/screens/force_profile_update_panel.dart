@@ -74,63 +74,68 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     _signatureController.clear();
     await showDialog(
       context: context,
-      builder: (context) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'Draw Signature',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            Container(
-              height: 200,
-              color: Colors.grey[200],
-              child: Signature(
-                controller: _signatureController,
-                backgroundColor: Colors.grey[200]!,
-                width: double.infinity,
-                height: 200,
-              ),
-            ),
-            ButtonBar(
+      builder:
+          (context) => Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Cancel'),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    'Draw Signature',
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-                TextButton(
-                  onPressed: () async {
-                    if (_signatureController.isNotEmpty) {
-                      final signature = await _signatureController.toPngBytes();
-                      setState(() => _signatureImage = signature);
-                      Navigator.pop(context);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please draw your signature.'),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Text('Save'),
+                Container(
+                  height: 200,
+                  color: Colors.grey[200],
+                  child: Signature(
+                    controller: _signatureController,
+                    backgroundColor: Colors.grey[200]!,
+                    width: double.infinity,
+                    height: 200,
+                  ),
+                ),
+                ButtonBar(
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        if (_signatureController.isNotEmpty) {
+                          final signature =
+                              await _signatureController.toPngBytes();
+                          setState(() => _signatureImage = signature);
+                          Navigator.pop(context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please draw your signature.'),
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text('Save'),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
-  bool get _isSpecialTitle => _selectedUserType == 'cabin-crew' || _selectedUserType == 'supervisor' || _selectedUserType == 'ilm';
+  bool get _isSpecialTitle =>
+      _selectedUserType == 'cabin-crew' ||
+      _selectedUserType == 'supervisor' ||
+      _selectedUserType == 'ilm';
 
   Future<void> _submit() async {
     // Validate all fields and set error states
@@ -358,7 +363,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         children: [
                           ElevatedButton(
                             onPressed: _pickProfilePicture,
-                            child: Text(_profilePictureFile != null ? 'Change Picture' : 'Add Picture'),
+                            child: Text(
+                              _profilePictureFile != null
+                                  ? 'Change Picture'
+                                  : 'Add Picture',
+                            ),
                           ),
                           const SizedBox(width: 12),
                           if (_profilePictureFile != null)
@@ -370,16 +379,24 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                             CircleAvatar(
                               radius: 32,
                               backgroundColor: Colors.grey.shade300,
-                              child: const Icon(Icons.person, size: 32, color: Colors.white),
+                              child: const Icon(
+                                Icons.person,
+                                size: 32,
+                                color: Colors.white,
+                              ),
                             ),
                         ],
                       ),
-                      if (_isSpecialTitle && _hasError['profile_picture'] == true)
+                      if (_isSpecialTitle &&
+                          _hasError['profile_picture'] == true)
                         Padding(
                           padding: const EdgeInsets.only(top: 2, left: 4),
                           child: Text(
                             'Profile picture is required.',
-                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       Row(
@@ -387,13 +404,20 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         children: [
                           ElevatedButton(
                             onPressed: _pickSignature,
-                            child: Text(_signatureImage != null ? 'Change Signature' : 'Add Signature'),
+                            child: Text(
+                              _signatureImage != null
+                                  ? 'Change Signature'
+                                  : 'Add Signature',
+                            ),
                           ),
                           const SizedBox(width: 12),
                           if (_signatureImage != null)
                             Container(
                               decoration: BoxDecoration(
-                                border: Border.all(color: Colors.grey.shade400, width: 1),
+                                border: Border.all(
+                                  color: Colors.grey.shade400,
+                                  width: 1,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Image.memory(
@@ -410,7 +434,10 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                           padding: const EdgeInsets.only(top: 2, left: 4),
                           child: Text(
                             'Signature is required.',
-                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       const SizedBox(height: 50),
