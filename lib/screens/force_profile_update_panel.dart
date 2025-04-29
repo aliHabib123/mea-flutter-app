@@ -74,42 +74,59 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     _signatureController.clear();
     await showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Draw Signature'),
-            content: SizedBox(
-              width: 300,
-              height: 150,
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'Draw Signature',
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            Container(
+              height: 200,
+              color: Colors.grey[200],
               child: Signature(
                 controller: _signatureController,
                 backgroundColor: Colors.grey[200]!,
+                width: double.infinity,
+                height: 200,
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () async {
-                  if (_signatureController.isNotEmpty) {
-                    final signature = await _signatureController.toPngBytes();
-                    setState(() => _signatureImage = signature);
+            ButtonBar(
+              children: [
+                TextButton(
+                  onPressed: () {
                     Navigator.pop(context);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please draw your signature.'),
-                      ),
-                    );
-                  }
-                },
-                child: const Text('Save'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
+                  },
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (_signatureController.isNotEmpty) {
+                      final signature = await _signatureController.toPngBytes();
+                      setState(() => _signatureImage = signature);
+                      Navigator.pop(context);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please draw your signature.'),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
