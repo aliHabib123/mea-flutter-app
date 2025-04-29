@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A screen that checks if the user is already logged in

@@ -123,9 +123,11 @@ class _AppLifecycleObserver extends WidgetsBindingObserver {
   }
 }
 
-void main() async {
-  // Ensure Flutter is initialized
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  // Wrap the entire initialization in a try-catch to prevent white screens
+  runZonedGuarded(() async {
+    // Ensure Flutter is initialized
+    WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize Firebase with options
   try {
@@ -263,6 +265,39 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Run the app
-  runApp(const App());
+    // Run the app
+    runApp(const App());
+  }, (error, stack) {
+    // Handle any errors that occur during initialization
+    debugPrint('Fatal error during app initialization: $error');
+    debugPrint(stack.toString());
+    
+    // Attempt to run a minimal app that at least shows something
+    // rather than a white screen
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset('assets/images/logo.png', width: 220),
+              const SizedBox(height: 20),
+              const Text(
+                'Something went wrong',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton(
+                onPressed: () {
+                  // Try to restart the app
+                  main();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ));
+  });
 }
