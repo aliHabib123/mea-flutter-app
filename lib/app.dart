@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/config/app_config.dart';
+import 'package:mea_mobile/screens/auth_check_screen.dart';
 import 'package:mea_mobile/screens/landing_screen.dart';
 import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
@@ -17,8 +18,9 @@ class App extends StatelessWidget {
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
-      initialRoute: '/',
+      initialRoute: '/auth-check',
       routes: {
+        '/auth-check': (context) => const AuthCheckScreen(),
         '/': (context) => const LandingScreen(),
         '/signin': (context) => const SignInScreen(),
         '/signup': (context) => const SignUpTypeScreen(),
