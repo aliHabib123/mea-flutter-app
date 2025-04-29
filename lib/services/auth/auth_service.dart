@@ -159,6 +159,64 @@ class AuthService {
     }
     return null;
   }
+  
+  /// Check if the token is valid by examining its structure and expiration
+  /// Returns true if token is valid, false otherwise
+  Future<bool> isTokenValid() async {
+    try {
+      final token = await getToken();
+      
+      // If no token exists, it's invalid
+      if (token == null) {
+        debugPrint('Token validation failed: No token found');
+        return false;
+      }
+      
+      // Split the token into its parts
+      final parts = token.split('.');
+      
+      // A valid JWT should have 3 parts
+      if (parts.length != 3) {
+        debugPrint('Token validation failed: Invalid token format');
+        return false;
+      }
+      
+      // Decode the payload (middle part)
+      String normalizedPayload = parts[1];
+      // Add padding if needed
+      while (normalizedPayload.length % 4 != 0) {
+        normalizedPayload += '=';
+      }
+      
+      // Convert from base64
+      final payloadBytes = base64Url.decode(normalizedPayload);
+      final payloadString = utf8.decode(payloadBytes);
+      final payload = jsonDecode(payloadString);
+      
+      // Check if token has expiration claim
+      if (payload.containsKey('exp')) {
+        // exp is in seconds since epoch
+        final expiration = DateTime.fromMillisecondsSinceEpoch(
+          payload['exp'] * 1000, // Convert seconds to milliseconds
+        );
+        
+        // Check if token is expired
+        final now = DateTime.now();
+        if (now.isAfter(expiration)) {
+          debugPrint('Token validation failed: Token expired at $expiration');
+          return false;
+        }
+      }
+      
+      // If we got here, the token format is valid and not expired
+      debugPrint('Token validation successful');
+      return true;
+    } catch (e) {
+      // If we get an exception during parsing, the token is likely invalid
+      debugPrint('Token validation failed with error: $e');
+      return false;
+    }
+  }
 
   /// Clear user data
   Future<void> _clearUser() async {

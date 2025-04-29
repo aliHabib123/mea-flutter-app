@@ -26,26 +26,16 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     await Future.delayed(const Duration(milliseconds: 500));
 
     try {
-      // Check if we have a token
-      final token = await _authService.getToken();
+      // Check if we have a token and if it's valid (not expired)
+      final isValid = await _authService.isTokenValid();
 
       if (!mounted) return;
 
-      if (token != null) {
-        // We have a token, check if it's valid by trying to get the current user
-        final user = await _authService.getCurrentUser();
-
-        if (!mounted) return;
-
-        if (user != null) {
-          // Token is valid and we have user data, go to home screen
-          Navigator.of(context).pushReplacementNamed('/home');
-        } else {
-          // Token exists but we couldn't get user data, go to landing screen
-          Navigator.of(context).pushReplacementNamed('/');
-        }
+      if (isValid) {
+        // Token exists and is valid (not expired), go to home screen
+        Navigator.of(context).pushReplacementNamed('/home');
       } else {
-        // No token, go to landing screen
+        // No token or token is invalid/expired, go to landing screen
         Navigator.of(context).pushReplacementNamed('/');
       }
     } catch (e) {
