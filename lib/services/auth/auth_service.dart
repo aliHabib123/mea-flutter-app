@@ -332,21 +332,58 @@ class AuthService {
       // Call logout API if token exists
       final token = await getToken();
       if (token != null) {
-        // Make sure the API service has the token set for the request
-        _apiService.setAuthToken(token);
-
-        // Call the logout endpoint to invalidate the token on the server
-        final response = await _apiService.post(ApiConstants.logout);
-        debugPrint('Logout successful: ${response['message']}');
+        try {
+          // Call the logout endpoint to invalidate the token on the server
+          final response = await _apiService.post(ApiConstants.logout);
+          debugPrint('Logout successful: ${response['message']}');
+        } catch (e) {
+          debugPrint('Logout API error: $e');
+          // Continue with local logout even if API call fails
+        }
       }
     } catch (e) {
-      debugPrint('Logout error: $e');
-      // Continue with local logout even if API call fails
+      debugPrint('Error during logout process: $e');
+      // Continue with clearing local data even if there was an error
     } finally {
-      // Always clear local data, even if the API call fails
+      // Always clear local data, regardless of any errors
+      try {
+        await _clearToken();
+        await _clearUser();
+        debugPrint('Local auth data cleared successfully');
+      } catch (e) {
+        debugPrint('Error clearing local auth data: $e');
+        // If we can't clear local data, there's not much else we can do
+        // but we should at least log the error
+      }
+    }
+  }
+
+  /// Delete the current user's account permanently
+  /// This is irreversible and will delete all user data
+  Future<Map<String, dynamic>> deleteAccount() async {
+    try {
+      final token = await getToken();
+      if (token == null) {
+        throw Exception('Not authenticated');
+      }
+      
+      // Call the delete account endpoint
+      final response = await _apiService.delete('/api/auth/delete-account');
+      
+      // Clear local storage after successful deletion
       await _clearToken();
       await _clearUser();
-      debugPrint('Local auth data cleared');
+      
+      return {
+        'success': true,
+        'message': response['message'] ?? 'Your account has been permanently deleted'
+      };
+    } catch (e) {
+      debugPrint('Error deleting account: $e');
+      return {
+        'success': false,
+        'message': 'Failed to delete account. Please try again.'
+      };
     }
   }
 
