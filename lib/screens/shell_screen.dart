@@ -26,6 +26,7 @@ import 'package:mea_mobile/screens/drawer_screens/personal_schedule_screen.dart'
 import 'package:mea_mobile/screens/drawer_screens/request_form_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/transport_complaint_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/voting_screen.dart';
+import 'package:mea_mobile/screens/account/my_sales_box_screen.dart';
 
 /// A shell screen that contains the persistent navigation elements and
 /// switches content based on the current route.
@@ -210,6 +211,8 @@ class _ShellScreenState extends State<ShellScreen>
       return ContactUsScreen.getContent();
     } else if (screen is LoyaltyPointsScreen) {
       return LoyaltyPointsScreen.getContent();
+    } else if (screen is MySalesBoxScreen) {
+      return MySalesBoxScreen.getContent();
     } else {
       // For screens that don't have a getContent method yet, just return the screen with padding
       // In the future, we can update all drawer screens to have a getContent method
@@ -265,6 +268,8 @@ class _ShellScreenState extends State<ShellScreen>
         return 'CONTACT US';
       case '/loyalty-points':
         return 'LOYALTY PTS.';
+      case '/my-sales-box':
+        return 'MY SALES BOX';
       default:
         return '';
     }
@@ -334,6 +339,8 @@ class _ShellScreenState extends State<ShellScreen>
         return _buildDrawerScreenContent(const ContactUsScreen());
       case '/loyalty-points':
         return _buildDrawerScreenContent(const LoyaltyPointsScreen());
+      case '/my-sales-box':
+        return _buildDrawerScreenContent(const MySalesBoxScreen());
       default:
         return const Center(child: Text('Screen not found'));
     }

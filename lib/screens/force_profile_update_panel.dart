@@ -77,6 +77,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       builder:
           (context) => Dialog(
             insetPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero, // Remove rounded corners
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,8 +108,14 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor:
+                            AppTheme.meaRed, // Red for Cancel button
+                      ),
                       child: const Text('Cancel'),
                     ),
+                    const SizedBox(width: 8),
                     TextButton(
                       onPressed: () async {
                         if (_signatureController.isNotEmpty) {
@@ -122,6 +131,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                           );
                         }
                       },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor:
+                            AppTheme.meaGreen, // MEA green for Save button
+                      ),
                       child: const Text('Save'),
                     ),
                   ],

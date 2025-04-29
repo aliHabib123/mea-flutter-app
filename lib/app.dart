@@ -41,6 +41,7 @@ class App extends StatelessWidget {
         '/annual-leaves': (context) => const ShellScreen(initialRoute: '/annual-leaves'),
         '/about-us': (context) => const ShellScreen(initialRoute: '/about-us'),
         '/contact-us': (context) => const ShellScreen(initialRoute: '/contact-us'),
+        '/my-sales-box': (context) => const ShellScreen(initialRoute: '/my-sales-box'),
         '/edit-profile': (context) => const EditProfileScreen(),
       },
     );
