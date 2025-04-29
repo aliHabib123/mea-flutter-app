@@ -363,124 +363,128 @@ class _ShellScreenState extends State<ShellScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody:
-          true, // Allow content to extend behind the bottom navigation bar
-      appBar: MEATopNavigationBar(
-        user: _user,
-        showLogo: true,
-        showNotification: true,
-        showProfilePicture: true,
-      ),
-      bottomNavigationBar: MEABottomNavigationBar(
-        selectedIndex: _selectedIndex,
-        onItemTapped: _onBottomNavItemTapped,
-      ),
-      body: Stack(
-        children: [
-          // Main column with secondary nav bar and content
-          Column(
-            children: [
-              // Secondary navigation bar with title
-              MEASecondaryNavigationBar(
-                title: _getScreenTitle(),
-                isHomeScreen: _isHomeScreen(),
-                onMenuTap: () {
-                  // Toggle sliding panel and animate burger icon
-                  setState(() {
-                    _isMenuOpen = !_isMenuOpen;
-                    if (_isMenuOpen) {
-                      _animationController.forward();
-                    } else {
-                      _animationController.reverse();
-                    }
-                  });
-                },
-                menuIcon: Center(
-                  child: AnimatedIcon(
-                    icon: AnimatedIcons.menu_close,
-                    progress: _animationController,
-                    color: AppTheme.meaRed,
-                    size: 40, // Consistent large icon size for all screens
-                  ),
-                ),
-                // Removed custom onSearch handler to use default search navigation
-              ),
-
-              // Main content
-              Expanded(child: _buildCurrentScreen()),
-            ],
-          ),
-
-          // Sliding panel (custom drawer)
-          if (_isMenuOpen)
-            Positioned(
-              // Position exactly below the secondary navigation bar
-              top: 52, // Height of secondary nav bar
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: GestureDetector(
-                // Capture taps outside menu items to close the panel
-                onTap: () {
-                  setState(() {
-                    _isMenuOpen = false;
-                    _animationController.reverse();
-                  });
-                },
-                child: MEADrawer(
-                  user: _user,
-                  onMenuItemTap: (title) {
-                    // Handle menu item tap based on title
-                    switch (title) {
-                      case 'PERSONAL SCHEDULE':
-                        _navigateTo('/personal-schedule');
-                        break;
-                      case 'MUTUAL':
-                        _navigateTo('/mutual');
-                        break;
-                      case 'REQUEST FORM':
-                        _navigateTo('/request-form');
-                        break;
-                      case 'VOTING':
-                        _navigateTo('/voting');
-                        break;
-                      case 'TRANSPORT COMPLAINT':
-                        _navigateTo('/transport-complaint');
-                        break;
-                      case 'COMPLAINT':
-                        _navigateTo('/complaint');
-                        break;
-                      case 'INSURANCE':
-                        _navigateTo('/insurance');
-                        break;
-                      case 'EVENTS RESERVATION':
-                        _navigateTo('/events-reservation');
-                        break;
-                      case 'MEDIA':
-                        _navigateTo('/media');
-                        break;
-                      case 'ANNUAL LEAVES':
-                        _navigateTo('/annual-leaves');
-                        break;
-                      case 'ABOUT US':
-                        _navigateTo('/about-us');
-                        break;
-                      case 'CONTACT US':
-                        _navigateTo('/contact-us');
-                        break;
-                    }
+    final bool allowBackNavigation = _currentRoute != '/home';
+    return PopScope(
+      canPop: allowBackNavigation,
+      child: Scaffold(
+        extendBody:
+            true, // Allow content to extend behind the bottom navigation bar
+        appBar: MEATopNavigationBar(
+          user: _user,
+          showLogo: true,
+          showNotification: true,
+          showProfilePicture: true,
+        ),
+        bottomNavigationBar: MEABottomNavigationBar(
+          selectedIndex: _selectedIndex,
+          onItemTapped: _onBottomNavItemTapped,
+        ),
+        body: Stack(
+          children: [
+            // Main column with secondary nav bar and content
+            Column(
+              children: [
+                // Secondary navigation bar with title
+                MEASecondaryNavigationBar(
+                  title: _getScreenTitle(),
+                  isHomeScreen: _isHomeScreen(),
+                  onMenuTap: () {
+                    // Toggle sliding panel and animate burger icon
+                    setState(() {
+                      _isMenuOpen = !_isMenuOpen;
+                      if (_isMenuOpen) {
+                        _animationController.forward();
+                      } else {
+                        _animationController.reverse();
+                      }
+                    });
                   },
-                  onClose: () {
+                  menuIcon: Center(
+                    child: AnimatedIcon(
+                      icon: AnimatedIcons.menu_close,
+                      progress: _animationController,
+                      color: AppTheme.meaRed,
+                      size: 40, // Consistent large icon size for all screens
+                    ),
+                  ),
+                  // Removed custom onSearch handler to use default search navigation
+                ),
+
+                // Main content
+                Expanded(child: _buildCurrentScreen()),
+              ],
+            ),
+
+            // Sliding panel (custom drawer)
+            if (_isMenuOpen)
+              Positioned(
+                // Position exactly below the secondary navigation bar
+                top: 52, // Height of secondary nav bar
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: GestureDetector(
+                  // Capture taps outside menu items to close the panel
+                  onTap: () {
                     setState(() {
                       _isMenuOpen = false;
                       _animationController.reverse();
                     });
                   },
+                  child: MEADrawer(
+                    user: _user,
+                    onMenuItemTap: (title) {
+                      // Handle menu item tap based on title
+                      switch (title) {
+                        case 'PERSONAL SCHEDULE':
+                          _navigateTo('/personal-schedule');
+                          break;
+                        case 'MUTUAL':
+                          _navigateTo('/mutual');
+                          break;
+                        case 'REQUEST FORM':
+                          _navigateTo('/request-form');
+                          break;
+                        case 'VOTING':
+                          _navigateTo('/voting');
+                          break;
+                        case 'TRANSPORT COMPLAINT':
+                          _navigateTo('/transport-complaint');
+                          break;
+                        case 'COMPLAINT':
+                          _navigateTo('/complaint');
+                          break;
+                        case 'INSURANCE':
+                          _navigateTo('/insurance');
+                          break;
+                        case 'EVENTS RESERVATION':
+                          _navigateTo('/events-reservation');
+                          break;
+                        case 'MEDIA':
+                          _navigateTo('/media');
+                          break;
+                        case 'ANNUAL LEAVES':
+                          _navigateTo('/annual-leaves');
+                          break;
+                        case 'ABOUT US':
+                          _navigateTo('/about-us');
+                          break;
+                        case 'CONTACT US':
+                          _navigateTo('/contact-us');
+                          break;
+                      }
+                    },
+                    onClose: () {
+                      setState(() {
+                        _isMenuOpen = false;
+                        _animationController.reverse();
+                      });
+                    },
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
