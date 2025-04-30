@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/models/search_result_model.dart';
+import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/models/media_model.dart';
+import 'package:mea_mobile/models/reservation_model.dart';
+import 'package:mea_mobile/screens/offer_details_screen.dart';
+import 'package:mea_mobile/screens/media_details_screen.dart';
+import 'package:mea_mobile/screens/drawer_screens/events_reservation_screen.dart';
 import 'package:mea_mobile/services/search/search_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -9,36 +15,32 @@ import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 class SearchResultsScreen extends StatefulWidget {
   final String searchQuery;
 
-  const SearchResultsScreen({
-    super.key,
-    required this.searchQuery,
-  });
+  const SearchResultsScreen({super.key, required this.searchQuery});
 
   @override
   State<SearchResultsScreen> createState() => _SearchResultsScreenState();
 }
 
-class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTickerProviderStateMixin {
+class _SearchResultsScreenState extends State<SearchResultsScreen> {
   final SearchService _searchService = SearchService();
   late Future<SearchResultModel> _searchResultsFuture;
-  late TabController _tabController;
-  
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     _performSearch();
   }
-  
+
   @override
   void dispose() {
-    _tabController.dispose();
     super.dispose();
   }
-  
+
   void _performSearch() {
     setState(() {
-      _searchResultsFuture = _searchService.search(widget.searchQuery).then((response) {
+      _searchResultsFuture = _searchService.search(widget.searchQuery).then((
+        response,
+      ) {
         return SearchResultModel.fromJson(response);
       });
     });
@@ -64,7 +66,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
               child: CircularProgressIndicator(color: AppTheme.meaRed),
             );
           }
-          
+
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -119,10 +121,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
               ),
             );
           }
-          
+
           if (snapshot.hasData) {
             final results = snapshot.data!;
-            
+
             // Check if no results found
             if (results.counts.total == 0) {
               return Center(
@@ -168,7 +170,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                 ),
               );
             }
-            
+
             // Show results with tabs
             return Column(
               children: [
@@ -183,94 +185,85 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     ),
                   ),
                 ),
-                
-                // Tab bar
-                TabBar(
-                  controller: _tabController,
-                  labelColor: AppTheme.meaRed,
-                  unselectedLabelColor: Colors.grey,
-                  indicatorColor: AppTheme.meaRed,
-                  tabs: [
-                    Tab(text: 'Offers (${results.counts.offers})'),
-                    Tab(text: 'Media (${results.counts.media})'),
-                    Tab(text: 'Reservations (${results.counts.reservations})'),
-                  ],
-                ),
-                
-                // Tab content
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      // Offers tab
-                      _buildOffersTab(results.results.offers),
-                      
-                      // Media tab
-                      _buildMediaTab(results.results.media),
-                      
-                      // Reservations tab
-                      _buildReservationsTab(results.results.reservations),
-                    ],
+
+                // Results count
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
+                  child: Text(
+                    'Found ${results.counts.total} results',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey[700],
+                    ),
                   ),
                 ),
+
+                // Combined results list
+                Expanded(child: _buildCombinedResultsList(results)),
               ],
             );
           }
-          
+
           // Default fallback
-          return const Center(
-            child: Text('Something went wrong'),
-          );
+          return const Center(child: Text('Something went wrong'));
         },
       ),
     );
   }
-  
-  Widget _buildOffersTab(List<OfferSearchResultModel> offers) {
-    if (offers.isEmpty) {
-      return _buildEmptyTabContent('No offers found matching your search');
+
+  Widget _buildCombinedResultsList(SearchResultModel results) {
+    final offers = results.results.offers;
+    final mediaItems = results.results.media;
+    final reservations = results.results.reservations;
+
+    // Check if all lists are empty
+    if (offers.isEmpty && mediaItems.isEmpty && reservations.isEmpty) {
+      return _buildEmptyTabContent('No results found matching your search');
     }
-    
+
+    // Create a list of all items with their type
+    List<Map<String, dynamic>> combinedItems = [];
+
+    // Add offers with type
+    for (var offer in offers) {
+      combinedItems.add({'type': 'offer', 'data': offer});
+    }
+
+    // Add media with type
+    for (var media in mediaItems) {
+      combinedItems.add({'type': 'media', 'data': media});
+    }
+
+    // Add reservations with type
+    for (var reservation in reservations) {
+      combinedItems.add({'type': 'reservation', 'data': reservation});
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: offers.length,
+      itemCount: combinedItems.length,
       itemBuilder: (context, index) {
-        final offer = offers[index];
-        return _buildOfferCard(offer);
+        final item = combinedItems[index];
+        final type = item['type'];
+        final data = item['data'];
+
+        if (type == 'offer') {
+          return _buildOfferCard(data);
+        } else if (type == 'media') {
+          return _buildMediaCard(data);
+        } else if (type == 'reservation') {
+          return _buildReservationCard(data);
+        }
+
+        return const SizedBox.shrink(); // Fallback
       },
     );
   }
-  
-  Widget _buildMediaTab(List<MediaSearchResultModel> mediaItems) {
-    if (mediaItems.isEmpty) {
-      return _buildEmptyTabContent('No media found matching your search');
-    }
-    
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: mediaItems.length,
-      itemBuilder: (context, index) {
-        final media = mediaItems[index];
-        return _buildMediaCard(media);
-      },
-    );
-  }
-  
-  Widget _buildReservationsTab(List<ReservationSearchResultModel> reservations) {
-    if (reservations.isEmpty) {
-      return _buildEmptyTabContent('No reservations found matching your search');
-    }
-    
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: reservations.length,
-      itemBuilder: (context, index) {
-        final reservation = reservations[index];
-        return _buildReservationCard(reservation);
-      },
-    );
-  }
-  
+
   Widget _buildEmptyTabContent(String message) {
     return Center(
       child: Padding(
@@ -278,18 +271,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.search_off,
-              color: Colors.grey,
-              size: 48,
-            ),
+            const Icon(Icons.search_off, color: Colors.grey, size: 48),
             const SizedBox(height: 16),
             Text(
               message,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
+              style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
           ],
@@ -297,7 +283,120 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       ),
     );
   }
-  
+
+  // Helper method for formatting dates
+  String _formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) {
+      return '';
+    }
+    
+    try {
+      final date = DateTime.parse(dateString);
+      final formatter = DateFormat('MMMM d, yyyy');
+      return formatter.format(date);
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  // Helper methods for navigation using direct MaterialPageRoute
+  void _navigateToOfferDetails(
+    BuildContext context,
+    OfferSearchResultModel offer,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => OfferDetailsScreen(
+              offer: OfferModel(
+                id: offer.id,
+                title: offer.title,
+                text: offer.text,
+                imageUrl: offer.image,
+                image: offer.image,
+                badgeText: offer.badgeText,
+                badgeTextColor: offer.badgeTextColor,
+                badgeBgColor: offer.badgeBgColor,
+                companyName: offer.companyName,
+                companyLogo: '',
+                companyLogoUrl: '',
+                companyPhone: '',
+                companyLocation: '',
+                isActive: true,
+                priority: 0,
+                createdAt: '',
+                updatedAt: '',
+                categories: [],
+              ),
+            ),
+      ),
+    );
+  }
+
+  void _navigateToMediaDetails(
+    BuildContext context,
+    MediaSearchResultModel media,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => MediaDetailsScreen(
+              media: MediaModel(
+                id: media.id,
+                title: media.title,
+                description: media.description,
+                imageUrl: media.image,
+                image: media.image,
+                date: media.date,
+                category: MediaCategoryModel(
+                  id: media.category?.id ?? 0,
+                  name: media.category?.name ?? '',
+                  slug: media.category?.slug ?? '',
+                  isActive: true,
+                  featured: false,
+                  priority: 0,
+                ),
+                mediaCategoryId: media.categoryId,
+                isActive: true,
+                featured: false,
+                priority: 0,
+              ),
+            ),
+      ),
+    );
+  }
+
+  void _navigateToEventDetails(
+    BuildContext context,
+    ReservationSearchResultModel event,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => EventReservationDetailScreen(
+              event: ReservationModel(
+                id: event.id,
+                title: event.title,
+                description: event.description,
+                imageUrl: event.image,
+                seatmapImageUrl: event.seatmapImage,
+                date: event.date ?? '',
+                tables: event.tables.map((table) => ReservationTableModel(
+                  id: table.id,
+                  name: table.name,
+                  capacity: table.capacity,
+                  positionX: table.positionX,
+                  positionY: table.positionY,
+                )).toList(),
+              ),
+            ),
+      ),
+    );
+  }
+
   Widget _buildOfferCard(OfferSearchResultModel offer) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -306,7 +405,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       child: InkWell(
         onTap: () {
           // Navigate to offer details
-          // Navigator.pushNamed(context, '/offers/details', arguments: {'offerId': offer.id});
+          _navigateToOfferDetails(context, offer);
         },
         borderRadius: BorderRadius.circular(12),
         child: Column(
@@ -314,7 +413,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
           children: [
             // Image
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -335,7 +436,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                 ),
               ),
             ),
-            
+
             // Content
             Padding(
               padding: const EdgeInsets.all(16),
@@ -368,9 +469,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                             ),
                           ),
                         ),
-                      
+
                       const Spacer(),
-                      
+
                       // Company
                       Text(
                         offer.companyName,
@@ -382,7 +483,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     ],
                   ),
                   const SizedBox(height: 8),
-                  
+
                   // Title
                   Text(
                     offer.title,
@@ -392,7 +493,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     ),
                   ),
                   const SizedBox(height: 4),
-                  
+
                   // Description
                   Text(
                     offer.text,
@@ -411,21 +512,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       ),
     );
   }
-  
+
   Widget _buildMediaCard(MediaSearchResultModel media) {
-    // Parse date
-    DateTime? date;
-    try {
-      date = DateTime.parse(media.date);
-    } catch (e) {
-      // Use current date if parsing fails
-      date = null;
-    }
-    
-    final formattedDate = date != null
-        ? DateFormat('MMMM d, yyyy').format(date)
-        : '';
-    
+    final formattedDate = _formatDate(media.date);
+
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -433,7 +523,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       child: InkWell(
         onTap: () {
           // Navigate to media details
-          // Navigator.pushNamed(context, '/media/details', arguments: {'mediaId': media.id});
+          _navigateToMediaDetails(context, media);
         },
         borderRadius: BorderRadius.circular(12),
         child: Column(
@@ -441,7 +531,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
           children: [
             // Image
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -462,7 +554,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                 ),
               ),
             ),
-            
+
             // Content
             Padding(
               padding: const EdgeInsets.all(16),
@@ -479,7 +571,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                       ),
                     ),
                   const SizedBox(height: 8),
-                  
+
                   // Title
                   Text(
                     media.title,
@@ -489,7 +581,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     ),
                   ),
                   const SizedBox(height: 4),
-                  
+
                   // Description
                   Text(
                     media.description,
@@ -508,29 +600,18 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       ),
     );
   }
-  
+
   Widget _buildReservationCard(ReservationSearchResultModel reservation) {
-    // Parse date
-    DateTime? date;
-    try {
-      date = DateTime.parse(reservation.date);
-    } catch (e) {
-      // Use current date if parsing fails
-      date = null;
-    }
-    
-    final formattedDate = date != null
-        ? DateFormat('MMMM d, yyyy').format(date)
-        : '';
-    
+    final formattedDate = _formatDate(reservation.date);
+
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 2,
       child: InkWell(
         onTap: () {
-          // Navigate to reservation details
-          // Navigator.pushNamed(context, '/reservations/details', arguments: {'reservationId': reservation.id});
+          // Navigate to event reservation details
+          _navigateToEventDetails(context, reservation);
         },
         borderRadius: BorderRadius.circular(12),
         child: Column(
@@ -538,7 +619,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
           children: [
             // Image
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -559,7 +642,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                 ),
               ),
             ),
-            
+
             // Content
             Padding(
               padding: const EdgeInsets.all(16),
@@ -576,7 +659,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                       ),
                     ),
                   const SizedBox(height: 8),
-                  
+
                   // Title
                   Text(
                     reservation.title,
@@ -586,7 +669,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     ),
                   ),
                   const SizedBox(height: 4),
-                  
+
                   // Description
                   Text(
                     reservation.description,
@@ -598,7 +681,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 12),
-                  
+
                   // View seatmap button
                   if (reservation.seatmapImage.isNotEmpty)
                     InkWell(
@@ -617,7 +700,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.map, size: 16, color: AppTheme.meaBlue),
+                            const Icon(
+                              Icons.map,
+                              size: 16,
+                              color: AppTheme.meaBlue,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'View Seatmap',
@@ -639,62 +726,63 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> with SingleTi
       ),
     );
   }
-  
+
   void _showSeatmapDialog(BuildContext context, String imageUrl) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Seatmap',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: Container(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.7,
-                ),
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[200],
-                      child: const Center(
-                        child: Icon(
-                          Icons.image_not_supported,
-                          color: Colors.grey,
-                          size: 40,
+      builder:
+          (context) => Dialog(
+            insetPadding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Seatmap',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    );
-                  },
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(context).pop(),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                Flexible(
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.7,
+                    ),
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.grey[200],
+                          child: const Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.grey,
+                              size: 40,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }
