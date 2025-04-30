@@ -5,9 +5,11 @@ import 'package:mea_mobile/models/search_result_model.dart';
 import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/models/reservation_model.dart';
+import 'package:mea_mobile/models/sale_item_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/screens/media_details_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/events_reservation_screen.dart';
+import 'package:mea_mobile/screens/sale_item_detail_screen.dart';
 import 'package:mea_mobile/services/search/search_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -219,9 +221,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final offers = results.results.offers;
     final mediaItems = results.results.media;
     final reservations = results.results.reservations;
+    final saleItems = results.results.saleItems;
 
     // Check if all lists are empty
-    if (offers.isEmpty && mediaItems.isEmpty && reservations.isEmpty) {
+    if (offers.isEmpty && mediaItems.isEmpty && reservations.isEmpty && saleItems.isEmpty) {
       return _buildEmptyTabContent('No results found matching your search');
     }
 
@@ -243,6 +246,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       combinedItems.add({'type': 'reservation', 'data': reservation});
     }
 
+    // Add sale items with type
+    for (var saleItem in saleItems) {
+      combinedItems.add({'type': 'sale_item', 'data': saleItem});
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: combinedItems.length,
@@ -257,6 +265,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           return _buildMediaCard(data);
         } else if (type == 'reservation') {
           return _buildReservationCard(data);
+        } else if (type == 'sale_item') {
+          return _buildSaleItemCard(data);
         }
 
         return const SizedBox.shrink(); // Fallback
@@ -723,6 +733,227 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSaleItemCard(SaleItemSearchResultModel saleItem) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 2,
+      child: InkWell(
+        onTap: () {
+          // Navigate to sale item details
+          _navigateToSaleItemDetails(context, saleItem);
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: saleItem.imageUrls.isNotEmpty
+                    ? Image.network(
+                        saleItem.imageUrls[0],
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: Colors.grey[200],
+                            child: const Center(
+                              child: Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 40,
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        color: Colors.grey[200],
+                        child: const Center(
+                          child: Icon(
+                            Icons.image_not_supported,
+                            color: Colors.grey,
+                            size: 40,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Price and status
+                  Row(
+                    children: [
+                      // Price
+                      Text(
+                        '\$${saleItem.price}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.meaRed,
+                        ),
+                      ),
+                      
+                      const Spacer(),
+                      
+                      // Status (Sold/Available)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: saleItem.isSold
+                              ? Colors.red.withOpacity(0.1)
+                              : Colors.green.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: saleItem.isSold
+                                ? Colors.red.withOpacity(0.5)
+                                : Colors.green.withOpacity(0.5),
+                          ),
+                        ),
+                        child: Text(
+                          saleItem.isSold ? 'Sold' : 'Available',
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: saleItem.isSold
+                                ? Colors.red
+                                : Colors.green,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Title
+                  Text(
+                    saleItem.title,
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Description
+                  Text(
+                    saleItem.description,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Location
+                  if (saleItem.location.isNotEmpty)
+                    Row(
+                      children: [
+                        Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            saleItem.location,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  
+                  // Category
+                  if (saleItem.category != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          Icon(Icons.category, size: 16, color: Colors.grey[600]),
+                          const SizedBox(width: 4),
+                          Text(
+                            saleItem.category!.name,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _navigateToSaleItemDetails(
+    BuildContext context,
+    SaleItemSearchResultModel saleItem,
+  ) {
+    // Convert SaleItemSearchResultModel to SaleItemModel for the detail screen
+    final item = SaleItemModel(
+      id: saleItem.id,
+      title: saleItem.title,
+      description: saleItem.description,
+      price: saleItem.price,
+      contactPhone: saleItem.contactPhone,
+      contactEmail: saleItem.contactEmail,
+      location: saleItem.location,
+      userId: saleItem.user?.id ?? 0,
+      saleCategoryId: saleItem.category?.id ?? 0,
+      images: [],  // API doesn't provide original images array
+      imageUrls: saleItem.imageUrls,
+      isActive: true,
+      isSold: saleItem.isSold,
+      isFeatured: false,
+      priority: 0,
+      status: 'approved',
+      createdAt: '',
+      updatedAt: '',
+      category: saleItem.category != null ? CategoryModel(
+        id: saleItem.category!.id,
+        name: saleItem.category!.name,
+        slug: saleItem.category!.slug,
+        description: saleItem.category!.description ?? '',
+        imageUrl: saleItem.category!.imageUrl,
+        isActive: true,
+        featured: false,
+        priority: 0,
+        createdAt: '',
+        updatedAt: '',
+      ) : null,
+    );
+
+    // Navigate to the detail screen
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SaleItemDetailScreen(item: item),
+        fullscreenDialog: false,
       ),
     );
   }
