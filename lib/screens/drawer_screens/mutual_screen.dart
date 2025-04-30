@@ -26,7 +26,7 @@ class MutualScreen extends StatelessWidget {
       children: [
         MEAScreenWrapper(
           title: 'MUTUAL',
-          selectedIndex: -1,  // Use -1 to indicate this is a drawer screen
+          selectedIndex: -1, // Use -1 to indicate this is a drawer screen
           onBottomNavItemTapped: (index) {
             // Navigate to the appropriate screen based on the index
             if (index == 0) {
@@ -331,6 +331,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
+                                color: Colors.white,
                               ),
                             ),
                   ),

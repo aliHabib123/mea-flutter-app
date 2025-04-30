@@ -46,7 +46,7 @@ class MySalesBoxContent extends StatefulWidget {
 class _MySalesBoxContentState extends State<MySalesBoxContent> {
   final SalesService _salesService = SalesService();
   late Future<List<SalesItemModel>> _salesItemsFuture;
-  
+
   // Pagination variables
   int _currentPage = 1;
   final int _itemsPerPage = 10;
@@ -67,38 +67,38 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
         _salesItems = [];
       });
     }
-    
+
     setState(() {
       // Use the sales service to fetch user sales items with pagination
-      _salesItemsFuture = _salesService.getUserSalesItems(
-        page: _currentPage,
-        perPage: _itemsPerPage,
-      ).then((data) {
-        // Convert the dynamic data to SalesItemModel objects
-        final newItems = data.map<SalesItemModel>((json) {
-          return SalesItemModel.fromJson(json);
-        }).toList();
-        
-        // Check if we've reached the end of the list
-        if (newItems.length < _itemsPerPage) {
-          _hasMoreItems = false;
-        }
-        
-        // If refreshing, return just the new items, otherwise append them
-        if (refresh) {
-          return newItems;
-        } else {
-          _salesItems.addAll(newItems);
-          return _salesItems;
-        }
-      });
+      _salesItemsFuture = _salesService
+          .getUserSalesItems(page: _currentPage, perPage: _itemsPerPage)
+          .then((data) {
+            // Convert the dynamic data to SalesItemModel objects
+            final newItems =
+                data.map<SalesItemModel>((json) {
+                  return SalesItemModel.fromJson(json);
+                }).toList();
+
+            // Check if we've reached the end of the list
+            if (newItems.length < _itemsPerPage) {
+              _hasMoreItems = false;
+            }
+
+            // If refreshing, return just the new items, otherwise append them
+            if (refresh) {
+              return newItems;
+            } else {
+              _salesItems.addAll(newItems);
+              return _salesItems;
+            }
+          });
     });
   }
 
   Future<void> _refreshSalesItems() async {
     await _loadSalesItems(refresh: true);
   }
-  
+
   Future<void> _loadMoreItems() async {
     if (_hasMoreItems) {
       _currentPage++;
@@ -110,6 +110,9 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
     showDialog(
       context: context,
       builder: (context) => const AddSalesItemDialog(),
+      barrierDismissible: false,
+      useSafeArea: false,
+      barrierColor: Colors.transparent,
     ).then((_) {
       // Refresh the list after adding a new item
       _refreshSalesItems();
@@ -339,7 +342,9 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
             // Show loading indicator at the bottom
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: Center(child: CircularProgressIndicator(color: AppTheme.meaRed)),
+              child: Center(
+                child: CircularProgressIndicator(color: AppTheme.meaRed),
+              ),
             );
           }
         },
@@ -520,9 +525,6 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
-  final TextEditingController _contactPhoneController = TextEditingController();
-  final TextEditingController _contactEmailController = TextEditingController();
-  final TextEditingController _locationController = TextEditingController();
   final List<File> _selectedImages = [];
   int? _selectedCategoryId;
   bool _isSubmitting = false;
@@ -532,9 +534,6 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
     _titleController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
-    _contactPhoneController.dispose();
-    _contactEmailController.dispose();
-    _locationController.dispose();
     super.dispose();
   }
 
@@ -596,15 +595,9 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
         description: _descriptionController.text.trim(),
         price: price,
         images: _selectedImages,
-        contactPhone: _contactPhoneController.text.trim().isNotEmpty 
-            ? _contactPhoneController.text.trim() 
-            : null,
-        contactEmail: _contactEmailController.text.trim().isNotEmpty 
-            ? _contactEmailController.text.trim() 
-            : null,
-        location: _locationController.text.trim().isNotEmpty 
-            ? _locationController.text.trim() 
-            : null,
+        contactPhone: null,
+        contactEmail: null,
+        location: null,
         saleCategoryId: _selectedCategoryId,
       );
 
@@ -627,253 +620,205 @@ class _AddSalesItemDialogState extends State<AddSalesItemDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Dialog header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Add Sale Item',
-                    style: GoogleFonts.poppins(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+    return Dialog.fullscreen(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Add Sale Item',
+            style: GoogleFonts.poppins(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          backgroundColor: Colors.white,
+          elevation: 0,
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Dialog header
+                Text(
+                  'Add Sale Item',
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Title field
+                TextField(
+                  controller: _titleController,
+                  decoration: InputDecoration(
+                    labelText: 'Title',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(0),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Title field
-              TextField(
-                controller: _titleController,
-                decoration: InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-              ),
-              const SizedBox(height: 16),
-
-              // Description field
-              TextField(
-                controller: _descriptionController,
-                decoration: InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 16),
-
-              // Price field
-              TextField(
-                controller: _priceController,
-                decoration: InputDecoration(
-                  labelText: 'Price',
-                  prefixText: '\$ ',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-              const SizedBox(height: 16),
-              
-              // Contact Phone field
-              TextField(
-                controller: _contactPhoneController,
-                decoration: InputDecoration(
-                  labelText: 'Contact Phone (optional)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-                keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: 16),
-              
-              // Contact Email field
-              TextField(
-                controller: _contactEmailController,
-                decoration: InputDecoration(
-                  labelText: 'Contact Email (optional)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 16),
-              
-              // Location field
-              TextField(
-                controller: _locationController,
-                decoration: InputDecoration(
-                  labelText: 'Location (optional)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                ),
-                style: GoogleFonts.poppins(fontSize: 16),
-              ),
-              const SizedBox(height: 24),
-
-              // Images section
-              Text(
-                'Images',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Selected images grid
-              if (_selectedImages.isNotEmpty) ...[
-                SizedBox(
-                  height: 100,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _selectedImages.length,
-                    itemBuilder: (context, index) {
-                      return Stack(
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              image: DecorationImage(
-                                image: FileImage(_selectedImages[index]),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 4,
-                            right: 12,
-                            child: GestureDetector(
-                              onTap: () => _removeImage(index),
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: Colors.black54,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.close,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                  style: GoogleFonts.poppins(fontSize: 16),
                 ),
                 const SizedBox(height: 16),
-              ],
 
-              // Add images button
-              ElevatedButton.icon(
-                onPressed: _pickImages,
-                icon: const Icon(Icons.add_photo_alternate),
-                label: Text('Add Images', style: GoogleFonts.poppins()),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey[200],
-                  foregroundColor: Colors.black87,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                // Description field
+                TextField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(
+                    labelText: 'Description',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(0),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                  ),
+                  style: GoogleFonts.poppins(fontSize: 16),
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 16),
+
+                // Price field
+                TextField(
+                  controller: _priceController,
+                  decoration: InputDecoration(
+                    labelText: 'Price',
+                    prefixText: '\$ ',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(0),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                  ),
+                  style: GoogleFonts.poppins(fontSize: 16),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-              // Submit button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submitSalesItem,
+                // Images section
+                Text(
+                  'Images',
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Selected images grid
+                if (_selectedImages.isNotEmpty) ...[
+                  SizedBox(
+                    height: 100,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _selectedImages.length,
+                      itemBuilder: (context, index) {
+                        return Stack(
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              width: 100,
+                              height: 100,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                image: DecorationImage(
+                                  image: FileImage(_selectedImages[index]),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 12,
+                              child: GestureDetector(
+                                onTap: () => _removeImage(index),
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                // Add images button
+                ElevatedButton.icon(
+                  onPressed: _pickImages,
+                  icon: const Icon(Icons.add_photo_alternate),
+                  label: Text('Add Images', style: GoogleFonts.poppins()),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.meaRed,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    backgroundColor: Colors.grey[200],
+                    foregroundColor: Colors.black87,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    disabledBackgroundColor: AppTheme.meaRed.withOpacity(0.5),
                   ),
-                  child:
-                      _isSubmitting
-                          ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                          : Text(
-                            'Submit',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+
+                // Submit button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isSubmitting ? null : _submitSalesItem,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaRed,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      disabledBackgroundColor: AppTheme.meaRed.withOpacity(0.5),
+                    ),
+                    child:
+                        _isSubmitting
+                            ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                            : Text(
+                              'Submit',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

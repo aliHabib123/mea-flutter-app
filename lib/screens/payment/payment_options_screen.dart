@@ -278,7 +278,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                           ],
                         ),
                         Text(
-                          '24100.00',
+                          '100',
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -350,7 +350,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
                           ],
                         ),
                         Text(
-                          '5,000.00 LBP',
+                          '5,000 LBP',
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
