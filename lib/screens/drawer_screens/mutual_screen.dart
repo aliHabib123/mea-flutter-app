@@ -26,8 +26,21 @@ class MutualScreen extends StatelessWidget {
       children: [
         MEAScreenWrapper(
           title: 'MUTUAL',
-          // selectedIndex: 0,
-          // onBottomNavItemTapped: (index) {},
+          selectedIndex: -1,  // Use -1 to indicate this is a drawer screen
+          onBottomNavItemTapped: (index) {
+            // Navigate to the appropriate screen based on the index
+            if (index == 0) {
+              Navigator.of(context).pushReplacementNamed('/home');
+            } else if (index == 1) {
+              Navigator.of(context).pushReplacementNamed('/cabin-crew-sales');
+            } else if (index == 2) {
+              Navigator.of(context).pushReplacementNamed('/offers');
+            } else if (index == 3) {
+              Navigator.of(context).pushReplacementNamed('/services');
+            } else if (index == 4) {
+              Navigator.of(context).pushReplacementNamed('/account');
+            }
+          },
           child: getContent(),
         ),
         Align(

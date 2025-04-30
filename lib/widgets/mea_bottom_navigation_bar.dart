@@ -31,6 +31,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
   @override
   void initState() {
     super.initState();
+    print('DEBUG: MEABottomNavigationBar initialized with selectedIndex: ${widget.selectedIndex}');
     _loadUserData();
 
     // Listen for profile picture updates
@@ -51,7 +52,9 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
   @override
   void didUpdateWidget(MEABottomNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Check if we should refresh the profile picture
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      print('DEBUG: MEABottomNavigationBar selectedIndex changed from ${oldWidget.selectedIndex} to ${widget.selectedIndex}');
+    }
     _checkForProfilePictureRefresh();
   }
 
@@ -165,6 +168,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
+    print('DEBUG: Building MEABottomNavigationBar with selectedIndex: ${widget.selectedIndex}');
     // Create a taller container to ensure the overflow area is included in the touch area
     // The extendBody: true flag must be set on the Scaffold that uses this widget
     return SizedBox(
@@ -208,8 +212,11 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                           flex: 4,
                           child: GestureDetector(
                             onTap: () {
+                              // Always call onItemTapped, even if already selected
                               widget.onItemTapped(0);
                             },
+                            // Make sure the gesture detector is always responsive
+                            behavior: HitTestBehavior.opaque,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -247,6 +254,8 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                             onTap: () {
                               widget.onItemTapped(1);
                             },
+                            // Make sure the gesture detector is always responsive
+                            behavior: HitTestBehavior.opaque,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -279,6 +288,8 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                             onTap: () {
                               widget.onItemTapped(3);
                             },
+                            // Make sure the gesture detector is always responsive
+                            behavior: HitTestBehavior.opaque,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -316,6 +327,8 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                             onTap: () {
                               widget.onItemTapped(4);
                             },
+                            // Make sure the gesture detector is always responsive
+                            behavior: HitTestBehavior.opaque,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

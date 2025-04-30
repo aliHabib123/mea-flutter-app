@@ -103,8 +103,39 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   void _onBottomNavItemTapped(int index) {
+    print('DEBUG: Bottom nav item tapped with index: $index, current selectedIndex: $_selectedIndex');
+    
+    // Check if we're in a drawer screen (selectedIndex == -1) or if tapping the same tab
+    bool isDrawerScreen = _selectedIndex == -1;
+    bool isSameTab = _selectedIndex == index;
+    
+    // If we're in a drawer screen or tapping the same tab, navigate directly
+    if (isDrawerScreen || isSameTab) {
+      print('DEBUG: In drawer screen or tapping same tab, navigating directly');
+      switch (index) {
+        case 0:
+          _navigateTo('/home');
+          break;
+        case 1:
+          _navigateTo('/cabin-crew-sales');
+          break;
+        case 2:
+          _navigateTo('/offers');
+          break;
+        case 3:
+          _navigateTo('/services');
+          break;
+        case 4:
+          _navigateTo('/account');
+          break;
+      }
+      return;
+    }
+    
+    // Otherwise, just update the selected index
     setState(() {
       _selectedIndex = index;
+      print('DEBUG: Setting _selectedIndex to $index');
 
       // Close drawer if open for any tab selection
       if (_isMenuOpen) {
@@ -161,18 +192,24 @@ class _ShellScreenState extends State<ShellScreen>
       // This ensures the account screen content doesn't remain visible
       if (route == '/home') {
         _selectedIndex = 0; // Home tab
+        print('DEBUG: Setting selectedIndex to 0 for Home');
       } else if (route.contains('cabin-crew-sales')) {
         _selectedIndex = 1; // Explore tab
+        print('DEBUG: Setting selectedIndex to 1 for Cabin Crew Sales');
       } else if (route.contains('offers')) {
         _selectedIndex = 2; // Offers tab
+        print('DEBUG: Setting selectedIndex to 2 for Offers');
       } else if (route.contains('services')) {
         _selectedIndex = 3; // Services tab
+        print('DEBUG: Setting selectedIndex to 3 for Services');
       } else if (route.contains('account')) {
         _selectedIndex = 4; // Account tab
+        print('DEBUG: Setting selectedIndex to 4 for Account');
       } else {
         // For all other routes, reset to no bottom tab selected
         // This prevents the account screen from showing when it shouldn't
         _selectedIndex = -1;
+        print('DEBUG: Setting selectedIndex to -1 for drawer screen: $route');
       }
     });
 
