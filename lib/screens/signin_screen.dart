@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/force_profile_update_panel.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/auth/password_reset_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
@@ -18,16 +19,44 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
+// Enum to track the current step in the password reset flow
+enum PasswordResetStep {
+  none,          // Not in reset flow
+  requestOtp,    // Step 1: Request OTP
+  verifyOtp,     // Step 2: Verify OTP
+  resetPassword  // Step 3: Reset password
+}
+
 class _SignInScreenState extends State<SignInScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
+  final _resetFormKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authService = AuthService();
+  final _passwordResetService = PasswordResetService();
+  
+  // Password reset controllers
+  final _resetEmailController = TextEditingController();
+  final _otpController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  
+  // Password reset state
+  PasswordResetStep _resetStep = PasswordResetStep.none;
+  String? _resetToken;
+  String? _resetErrorMessage;
+  bool _isResetting = false;
 
   // Focus nodes to detect keyboard visibility
   final _emailFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
+  
+  // Focus nodes for reset flow
+  final _resetEmailFocusNode = FocusNode();
+  final _otpFocusNode = FocusNode();
+  final _newPasswordFocusNode = FocusNode();
+  final _confirmPasswordFocusNode = FocusNode();
 
   // Animation controller for smooth transitions
   late AnimationController _animationController;
@@ -184,12 +213,26 @@ class _SignInScreenState extends State<SignInScreen>
     // Remove observer
     WidgetsBinding.instance.removeObserver(this);
 
+    // Dispose login focus nodes and listeners
     _emailFocusNode.removeListener(_onFocusChange);
     _passwordFocusNode.removeListener(_onFocusChange);
     _emailFocusNode.dispose();
     _passwordFocusNode.dispose();
+    
+    // Dispose reset flow focus nodes
+    _resetEmailFocusNode.dispose();
+    _otpFocusNode.dispose();
+    _newPasswordFocusNode.dispose();
+    _confirmPasswordFocusNode.dispose();
+    
+    // Dispose controllers
     _emailController.dispose();
     _passwordController.dispose();
+    _resetEmailController.dispose();
+    _otpController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    
     _animationController.dispose();
     super.dispose();
   }
@@ -239,7 +282,496 @@ class _SignInScreenState extends State<SignInScreen>
       }
     });
   }
+  
+  // Start the password reset flow
+  void _startPasswordReset() {
+    setState(() {
+      _resetStep = PasswordResetStep.requestOtp;
+      _resetErrorMessage = null;
+      // Pre-fill the email if it's already entered in the login form
+      if (_emailController.text.isNotEmpty) {
+        _resetEmailController.text = _emailController.text;
+      }
+    });
+  }
+  
+  // Cancel the password reset flow and return to login
+  void _cancelPasswordReset() {
+    setState(() {
+      _resetStep = PasswordResetStep.none;
+      _resetErrorMessage = null;
+      _resetToken = null;
+      _isResetting = false;
+      
+      // Clear reset form fields
+      _resetEmailController.clear();
+      _otpController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
+    });
+  }
+  
+  // Request OTP for password reset
+  Future<void> _requestResetOtp() async {
+    if (_resetEmailController.text.isEmpty) {
+      setState(() {
+        _resetErrorMessage = 'Please enter your email address';
+      });
+      return;
+    }
+    
+    setState(() {
+      _isResetting = true;
+      _resetErrorMessage = null;
+    });
+    
+    try {
+      // Show loading dialog
+      LoadingDialog.show(context);
+      
+      // Call API to request OTP
+      final message = await _passwordResetService.requestResetOtp(
+        _resetEmailController.text.trim(),
+      );
+      
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      // Move to next step
+      setState(() {
+        _resetStep = PasswordResetStep.verifyOtp;
+        _isResetting = false;
+      });
+    } on ApiException catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = e.message;
+        _isResetting = false;
+      });
+    } catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = 'An unexpected error occurred. Please try again.';
+        _isResetting = false;
+      });
+    }
+  }
+  
+  // Verify OTP
+  Future<void> _verifyOtp() async {
+    if (_otpController.text.isEmpty) {
+      setState(() {
+        _resetErrorMessage = 'Please enter the OTP sent to your email';
+      });
+      return;
+    }
+    
+    setState(() {
+      _isResetting = true;
+      _resetErrorMessage = null;
+    });
+    
+    try {
+      // Show loading dialog
+      LoadingDialog.show(context);
+      
+      // Call API to verify OTP
+      final token = await _passwordResetService.verifyResetOtp(
+        _resetEmailController.text.trim(),
+        _otpController.text.trim(),
+      );
+      
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      // Explicitly dismiss keyboard to reset keyboard type
+      FocusScope.of(context).unfocus();
+      
+      // Add a small delay to ensure keyboard is fully dismissed
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      // Move to next step
+      if (mounted) {
+        setState(() {
+          _resetToken = token;
+          _resetStep = PasswordResetStep.resetPassword;
+          _isResetting = false;
+        });
+      }
+    } on ApiException catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = e.message;
+        _isResetting = false;
+      });
+    } catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = 'An unexpected error occurred. Please try again.';
+        _isResetting = false;
+      });
+    }
+  }
+  
+  // Reset password
+  Future<void> _resetPassword() async {
+    // Validate password fields
+    if (_newPasswordController.text.isEmpty) {
+      setState(() {
+        _resetErrorMessage = 'Please enter a new password';
+      });
+      return;
+    }
+    
+    if (_newPasswordController.text.length < 6) {
+      setState(() {
+        _resetErrorMessage = 'Password must be at least 6 characters long';
+      });
+      return;
+    }
+    
+    if (_newPasswordController.text != _confirmPasswordController.text) {
+      setState(() {
+        _resetErrorMessage = 'Passwords do not match';
+      });
+      return;
+    }
+    
+    setState(() {
+      _isResetting = true;
+      _resetErrorMessage = null;
+    });
+    
+    try {
+      // Show loading dialog
+      LoadingDialog.show(context);
+      
+      // Call API to reset password
+      final message = await _passwordResetService.resetPassword(
+        _resetToken!,
+        _newPasswordController.text,
+        _confirmPasswordController.text,
+      );
+      
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      // Show success message and return to login
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: Colors.green,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      
+      // Reset to login screen
+      _cancelPasswordReset();
+      
+      // Pre-fill the email for login
+      _emailController.text = _resetEmailController.text;
+    } on ApiException catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = e.message;
+        _isResetting = false;
+      });
+    } catch (e) {
+      // Hide loading dialog
+      if (mounted) LoadingDialog.hide(context);
+      
+      setState(() {
+        _resetErrorMessage = 'An unexpected error occurred. Please try again.';
+        _isResetting = false;
+      });
+    }
+  }
 
+  // Build the password reset form based on the current step
+  Widget _buildPasswordResetForm() {
+    // Common form styling
+    final inputDecoration = (String hintText, IconData icon) => InputDecoration(
+      hintText: hintText,
+      hintStyle: GoogleFonts.poppins(
+        fontSize: 14,
+        color: Colors.white70,
+      ),
+      prefixIcon: Icon(icon, color: Colors.white70),
+      border: InputBorder.none,
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: 16,
+        horizontal: 16,
+      ),
+    );
+    
+    // Common button styling
+    final buttonStyle = ElevatedButton.styleFrom(
+      backgroundColor: AppTheme.meaRed,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+    );
+    
+    // Common text button styling
+    final textButtonStyle = TextButton.styleFrom(
+      foregroundColor: Colors.white,
+      textStyle: GoogleFonts.poppins(
+        fontSize: 14,
+        decoration: TextDecoration.underline,
+      ),
+    );
+    
+    // Title based on current step
+    String title;
+    switch (_resetStep) {
+      case PasswordResetStep.requestOtp:
+        title = 'Forgot Password';
+        break;
+      case PasswordResetStep.verifyOtp:
+        title = 'Verify OTP';
+        break;
+      case PasswordResetStep.resetPassword:
+        title = 'Reset Password';
+        break;
+      default:
+        title = '';
+    }
+    
+    // Subtitle based on current step
+    String subtitle;
+    switch (_resetStep) {
+      case PasswordResetStep.requestOtp:
+        subtitle = 'Enter your email to receive a verification code';
+        break;
+      case PasswordResetStep.verifyOtp:
+        subtitle = 'Enter the code sent to ${_resetEmailController.text}';
+        break;
+      case PasswordResetStep.resetPassword:
+        subtitle = 'Create a new password for your account';
+        break;
+      default:
+        subtitle = '';
+    }
+    
+    return Form(
+      key: _resetFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Title
+          Text(
+            title,
+            style: GoogleFonts.playfairDisplay(
+              fontSize: 30,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          
+          const SizedBox(height: 10),
+          
+          // Subtitle
+          Text(
+            subtitle,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.white,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          
+          const SizedBox(height: 30),
+          
+          // Error message if reset fails
+          if (_resetErrorMessage != null)
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.7),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _resetErrorMessage!,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _resetErrorMessage = null;
+                      });
+                    },
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          
+          // Form fields based on current step
+          if (_resetStep == PasswordResetStep.requestOtp)
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(128),
+              ),
+              child: TextFormField(
+                controller: _resetEmailController,
+                focusNode: _resetEmailFocusNode,
+                keyboardType: TextInputType.emailAddress,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.white,
+                ),
+                decoration: inputDecoration('Email', Icons.email),
+              ),
+            ),
+          
+          if (_resetStep == PasswordResetStep.verifyOtp)
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(128),
+              ),
+              child: TextFormField(
+                controller: _otpController,
+                focusNode: _otpFocusNode,
+                keyboardType: TextInputType.number,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.white,
+                ),
+                decoration: inputDecoration('Verification Code', Icons.lock),
+              ),
+            ),
+          
+          if (_resetStep == PasswordResetStep.resetPassword) ...[  
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(128),
+              ),
+              child: TextFormField(
+                controller: _newPasswordController,
+                focusNode: _newPasswordFocusNode,
+                obscureText: true,
+                keyboardType: TextInputType.text, // Explicitly set keyboard type
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.white,
+                ),
+                decoration: inputDecoration('New Password', Icons.lock),
+              ),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(128),
+              ),
+              child: TextFormField(
+                controller: _confirmPasswordController,
+                focusNode: _confirmPasswordFocusNode,
+                obscureText: true,
+                keyboardType: TextInputType.text, // Explicitly set keyboard type
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.white,
+                ),
+                decoration: inputDecoration('Confirm Password', Icons.lock),
+              ),
+            ),
+          ],
+          
+          const SizedBox(height: 24),
+          
+          // Action button based on current step
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _isResetting
+                  ? null
+                  : () {
+                      _dismissKeyboard();
+                      
+                      switch (_resetStep) {
+                        case PasswordResetStep.requestOtp:
+                          _requestResetOtp();
+                          break;
+                        case PasswordResetStep.verifyOtp:
+                          _verifyOtp();
+                          break;
+                        case PasswordResetStep.resetPassword:
+                          _resetPassword();
+                          break;
+                        default:
+                          break;
+                      }
+                    },
+              style: buttonStyle,
+              child: Text(
+                _isResetting
+                    ? 'PROCESSING...'
+                    : _resetStep == PasswordResetStep.requestOtp
+                        ? 'SEND CODE'
+                        : _resetStep == PasswordResetStep.verifyOtp
+                            ? 'VERIFY CODE'
+                            : 'RESET PASSWORD',
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Back to sign in button
+          TextButton(
+            onPressed: () {
+              _dismissKeyboard();
+              _cancelPasswordReset();
+            },
+            style: textButtonStyle,
+            child: Text('Back to Sign In'),
+          ),
+        ],
+      ),
+    );
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -276,7 +808,8 @@ class _SignInScreenState extends State<SignInScreen>
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                          child: Column(
+                          child: _resetStep == PasswordResetStep.none
+                              ? Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               const SizedBox(height: 20),
@@ -593,7 +1126,8 @@ class _SignInScreenState extends State<SignInScreen>
                                           // Dismiss keyboard when tapped
                                           _dismissKeyboard();
 
-                                          // Handle forgot password
+                                          // Start password reset flow
+                                          _startPasswordReset();
                                         },
                                         child: Text(
                                           'Forgot Password?',
@@ -611,7 +1145,8 @@ class _SignInScreenState extends State<SignInScreen>
                                 ),
                               ),
                             ],
-                          ),
+                          )
+                          : _buildPasswordResetForm(),
                         ),
                       );
                     },
