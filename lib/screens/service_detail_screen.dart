@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/service_model.dart';
+import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
@@ -320,30 +322,67 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   void _openWhatsApp(String phoneNumber) async {
     try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+      
+      // Get current user information
+      final authService = AuthService();
+      final UserModel? currentUser = await authService.getCurrentUser();
+      
+      // Remove loading indicator
+      if (mounted) Navigator.of(context).pop();
+      
       // Remove any non-numeric characters from the phone number
       final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
 
       if (cleanPhone.isEmpty) {
         // Show error if phone number is empty
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Invalid phone number')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid phone number'))
+        );
         return;
       }
-
-      // Create WhatsApp URL
-      final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone');
-
+      
+      // Create custom message with user information
+      String message = "Hi, I saw your Service on the Lebanese Cabin Crew Association App, I want to book please.\n\n";
+      message += "Here are my Info:\n";
+      message += "Full Name: ${currentUser?.name ?? 'Not provided'}\n";
+      message += "Staff Number: ${currentUser?.staffNumber ?? 'Not provided'}\n\n";
+      message += "Service: ${widget.service.title}\n";
+      message += "Company: ${widget.service.companyName}\n";
+      
+      // Create WhatsApp URL with the custom message
+      final encodedMessage = Uri.encodeComponent(message);
+      final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone?text=$encodedMessage');
+      
       // Launch WhatsApp
       if (!await launchUrl(whatsappUri, mode: LaunchMode.externalApplication)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open WhatsApp')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not open WhatsApp')),
+          );
+        }
       }
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      // Remove loading indicator if still showing
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      
+      debugPrint('Error opening WhatsApp: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error opening WhatsApp: $e'))
+        );
+      }
     }
   }
 }

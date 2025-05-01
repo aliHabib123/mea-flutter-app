@@ -80,8 +80,8 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
       // Fallback navigation if no handler is provided
       debugPrint('Category tapped: ${category.id} - ${category.name}');
 
-      // Navigate to service details screen using pushReplacement to maintain navigation pattern
-      Navigator.pushReplacement(
+      // Use regular push instead of pushReplacement to allow back navigation
+      Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => ServiceDetailsScreen(category: category),

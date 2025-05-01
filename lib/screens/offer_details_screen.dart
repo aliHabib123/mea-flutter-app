@@ -286,7 +286,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                           ),
                         ),
                         child: const Text(
-                          'REQUEST SERVICE',
+                          'BOOK NOW',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.normal,
@@ -310,7 +310,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
   // Removed _buildInfoRow method as it's no longer needed
 
   // We don't need the download image helper anymore since we'll include the image URL in the message
-  
+
   void _openWhatsApp(String phoneNumber) async {
     try {
       // Show loading indicator
@@ -318,44 +318,46 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         },
       );
-      
+
       // Get current user information
       final authService = AuthService();
       final UserModel? currentUser = await authService.getCurrentUser();
-      
+
       // Remove loading indicator
       if (mounted) Navigator.of(context).pop();
-      
+
       // Remove any non-numeric characters from the phone number
       final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
 
       if (cleanPhone.isEmpty) {
         // Show error if phone number is empty
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid phone number'))
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Invalid phone number')));
         return;
       }
-      
+
       // Create custom message with user information
-      String message = "Hi, I saw your Ad on the Lebanese Cabin Crew Association App with the special discount, I want to book please.\n\n";
+      String message =
+          "Hi, I saw your Ad on the Lebanese Cabin Crew Association App with the special discount, I want to book please.\n\n";
       message += "Here are my Info:\n";
       message += "Full Name: ${currentUser?.name ?? 'Not provided'}\n";
-      message += "Staff Number: ${currentUser?.staffNumber ?? 'Not provided'}\n\n";
+      message +=
+          "Staff Number: ${currentUser?.staffNumber ?? 'Not provided'}\n\n";
       message += "Offer: ${widget.offer.title}\n";
       message += "Company: ${widget.offer.companyName}\n\n";
-      
+
       // No need to include the image URL in the message
-      
+
       // Create WhatsApp URL with the custom message
       final encodedMessage = Uri.encodeComponent(message);
-      final Uri whatsappUri = Uri.parse('https://wa.me/$cleanPhone?text=$encodedMessage');
-      
+      final Uri whatsappUri = Uri.parse(
+        'https://wa.me/$cleanPhone?text=$encodedMessage',
+      );
+
       // Launch WhatsApp
       if (!await launchUrl(whatsappUri, mode: LaunchMode.externalApplication)) {
         if (mounted) {
@@ -369,12 +371,12 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
-      
+
       debugPrint('Error opening WhatsApp: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error opening WhatsApp: $e'))
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error opening WhatsApp: $e')));
       }
     }
   }
