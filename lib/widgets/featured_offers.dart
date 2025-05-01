@@ -8,7 +8,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:shimmer/shimmer.dart';
 
 class FeaturedOffers extends StatefulWidget {
-  final Function(int offerId)? onOfferTap;
+  final Function(OfferModel offer)? onOfferTap;
 
   const FeaturedOffers({super.key, this.onOfferTap});
 
@@ -59,16 +59,10 @@ class _FeaturedOffersState extends State<FeaturedOffers>
   }
 
   // Handle offer tap and forward to parent widget
-  void _handleOfferTap(int offerId) {
+  void _handleOfferTap(OfferModel offer) {
     if (widget.onOfferTap != null) {
-      widget.onOfferTap!(offerId);
+      widget.onOfferTap!(offer);
     } else {
-      // Find the offer by ID
-      final offer = _offers.firstWhere(
-        (offer) => offer.id == offerId,
-        orElse: () => _offers.first,
-      );
-
       // Navigate directly to the offer details screen
       Navigator.push(
         context,
@@ -140,76 +134,76 @@ class _FeaturedOffersState extends State<FeaturedOffers>
               // Show skeleton or actual title based on loading state
               _isLoading
                   ? Container(
-                      width: 180,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    )
+                    width: 180,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
                   : Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(4),
-                        onTap: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/home',
-                            (route) => false,
-                            arguments: {'initialTabIndex': 2},
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 0, vertical: 2),
-                          child: Text(
-                            'Explore Special Offers',
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.normal,
-                              color: Colors.black,
-                            ),
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(4),
+                      onTap: () {
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          '/home',
+                          (route) => false,
+                          arguments: {'initialTabIndex': 2},
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 0,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          'Explore Special Offers',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.normal,
+                            color: Colors.black,
                           ),
                         ),
                       ),
                     ),
+                  ),
               _isLoading
                   ? Container(
-                      width: 60,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    )
+                    width: 60,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
                   : Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/home',
-                            (route) => false, // Remove all previous routes
-                            arguments: {
-                              'initialTabIndex': 2,
-                            },
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(4),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 4.0,
-                          ),
-                          child: Text(
-                            'SEE ALL',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                            ),
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          '/home',
+                          (route) => false, // Remove all previous routes
+                          arguments: {'initialTabIndex': 2},
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                          vertical: 4.0,
+                        ),
+                        child: Text(
+                          'SEE ALL',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
                           ),
                         ),
                       ),
                     ),
+                  ),
             ],
           ),
         ),
@@ -469,7 +463,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
   Widget _buildOfferCard(OfferModel offer) {
     return GestureDetector(
       onTap: () {
-        _handleOfferTap(offer.id);
+        _handleOfferTap(offer);
       },
       child: Container(
         margin: const EdgeInsets.only(
@@ -499,7 +493,12 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                     Image.network(
                       offer.imageUrl,
                       fit: BoxFit.cover,
-                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      frameBuilder: (
+                        context,
+                        child,
+                        frame,
+                        wasSynchronouslyLoaded,
+                      ) {
                         if (wasSynchronouslyLoaded || frame != null) {
                           return AnimatedOpacity(
                             opacity: 1.0,
@@ -579,7 +578,12 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                         Image.network(
                           offer.companyLogoUrl,
                           fit: BoxFit.cover,
-                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
                             if (wasSynchronouslyLoaded || frame != null) {
                               return AnimatedOpacity(
                                 opacity: 1.0,
@@ -694,7 +698,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                     child: ElevatedButton(
                       onPressed: () {
                         if (widget.onOfferTap != null) {
-                          widget.onOfferTap!(offer.id);
+                          widget.onOfferTap!(offer);
                         }
                       },
                       style: ElevatedButton.styleFrom(

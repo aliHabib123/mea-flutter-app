@@ -3,6 +3,7 @@ import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class OfferDetailsScreen extends StatefulWidget {
@@ -18,6 +19,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
   bool _isExpanded = false;
   final int _maxLines = 5;
   bool _showReadMore = false;
+  bool _isImageLoading = true;
+  bool _isLogoLoading = true;
 
   @override
   void initState() {
@@ -52,25 +55,70 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                // Image with padding
+                // Image with padding and shimmer loading effect
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      widget.offer.imageUrl,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 200,
-                          width: double.infinity,
-                          color: Colors.grey[300],
-                          child: const Center(
-                            child: Icon(Icons.image_not_supported, size: 50),
+                    child: Stack(
+                      children: [
+                        // Shimmer skeleton for image
+                        if (_isImageLoading)
+                          Shimmer.fromColors(
+                            baseColor: Colors.grey[300]!,
+                            highlightColor: Colors.grey[100]!,
+                            child: Container(
+                              height: 200,
+                              width: double.infinity,
+                              color: Colors.white,
+                            ),
                           ),
-                        );
-                      },
+                        
+                        // Actual image
+                        Image.network(
+                          widget.offer.imageUrl,
+                          width: double.infinity,
+                          height: 200,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) {
+                              // Image has finished loading
+                              if (_isImageLoading) {
+                                Future.microtask(() {
+                                  if (mounted) {
+                                    setState(() {
+                                      _isImageLoading = false;
+                                    });
+                                  }
+                                });
+                              }
+                              return child;
+                            }
+                            // Keep showing shimmer while loading
+                            return const SizedBox.shrink();
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            // On error, stop showing loading shimmer
+                            if (_isImageLoading) {
+                              Future.microtask(() {
+                                if (mounted) {
+                                  setState(() {
+                                    _isImageLoading = false;
+                                  });
+                                }
+                              });
+                            }
+                            return Container(
+                              height: 200,
+                              width: double.infinity,
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: Icon(Icons.image_not_supported, size: 50),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -100,21 +148,83 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                     ),
                   ),
 
-                // Company logo on top right
+                // Company logo on top right with shimmer loading effect
                 Positioned(
                   top: -20,
                   right: 30,
                   child: Container(
                     width: 80,
                     height: 80,
-                    child: Image.network(
-                      widget.offer.companyLogoUrl,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Center(
-                          child: Icon(Icons.business, size: 36),
-                        );
-                      },
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 5,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      children: [
+                        // Shimmer skeleton for logo
+                        if (_isLogoLoading)
+                          Shimmer.fromColors(
+                            baseColor: Colors.grey[300]!,
+                            highlightColor: Colors.grey[100]!,
+                            child: Container(
+                              width: 80,
+                              height: 80,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          
+                        // Actual logo
+                        ClipOval(
+                          child: Image.network(
+                            widget.offer.companyLogoUrl,
+                            width: 80,
+                            height: 80,
+                            fit: BoxFit.contain,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) {
+                                // Logo has finished loading
+                                if (_isLogoLoading) {
+                                  Future.microtask(() {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLogoLoading = false;
+                                      });
+                                    }
+                                  });
+                                }
+                                return child;
+                              }
+                              // Keep showing shimmer while loading
+                              return const SizedBox.shrink();
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              // On error, stop showing loading shimmer
+                              if (_isLogoLoading) {
+                                Future.microtask(() {
+                                  if (mounted) {
+                                    setState(() {
+                                      _isLogoLoading = false;
+                                    });
+                                  }
+                                });
+                              }
+                              return const Center(
+                                child: Icon(Icons.business, size: 36),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

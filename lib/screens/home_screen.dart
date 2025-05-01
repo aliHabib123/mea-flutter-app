@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
-import 'package:mea_mobile/services/offers/offers_service.dart';
-
 import 'package:mea_mobile/widgets/banner_slider.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/crew_sales_box.dart';
@@ -83,47 +82,16 @@ class _HomeContentState extends State<HomeContent> {
     }
   }
 
-  void _handleOfferTap(int offerId) async {
-    debugPrint('Offer tapped: $offerId');
+  void _handleOfferTap(OfferModel offer) {
+    debugPrint('Offer tapped: ${offer.id}');
 
-    // Show loading indicator
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    try {
-      // Fetch the offer details
-      final offersService = OffersService();
-      final offerPagination = await offersService.getOffers();
-      final offers = offerPagination.offers;
-
-      // Find the offer by ID
-      final offer = offers.firstWhere(
-        (offer) => offer.id == offerId,
-        orElse: () => offers.first,
-      );
-
-      // Close loading dialog
-      if (mounted) Navigator.pop(context);
-
-      // Navigate directly to offer details
-      if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => OfferDetailsScreen(offer: offer),
-          ),
-        );
-      }
-    } catch (e) {
-      // Close loading dialog
-      if (mounted) Navigator.pop(context);
-
-      // Show error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading offer details: ${e.toString()}')),
+    // Navigate directly to offer details without loading indicator or API call
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OfferDetailsScreen(offer: offer),
+        ),
       );
     }
   }
@@ -167,10 +135,7 @@ class _HomeContentState extends State<HomeContent> {
           // const SizedBox(height: 24),
 
           // Loyalty Points Banner
-          BlueInfoBanner(
-            type: BannerType.loyalty,
-
-          ),
+          BlueInfoBanner(type: BannerType.loyalty),
 
           // Bottom spacing for navigation bar
           const SizedBox(height: 90),
