@@ -313,39 +313,51 @@ class _OffersScreenState extends State<OffersScreen> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              // Image
-              ClipRRect(
-                borderRadius: BorderRadius.circular(
-                  24,
-                ), // Increased border radius for more circular appearance
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 210,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Shimmer.fromColors(
-                        baseColor: Colors.grey.shade300,
-                        highlightColor: Colors.grey.shade100,
-                        child: Container(color: Colors.grey.shade300),
-                      ),
-                      FadeInImage.memoryNetwork(
-                        placeholder: kTransparentImage,
-                        image: offer.imageUrl,
-                        fit: BoxFit.cover,
-                        fadeInDuration: const Duration(milliseconds: 300),
-                        imageErrorBuilder:
-                            (context, error, stackTrace) => Container(
-                              color: Colors.grey.shade200,
-                              child: const Center(
-                                child: Icon(
-                                  Icons.image_not_supported,
-                                  size: 50,
+              // Image with clickable behavior
+              GestureDetector(
+                onTap: () => _navigateToOfferDetails(context, offer),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    24,
+                  ), // Increased border radius for more circular appearance
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 210,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Shimmer.fromColors(
+                          baseColor: Colors.grey.shade300,
+                          highlightColor: Colors.grey.shade100,
+                          child: Container(color: Colors.grey.shade300),
+                        ),
+                        FadeInImage.memoryNetwork(
+                          placeholder: kTransparentImage,
+                          image: offer.imageUrl,
+                          fit: BoxFit.cover,
+                          fadeInDuration: const Duration(milliseconds: 300),
+                          imageErrorBuilder:
+                              (context, error, stackTrace) => Container(
+                                color: Colors.grey.shade200,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.image_not_supported,
+                                    size: 50,
+                                  ),
                                 ),
                               ),
-                            ),
-                      ),
-                    ],
+                        ),
+                        // Add a subtle overlay effect to indicate it's clickable
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            splashColor: Colors.white.withOpacity(0.1),
+                            highlightColor: Colors.transparent,
+                            onTap: () => _navigateToOfferDetails(context, offer),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
