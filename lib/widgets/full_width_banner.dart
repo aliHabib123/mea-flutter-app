@@ -91,61 +91,7 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
       child: Container(
         width: double.infinity,
         height: widget.height,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Shimmer for the main image area
-            Expanded(
-              flex: 3,
-              child: Container(width: double.infinity, color: Colors.white),
-            ),
-
-            // Shimmer for content at the bottom
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    // Title placeholder
-                    // Container(
-                    //   width: MediaQuery.of(context).size.width * 0.7,
-                    //   height: 24,
-                    //   decoration: BoxDecoration(
-                    //     color: Colors.white,
-                    //     borderRadius: BorderRadius.circular(4),
-                    //   ),
-                    // ),
-                    //const SizedBox(height: 8),
-
-                    // Subtitle placeholder
-                    // Container(
-                    //   width: MediaQuery.of(context).size.width * 0.5,
-                    //   height: 16,
-                    //   decoration: BoxDecoration(
-                    //     color: Colors.white,
-                    //     borderRadius: BorderRadius.circular(4),
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 16),
-
-                    // Button placeholder
-                    // Container(
-                    //   width: 120,
-                    //   height: 40,
-                    //   decoration: BoxDecoration(
-                    //     color: Colors.white,
-                    //     borderRadius: BorderRadius.circular(4),
-                    //   ),
-                    // ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+        color: Colors.white,
       ),
     );
   }

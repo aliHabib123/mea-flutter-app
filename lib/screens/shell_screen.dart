@@ -103,12 +103,14 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   void _onBottomNavItemTapped(int index) {
-    print('DEBUG: Bottom nav item tapped with index: $index, current selectedIndex: $_selectedIndex');
-    
+    print(
+      'DEBUG: Bottom nav item tapped with index: $index, current selectedIndex: $_selectedIndex',
+    );
+
     // Check if we're in a drawer screen (selectedIndex == -1) or if tapping the same tab
     bool isDrawerScreen = _selectedIndex == -1;
     bool isSameTab = _selectedIndex == index;
-    
+
     // If we're in a drawer screen or tapping the same tab, navigate directly
     if (isDrawerScreen || isSameTab) {
       print('DEBUG: In drawer screen or tapping same tab, navigating directly');
@@ -131,7 +133,7 @@ class _ShellScreenState extends State<ShellScreen>
       }
       return;
     }
-    
+
     // Otherwise, just update the selected index
     setState(() {
       _selectedIndex = index;
@@ -313,8 +315,8 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   bool _isHomeScreen() {
-    // Return false for offers and services tabs to show them as internal pages
-    if (_selectedIndex == 2 || _selectedIndex == 3) {
+    // Return false for cabin crew sales, offers and services tabs to show them as internal pages
+    if (_selectedIndex == 1 || _selectedIndex == 2 || _selectedIndex == 3) {
       return false;
     }
 
