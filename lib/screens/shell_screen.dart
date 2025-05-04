@@ -262,7 +262,7 @@ class _ShellScreenState extends State<ShellScreen>
   String _getScreenTitle() {
     // Check if explore tab is selected
     if (_selectedIndex == 1) {
-      return 'CABIN CREW SALES';
+      return 'CREW SALES BOX';
     }
 
     // Check if offers tab is selected
@@ -280,7 +280,7 @@ class _ShellScreenState extends State<ShellScreen>
       case '/home':
         return '';
       case '/cabin-crew-sales':
-        return 'CABIN CREW SALES';
+        return 'CREW SALES BOX';
       case '/personal-schedule':
         return 'PERSONAL SCHEDULE';
       case '/mutual':
@@ -328,7 +328,7 @@ class _ShellScreenState extends State<ShellScreen>
     // Check if a bottom nav tab is selected
     if (_selectedIndex == 1) {
       // Explore tab (Cabin Crew Sales)
-      return const CabinCrewSalesScreen();
+      return const CrewSalesBoxScreen();
     } else if (_selectedIndex == 2) {
       // Offers tab
       return const OffersScreen();
@@ -351,7 +351,7 @@ class _ShellScreenState extends State<ShellScreen>
             )
             : HomeScreen.getContent();
       case '/cabin-crew-sales':
-        return CabinCrewSalesScreen.getContent();
+        return CrewSalesBoxScreen.getContent();
       case '/personal-schedule':
         return _buildDrawerScreenContent(const PersonalScheduleScreen());
       case '/mutual':

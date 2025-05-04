@@ -10,33 +10,33 @@ import 'package:mea_mobile/widgets/add_sale_item_dialog.dart';
 import 'dart:developer' as developer;
 import 'package:shimmer/shimmer.dart';
 
-/// A screen that displays cabin crew sales information
-class CabinCrewSalesScreen extends StatelessWidget {
-  const CabinCrewSalesScreen({super.key});
+/// A screen that displays crew sales box information
+class CrewSalesBoxScreen extends StatelessWidget {
+  const CrewSalesBoxScreen({super.key});
 
   /// Static method to get content without wrapping in MEAScreenWrapper
   /// This is used by the ShellScreen to avoid duplicate navigation bars
   static Widget getContent() {
-    return const CabinCrewSalesContent();
+    return const CrewSalesBoxContent();
   }
 
   @override
   Widget build(BuildContext context) {
     // This is intentionally empty as the content is provided by getContent()
     // and will be wrapped by the ShellScreen's navigation elements
-    return const CabinCrewSalesContent();
+    return const CrewSalesBoxContent();
   }
 }
 
-/// The content of the cabin crew sales screen without navigation elements
-class CabinCrewSalesContent extends StatefulWidget {
-  const CabinCrewSalesContent({super.key});
+/// The content of the crew sales box screen without navigation elements
+class CrewSalesBoxContent extends StatefulWidget {
+  const CrewSalesBoxContent({super.key});
 
   @override
-  State<CabinCrewSalesContent> createState() => _CabinCrewSalesContentState();
+  State<CrewSalesBoxContent> createState() => _CrewSalesBoxContentState();
 }
 
-class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
+class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
   final SaleBoxService _saleBoxService = SaleBoxService();
   late Future<Map<String, dynamic>> _saleItemsFuture;
   int _currentPage = 1;
@@ -149,7 +149,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
       ),
     );
   }
-  
+
   void _showAddSaleItemDialog() {
     showDialog(
       context: context,
@@ -162,7 +162,7 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
       _loadSaleItems();
     });
   }
-  
+
   Widget _buildAddSaleItemButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -196,19 +196,19 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
           // Full-width banner at the top (has built-in shimmer effect while loading)
           FullWidthBanner(
             locationSlug: 'salesbox',
-            height: 200,
+            height: 170,
             onButtonPressed: (url) {
               // Handle banner button press if needed
               developer.log('Banner button pressed with URL: $url');
             },
           ),
-          
+
           // Add top padding
           const SizedBox(height: 20),
-          
+
           // Add Sale Item button
           _buildAddSaleItemButton(),
-          
+
           const SizedBox(height: 16),
 
           FutureBuilder<Map<String, dynamic>>(
@@ -371,7 +371,8 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.9, // Adjusted for new layout without price
+        childAspectRatio:
+            0.75, // Reduced to allow more space for two-line titles
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -380,10 +381,10 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
         final item = _allItems[index];
         return GestureDetector(
           onTap: () => _navigateToItemDetail(item),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
+          child: Card(
+            elevation: 3,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,27 +393,24 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
                 Stack(
                   children: [
                     Container(
-                      height: 150, // Increased fixed height
+                      height: 150,
                       decoration: BoxDecoration(
                         borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(8),
-                          topRight: Radius.circular(8),
+                          topLeft: Radius.circular(12),
+                          topRight: Radius.circular(12),
                         ),
-                        //color: Colors.grey[200],
                       ),
                       child: Center(
                         child: ClipRRect(
                           borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(8),
-                            topRight: Radius.circular(8),
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
                           ),
                           child: Image.network(
                             item.imageUrls.first,
                             height: 150,
                             width: double.infinity,
-                            fit:
-                                BoxFit
-                                    .contain, // Changed to contain for proper centering
+                            fit: BoxFit.cover, // Better for card design
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
                                 height: 150,
@@ -430,59 +428,43 @@ class _CabinCrewSalesContentState extends State<CabinCrewSalesContent> {
                         ),
                       ),
                     ),
-
-                    // Featured badge
-                    // Commented out as requested
-                    /*
-                    if (item.isFeatured)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.meaRed,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            'FEATURED',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 8,
-                            ),
-                          ),
-                        ),
-                      ),
-                    */
                   ],
                 ),
 
                 // Item details
-                Padding(
-                  padding: const EdgeInsets.all(1.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Text(
-                          item.title,
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: FontWeight.normal,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2, // Reduced line height
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
 
-                      // Removed price and other elements as requested
-                      const SizedBox(height: 8),
-                    ],
+                        //const SizedBox(height: 4), // Reduced spacing between title and price
+                        // Price in MEA red and bold
+                        Text(
+                          // Parse the price string to a double first, then format it without decimals
+                          '\$${double.parse(item.price.toString()).toInt()}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.meaRed,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

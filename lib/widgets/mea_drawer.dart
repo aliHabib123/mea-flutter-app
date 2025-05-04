@@ -394,7 +394,7 @@ class MEADrawer extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'CABIN CREW SALES',
+                      'CREW SALES BOX',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.normal,
