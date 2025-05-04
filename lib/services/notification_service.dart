@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive/hive.dart';
 import 'package:mea_mobile/models/notification_model.dart';
@@ -93,7 +94,7 @@ class NotificationService {
 
     // Set up token refresh listener
     _messaging.onTokenRefresh.listen((token) {
-      print('FCM Token refreshed in NotificationService: $token');
+      debugPrint('FCM Token refreshed in NotificationService: $token');
       // Here you would typically send this token to your server
     });
   }
@@ -132,7 +133,7 @@ class NotificationService {
     await _localNotifications.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        print('Local notification tapped: ${response.payload}');
+        //print('Local notification tapped: ${response.payload}');
         // Handle notification tap
       },
     );
@@ -157,20 +158,22 @@ class NotificationService {
   }
 
   Future<void> _setupInterceptors() async {
-    print('========== SETTING UP FIREBASE MESSAGING INTERCEPTORS ==========');
-    print('FCM Token: ${await FirebaseMessaging.instance.getToken()}');
-    print(
+    debugPrint(
+      '========== SETTING UP FIREBASE MESSAGING INTERCEPTORS ==========',
+    );
+    debugPrint('FCM Token: ${await FirebaseMessaging.instance.getToken()}');
+    debugPrint(
       'Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
     );
 
     // Foreground message handler - save to Hive but don't show foreground notification
     FirebaseMessaging.onMessage.listen(
       (RemoteMessage message) {
-        print('========== FOREGROUND MESSAGE RECEIVED ==========');
-        print('Message ID: ${message.messageId}');
-        print('Notification Title: ${message.notification?.title}');
-        print('Notification Body: ${message.notification?.body}');
-        print('Data: ${message.data}');
+        debugPrint('========== FOREGROUND MESSAGE RECEIVED ==========');
+        debugPrint('Message ID: ${message.messageId}');
+        debugPrint('Notification Title: ${message.notification?.title}');
+        debugPrint('Notification Body: ${message.notification?.body}');
+        debugPrint('Data: ${message.data}');
 
         // Save notification to Hive
         _saveNotification(message);
@@ -179,50 +182,50 @@ class NotificationService {
         // _showForegroundNotification(message);
       },
       onError: (error) {
-        print('ERROR in FirebaseMessaging.onMessage: $error');
+        debugPrint('ERROR in FirebaseMessaging.onMessage: $error');
       },
       onDone: () {
-        print('FirebaseMessaging.onMessage stream closed');
+        debugPrint('FirebaseMessaging.onMessage stream closed');
       },
     );
-    print('Registered FirebaseMessaging.onMessage listener');
+    debugPrint('Registered FirebaseMessaging.onMessage listener');
 
     // App opened from background/terminated state
     FirebaseMessaging.onMessageOpenedApp.listen(
       (RemoteMessage message) {
-        print('========== BACKGROUND MESSAGE OPENED ==========');
-        print('Message ID: ${message.messageId}');
-        print('Notification Title: ${message.notification?.title}');
-        print('Notification Body: ${message.notification?.body}');
-        print('Data: ${message.data}');
+        debugPrint('========== BACKGROUND MESSAGE OPENED ==========');
+        debugPrint('Message ID: ${message.messageId}');
+        debugPrint('Notification Title: ${message.notification?.title}');
+        debugPrint('Notification Body: ${message.notification?.body}');
+        debugPrint('Data: ${message.data}');
 
         // Use the same saving logic as foreground to ensure consistency
         _saveNotification(message);
       },
       onError: (error) {
-        print('ERROR in FirebaseMessaging.onMessageOpenedApp: $error');
+        debugPrint('ERROR in FirebaseMessaging.onMessageOpenedApp: $error');
       },
     );
-    print('Registered FirebaseMessaging.onMessageOpenedApp listener');
+    debugPrint('Registered FirebaseMessaging.onMessageOpenedApp listener');
 
     // Check for initial message (app opened from terminated state)
     try {
       final initialMessage =
           await FirebaseMessaging.instance.getInitialMessage();
       if (initialMessage != null) {
-        print('========== INITIAL MESSAGE ==========');
-        print('Message ID: ${initialMessage.messageId}');
-        print('Notification Title: ${initialMessage.notification?.title}');
-        print('Notification Body: ${initialMessage.notification?.body}');
-        print('Data: ${initialMessage.data}');
+        debugPrint('========== INITIAL MESSAGE ==========');
+        debugPrint('Message ID: ${initialMessage.messageId}');
+        debugPrint('Notification Title: ${initialMessage.notification?.title}');
+        debugPrint('Notification Body: ${initialMessage.notification?.body}');
+        debugPrint('Data: ${initialMessage.data}');
 
         // Use the same saving logic as foreground to ensure consistency
         _saveNotification(initialMessage);
       } else {
-        print('No initial message found');
+        debugPrint('No initial message found');
       }
     } catch (e) {
-      print('ERROR getting initial message: $e');
+      debugPrint('ERROR getting initial message: $e');
     }
   }
 
@@ -271,18 +274,18 @@ class NotificationService {
   // }
 
   Future<void> _saveNotification(RemoteMessage message) async {
-    print('========== SAVING NOTIFICATION TO HIVE ==========');
+    debugPrint('========== SAVING NOTIFICATION TO HIVE ==========');
     final notification = message.notification;
 
     if (notification != null) {
-      print('Message ID: ${message.messageId}');
-      print('Notification Title: ${notification.title}');
-      print('Notification Body: ${notification.body}');
-      print('Notification Data: ${message.data}');
+      debugPrint('Message ID: ${message.messageId}');
+      debugPrint('Notification Title: ${notification.title}');
+      debugPrint('Notification Body: ${notification.body}');
+      debugPrint('Notification Data: ${message.data}');
 
       // Generate a unique ID if messageId is null
       final notificationId = message.messageId ?? _randomId().toString();
-      print('Using notification ID: $notificationId');
+      debugPrint('Using notification ID: $notificationId');
 
       final model = NotificationModel(
         id: notificationId,
@@ -293,50 +296,50 @@ class NotificationService {
       );
 
       // Debug log before saving
-      print(
+      debugPrint(
         'Hive box status before saving: isOpen=${_box.isOpen}, length=${_box.length}',
       );
 
       // Print all existing notifications in Hive
       if (_box.isOpen && _box.length > 0) {
-        print('Existing notifications in Hive before saving:');
+        debugPrint('Existing notifications in Hive before saving:');
         for (var key in _box.keys) {
           final existingNotification = _box.get(key);
-          print('  - ID: $key, Title: ${existingNotification?.title}');
+          debugPrint('  - ID: $key, Title: ${existingNotification?.title}');
         }
       }
 
       try {
         // Ensure the box is open
         if (!_box.isOpen) {
-          print('WARNING: Hive box is not open! Attempting to reopen...');
+          debugPrint('WARNING: Hive box is not open! Attempting to reopen...');
           _box = await Hive.openBox<NotificationModel>('notifications');
         }
 
         // Save the notification
         await _box.put(notificationId, model);
-        print('Notification saved to Hive with ID: $notificationId');
+        debugPrint('Notification saved to Hive with ID: $notificationId');
 
         // Verify the notification was saved
         final saved = _box.get(notificationId);
         if (saved != null) {
-          print(
+          debugPrint(
             'VERIFICATION SUCCESS: Notification found in Hive after saving',
           );
-          print(
+          debugPrint(
             'Saved notification: ID=$notificationId, Title=${saved.title}, Body=${saved.body}',
           );
         } else {
-          print(
+          debugPrint(
             'VERIFICATION FAILED: Notification not found in Hive after saving!',
           );
         }
 
         // Print all notifications in Hive after saving
-        print('All notifications in Hive after saving:');
+        debugPrint('All notifications in Hive after saving:');
         for (var key in _box.keys) {
           final existingNotification = _box.get(key);
-          print('  - ID: $key, Title: ${existingNotification?.title}');
+          debugPrint('  - ID: $key, Title: ${existingNotification?.title}');
         }
 
         // When a new notification arrives, reset the viewed state
@@ -345,15 +348,17 @@ class NotificationService {
         // Update unread count
         _updateUnreadCount();
       } catch (e) {
-        print('ERROR saving notification to Hive: $e');
-        print('Stack trace: ${StackTrace.current}');
+        debugPrint('ERROR saving notification to Hive: $e');
+        debugPrint('Stack trace: ${StackTrace.current}');
       }
     } else {
-      print('Received message without notification payload: ${message.data}');
+      debugPrint(
+        'Received message without notification payload: ${message.data}',
+      );
 
       // Try to create a notification from data payload if possible
       if (message.data.containsKey('title')) {
-        print('Creating notification from data payload');
+        debugPrint('Creating notification from data payload');
 
         final notificationId = message.messageId ?? _randomId().toString();
         final model = NotificationModel(
@@ -366,7 +371,7 @@ class NotificationService {
 
         try {
           await _box.put(notificationId, model);
-          print(
+          debugPrint(
             'Notification created from data payload saved to Hive with ID: $notificationId',
           );
 
@@ -374,20 +379,22 @@ class NotificationService {
           _notificationsViewed = false;
           _updateUnreadCount();
         } catch (e) {
-          print('ERROR saving data-based notification to Hive: $e');
+          debugPrint('ERROR saving data-based notification to Hive: $e');
         }
       }
     }
   }
 
   List<NotificationModel> getNotifications() {
-    print('========== RETRIEVING NOTIFICATIONS FROM HIVE ==========');
+    debugPrint('========== RETRIEVING NOTIFICATIONS FROM HIVE ==========');
     // Mark as viewed when notifications are accessed
     _notificationsViewed = true;
 
     // Check if box is open
     if (!_box.isOpen) {
-      print('WARNING: Hive box is not open when retrieving notifications!');
+      debugPrint(
+        'WARNING: Hive box is not open when retrieving notifications!',
+      );
       return [];
     }
 
@@ -395,17 +402,17 @@ class NotificationService {
     final notifications = _box.values.toList().reversed.toList();
 
     // Debug log the notifications
-    print('Hive box status: isOpen=${_box.isOpen}, length=${_box.length}');
-    print('Retrieved ${notifications.length} notifications from Hive:');
+    debugPrint('Hive box status: isOpen=${_box.isOpen}, length=${_box.length}');
+    debugPrint('Retrieved ${notifications.length} notifications from Hive:');
 
     if (notifications.isEmpty) {
-      print('No notifications found in Hive');
+      debugPrint('No notifications found in Hive');
 
       // Print all keys in the box
-      print('All keys in Hive box: ${_box.keys.toList()}');
+      debugPrint('All keys in Hive box: ${_box.keys.toList()}');
     } else {
       for (var notification in notifications) {
-        print(
+        debugPrint(
           '  - ID: ${notification.id}, Title: ${notification.title}, Read: ${notification.isRead}, Time: ${notification.receivedAt}',
         );
       }
@@ -440,17 +447,17 @@ class NotificationService {
   // Check for notifications that were received while the app was in background
   // Public method that can be called when app is resumed
   Future<void> checkForPendingNotifications() async {
-    print('========== CHECKING FOR PENDING NOTIFICATIONS ==========');
+    debugPrint('========== CHECKING FOR PENDING NOTIFICATIONS ==========');
 
     try {
       // First check if Hive box is open
       if (!_box.isOpen) {
-        print('WARNING: Hive box is not open, attempting to open it');
+        debugPrint('WARNING: Hive box is not open, attempting to open it');
         try {
           _box = await Hive.openBox<NotificationModel>('notifications');
-          print('Successfully opened notifications box');
+          debugPrint('Successfully opened notifications box');
         } catch (e) {
-          print('ERROR opening Hive box: $e');
+          debugPrint('ERROR opening Hive box: $e');
           return;
         }
       }
@@ -460,14 +467,16 @@ class NotificationService {
           await _localNotifications.getNotificationAppLaunchDetails();
 
       if (launchDetails != null && launchDetails.didNotificationLaunchApp) {
-        print(
+        debugPrint(
           'App was launched by notification: ${launchDetails.notificationResponse?.payload}',
         );
       }
 
       // On iOS, check notification center
       if (Platform.isIOS) {
-        print('Checking iOS notification center for active notifications...');
+        debugPrint(
+          'Checking iOS notification center for active notifications...',
+        );
         final List<ActiveNotification>? activeNotifications =
             await _localNotifications
                 .resolvePlatformSpecificImplementation<
@@ -476,12 +485,12 @@ class NotificationService {
                 ?.getActiveNotifications();
 
         if (activeNotifications != null && activeNotifications.isNotEmpty) {
-          print(
+          debugPrint(
             'SUCCESS: Found ${activeNotifications.length} active notifications in iOS notification center',
           );
 
           for (final notification in activeNotifications) {
-            print(
+            debugPrint(
               'Processing active notification: ID=${notification.id}, Title=${notification.title}',
             );
 
@@ -492,7 +501,7 @@ class NotificationService {
             if (notification.id != null) {
               final existingNotification = _box.get(notification.id.toString());
               if (existingNotification != null) {
-                print(
+                debugPrint(
                   'Notification already exists in Hive with same ID, skipping: ${notification.title}',
                 );
                 isDuplicate = true;
@@ -508,7 +517,7 @@ class NotificationService {
                     existingNotification.receivedAt,
                   );
                   if (timeDifference.inHours < 1) {
-                    print(
+                    debugPrint(
                       'Similar notification found in Hive (same title, recent), skipping: ${notification.title}',
                     );
                     isDuplicate = true;
@@ -537,7 +546,7 @@ class NotificationService {
             );
 
             await _box.put(model.id, model);
-            print(
+            debugPrint(
               'SAVED NEW notification to Hive: ID=${model.id}, Title=${model.title}',
             );
           }
@@ -546,11 +555,13 @@ class NotificationService {
           _notificationsViewed = false;
           _updateUnreadCount();
         } else {
-          print('No active notifications found in iOS notification center');
+          debugPrint(
+            'No active notifications found in iOS notification center',
+          );
         }
       }
     } catch (e) {
-      print('ERROR checking for pending notifications: $e');
+      debugPrint('ERROR checking for pending notifications: $e');
     }
   }
 

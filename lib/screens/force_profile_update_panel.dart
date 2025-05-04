@@ -14,7 +14,7 @@ import 'package:mea_mobile/widgets/error_message.dart';
 
 class ForceProfileUpdatePanel extends StatefulWidget {
   final Map<String, dynamic>? initialData;
-  const ForceProfileUpdatePanel({Key? key, this.initialData}) : super(key: key);
+  const ForceProfileUpdatePanel({super.key, this.initialData});
 
   @override
   State<ForceProfileUpdatePanel> createState() =>
@@ -102,7 +102,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                     height: 200,
                   ),
                 ),
-                ButtonBar(
+                OverflowBar(
+                  spacing: 8,
+                  alignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
                       onPressed: () {
@@ -121,9 +123,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         if (_signatureController.isNotEmpty) {
                           final signature =
                               await _signatureController.toPngBytes();
+                          if (!mounted) return;
                           setState(() => _signatureImage = signature);
                           Navigator.pop(context);
                         } else {
+                          if (!mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Please draw your signature.'),

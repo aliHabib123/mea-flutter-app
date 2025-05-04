@@ -171,7 +171,7 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.meaRed,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           minimumSize: const Size(double.infinity, 0),
         ),
@@ -204,12 +204,12 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
           ),
 
           // Add top padding
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
           // Add Sale Item button
           _buildAddSaleItemButton(),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           FutureBuilder<Map<String, dynamic>>(
             future: _saleItemsFuture,

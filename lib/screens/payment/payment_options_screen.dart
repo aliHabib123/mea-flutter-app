@@ -146,6 +146,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
 
         // Show payment in WebView
         if (_paymentUrl != null) {
+          if (!mounted) return;
           final result = await Navigator.of(context).push(
             MaterialPageRoute(
               builder:
@@ -172,6 +173,7 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
         _isLoading = false;
       });
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Payment initiation failed: ${e.toString()}'),

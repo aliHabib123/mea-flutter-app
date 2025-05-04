@@ -64,7 +64,7 @@ class _MEAScreenWrapperState extends State<MEAScreenWrapper>
   @override
   void initState() {
     super.initState();
-    print('DEBUG: MEAScreenWrapper initialized with selectedIndex: ${widget.selectedIndex}');
+    //print('DEBUG: MEAScreenWrapper initialized with selectedIndex: ${widget.selectedIndex}');
 
     // Initialize animation controller for burger to X transition
     _animationController = AnimationController(

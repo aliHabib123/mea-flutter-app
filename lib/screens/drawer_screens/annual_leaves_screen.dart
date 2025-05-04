@@ -228,6 +228,8 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                                     final jwtToken =
                                         await AuthService().getToken();
                                     if (jwtToken == null) {
+                                      if (!mounted) return;
+                                      // Using State.context after mounted check
                                       showErrorFlushbar(
                                         context,
                                         'You must be logged in.',
@@ -251,6 +253,7 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                                           notes: notes,
                                         );
                                     if (response['success'] == true) {
+                                      if (!mounted) return;
                                       showSuccessFlushbar(
                                         context,
                                         'Leave request submitted!',
@@ -266,14 +269,17 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                                       final errorMsg = errors.values
                                           .map((e) => (e as List).join(', '))
                                           .join('\n');
+                                      if (!mounted) return;
                                       showErrorFlushbar(context, errorMsg);
                                     } else {
+                                      if (!mounted) return;
                                       showErrorFlushbar(
                                         context,
                                         'Failed to submit leave request.',
                                       );
                                     }
                                   } catch (e) {
+                                    if (!mounted) return;
                                     showErrorFlushbar(context, 'Error: $e');
                                   }
                                 },

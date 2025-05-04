@@ -6,9 +6,9 @@ class LoadingDialog extends StatelessWidget {
   final String? message;
 
   const LoadingDialog({
-    Key? key,
+    super.key,
     this.message,
-  }) : super(key: key);
+  });
 
   /// Show the loading dialog
   static Future<void> show(BuildContext context, {String? message}) async {

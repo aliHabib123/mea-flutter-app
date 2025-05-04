@@ -117,9 +117,10 @@ class _MediaScreenState extends State<MediaScreen> {
         _isLoadingMore = false;
       });
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to load more media: $e')));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load more media: $e')),
+      );
     }
   }
 

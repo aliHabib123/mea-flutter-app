@@ -698,6 +698,7 @@ class _Organization1SignUpScreenState extends State<Organization1SignUpScreen> {
       );
 
       // Close loading dialog
+      if (!mounted) return;
       LoadingDialog.hide(context);
 
       // Show success message
@@ -712,6 +713,7 @@ class _Organization1SignUpScreenState extends State<Organization1SignUpScreen> {
       Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
     } catch (e) {
       // Close loading dialog
+      if (!mounted) return;
       LoadingDialog.hide(context);
 
       if (e is ApiException) {
@@ -754,12 +756,14 @@ class _Organization1SignUpScreenState extends State<Organization1SignUpScreen> {
           });
         } else {
           // Show general API error
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(e.message), backgroundColor: Colors.red),
           );
         }
       } else {
         // Show unexpected error
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('An unexpected error occurred. Please try again.'),
@@ -785,9 +789,10 @@ class _Organization1SignUpScreenState extends State<Organization1SignUpScreen> {
       }
     } catch (e) {
       // Handle any errors
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error picking image: $e')),
+      );
     }
   }
 
@@ -863,6 +868,7 @@ class _Organization1SignUpScreenState extends State<Organization1SignUpScreen> {
                     }
                     Navigator.pop(context);
                   } else {
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Please draw your signature'),

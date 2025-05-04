@@ -345,6 +345,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
       if (cleanPhone.isEmpty) {
         // Show error if phone number is empty
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Invalid phone number'))
         );

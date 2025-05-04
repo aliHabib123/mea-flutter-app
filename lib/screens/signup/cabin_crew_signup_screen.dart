@@ -671,6 +671,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
           'bloodType': _selectedBloodType?['value'],
           'title': _titleController.text,
         };
+        if (!mounted) return;
         LoadingDialog.hide(context);
         Navigator.push(
           context,
