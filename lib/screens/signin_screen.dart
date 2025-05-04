@@ -21,10 +21,10 @@ class SignInScreen extends StatefulWidget {
 
 // Enum to track the current step in the password reset flow
 enum PasswordResetStep {
-  none,          // Not in reset flow
-  requestOtp,    // Step 1: Request OTP
-  verifyOtp,     // Step 2: Verify OTP
-  resetPassword  // Step 3: Reset password
+  none, // Not in reset flow
+  requestOtp, // Step 1: Request OTP
+  verifyOtp, // Step 2: Verify OTP
+  resetPassword, // Step 3: Reset password
 }
 
 class _SignInScreenState extends State<SignInScreen>
@@ -35,13 +35,13 @@ class _SignInScreenState extends State<SignInScreen>
   final _passwordController = TextEditingController();
   final _authService = AuthService();
   final _passwordResetService = PasswordResetService();
-  
+
   // Password reset controllers
   final _resetEmailController = TextEditingController();
   final _otpController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
+
   // Password reset state
   PasswordResetStep _resetStep = PasswordResetStep.none;
   String? _resetToken;
@@ -51,7 +51,7 @@ class _SignInScreenState extends State<SignInScreen>
   // Focus nodes to detect keyboard visibility
   final _emailFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
-  
+
   // Focus nodes for reset flow
   final _resetEmailFocusNode = FocusNode();
   final _otpFocusNode = FocusNode();
@@ -96,9 +96,12 @@ class _SignInScreenState extends State<SignInScreen>
         // Check for missing/invalid fields
         if (user.email.isEmpty ||
             user.userTypeString.isEmpty ||
-            user.gender == null || user.gender!.isEmpty ||
-            user.address == null || user.address!.isEmpty ||
-            user.signatureUrl == null || user.signatureUrl!.isEmpty ||
+            user.gender == null ||
+            user.gender!.isEmpty ||
+            user.address == null ||
+            user.address!.isEmpty ||
+            user.signatureUrl == null ||
+            user.signatureUrl!.isEmpty ||
             user.email.endsWith('@example.com')) {
           needsProfileUpdate = true;
         }
@@ -108,18 +111,19 @@ class _SignInScreenState extends State<SignInScreen>
         if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (context) => ForceProfileUpdatePanel(
-              initialData: {
-                'name': user?.name,
-                'email': user?.email,
-                'mobile': user?.mobile,
-                'address': user?.address,
-                'staff_number': user?.staffNumber,
-                'gender': user?.gender,
-                'blood_type': user?.bloodType,
-                'user_type': user?.userTypeString,
-              },
-            ),
+            builder:
+                (context) => ForceProfileUpdatePanel(
+                  initialData: {
+                    'name': user?.name,
+                    'email': user?.email,
+                    'mobile': user?.mobile,
+                    'address': user?.address,
+                    'staff_number': user?.staffNumber,
+                    'gender': user?.gender,
+                    'blood_type': user?.bloodType,
+                    'user_type': user?.userTypeString,
+                  },
+                ),
           ),
         );
         // After successful update, navigate to home
@@ -218,13 +222,13 @@ class _SignInScreenState extends State<SignInScreen>
     _passwordFocusNode.removeListener(_onFocusChange);
     _emailFocusNode.dispose();
     _passwordFocusNode.dispose();
-    
+
     // Dispose reset flow focus nodes
     _resetEmailFocusNode.dispose();
     _otpFocusNode.dispose();
     _newPasswordFocusNode.dispose();
     _confirmPasswordFocusNode.dispose();
-    
+
     // Dispose controllers
     _emailController.dispose();
     _passwordController.dispose();
@@ -232,7 +236,7 @@ class _SignInScreenState extends State<SignInScreen>
     _otpController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
-    
+
     _animationController.dispose();
     super.dispose();
   }
@@ -282,7 +286,7 @@ class _SignInScreenState extends State<SignInScreen>
       }
     });
   }
-  
+
   // Start the password reset flow
   void _startPasswordReset() {
     setState(() {
@@ -294,7 +298,7 @@ class _SignInScreenState extends State<SignInScreen>
       }
     });
   }
-  
+
   // Cancel the password reset flow and return to login
   void _cancelPasswordReset() {
     setState(() {
@@ -302,7 +306,7 @@ class _SignInScreenState extends State<SignInScreen>
       _resetErrorMessage = null;
       _resetToken = null;
       _isResetting = false;
-      
+
       // Clear reset form fields
       _resetEmailController.clear();
       _otpController.clear();
@@ -310,7 +314,7 @@ class _SignInScreenState extends State<SignInScreen>
       _confirmPasswordController.clear();
     });
   }
-  
+
   // Request OTP for password reset
   Future<void> _requestResetOtp() async {
     if (_resetEmailController.text.isEmpty) {
@@ -319,24 +323,24 @@ class _SignInScreenState extends State<SignInScreen>
       });
       return;
     }
-    
+
     setState(() {
       _isResetting = true;
       _resetErrorMessage = null;
     });
-    
+
     try {
       // Show loading dialog
       LoadingDialog.show(context);
-      
+
       // Call API to request OTP
-      final message = await _passwordResetService.requestResetOtp(
+      await _passwordResetService.requestResetOtp(
         _resetEmailController.text.trim(),
       );
-      
+
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       // Move to next step
       setState(() {
         _resetStep = PasswordResetStep.verifyOtp;
@@ -345,7 +349,7 @@ class _SignInScreenState extends State<SignInScreen>
     } on ApiException catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = e.message;
         _isResetting = false;
@@ -353,14 +357,14 @@ class _SignInScreenState extends State<SignInScreen>
     } catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = 'An unexpected error occurred. Please try again.';
         _isResetting = false;
       });
     }
   }
-  
+
   // Verify OTP
   Future<void> _verifyOtp() async {
     if (_otpController.text.isEmpty) {
@@ -369,31 +373,32 @@ class _SignInScreenState extends State<SignInScreen>
       });
       return;
     }
-    
+
     setState(() {
       _isResetting = true;
       _resetErrorMessage = null;
     });
-    
+
     try {
       // Show loading dialog
       LoadingDialog.show(context);
-      
+
       // Call API to verify OTP
       final token = await _passwordResetService.verifyResetOtp(
         _resetEmailController.text.trim(),
         _otpController.text.trim(),
       );
-      
+
       // Hide loading dialog
-      if (mounted) LoadingDialog.hide(context);
-      
+      if (!mounted) return;
+      LoadingDialog.hide(context);
+
       // Explicitly dismiss keyboard to reset keyboard type
       FocusScope.of(context).unfocus();
-      
+
       // Add a small delay to ensure keyboard is fully dismissed
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       // Move to next step
       if (mounted) {
         setState(() {
@@ -405,7 +410,7 @@ class _SignInScreenState extends State<SignInScreen>
     } on ApiException catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = e.message;
         _isResetting = false;
@@ -413,14 +418,14 @@ class _SignInScreenState extends State<SignInScreen>
     } catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = 'An unexpected error occurred. Please try again.';
         _isResetting = false;
       });
     }
   }
-  
+
   // Reset password
   Future<void> _resetPassword() async {
     // Validate password fields
@@ -430,64 +435,61 @@ class _SignInScreenState extends State<SignInScreen>
       });
       return;
     }
-    
+
     if (_newPasswordController.text.length < 6) {
       setState(() {
         _resetErrorMessage = 'Password must be at least 6 characters long';
       });
       return;
     }
-    
+
     if (_newPasswordController.text != _confirmPasswordController.text) {
       setState(() {
         _resetErrorMessage = 'Passwords do not match';
       });
       return;
     }
-    
+
     setState(() {
       _isResetting = true;
       _resetErrorMessage = null;
     });
-    
+
     try {
       // Show loading dialog
       LoadingDialog.show(context);
-      
+
       // Call API to reset password
       final message = await _passwordResetService.resetPassword(
         _resetToken!,
         _newPasswordController.text,
         _confirmPasswordController.text,
       );
-      
+
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       // Show success message and return to login
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             message,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 3),
         ),
       );
-      
+
       // Reset to login screen
       _cancelPasswordReset();
-      
+
       // Pre-fill the email for login
       _emailController.text = _resetEmailController.text;
     } on ApiException catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = e.message;
         _isResetting = false;
@@ -495,7 +497,7 @@ class _SignInScreenState extends State<SignInScreen>
     } catch (e) {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
-      
+
       setState(() {
         _resetErrorMessage = 'An unexpected error occurred. Please try again.';
         _isResetting = false;
@@ -506,28 +508,24 @@ class _SignInScreenState extends State<SignInScreen>
   // Build the password reset form based on the current step
   Widget _buildPasswordResetForm() {
     // Common form styling
-    final inputDecoration = (String hintText, IconData icon) => InputDecoration(
-      hintText: hintText,
-      hintStyle: GoogleFonts.poppins(
-        fontSize: 14,
-        color: Colors.white70,
-      ),
-      prefixIcon: Icon(icon, color: Colors.white70),
-      border: InputBorder.none,
-      contentPadding: const EdgeInsets.symmetric(
-        vertical: 16,
-        horizontal: 16,
-      ),
-    );
-    
+    final inputDecoration =
+        (String hintText, IconData icon) => InputDecoration(
+          hintText: hintText,
+          hintStyle: GoogleFonts.poppins(fontSize: 14, color: Colors.white70),
+          prefixIcon: Icon(icon, color: Colors.white70),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: 16,
+          ),
+        );
+
     // Common button styling
     final buttonStyle = ElevatedButton.styleFrom(
       backgroundColor: AppTheme.meaRed,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
-    
+
     // Common text button styling
     final textButtonStyle = TextButton.styleFrom(
       foregroundColor: Colors.white,
@@ -536,7 +534,7 @@ class _SignInScreenState extends State<SignInScreen>
         decoration: TextDecoration.underline,
       ),
     );
-    
+
     // Title based on current step
     String title;
     switch (_resetStep) {
@@ -552,7 +550,7 @@ class _SignInScreenState extends State<SignInScreen>
       default:
         title = '';
     }
-    
+
     // Subtitle based on current step
     String subtitle;
     switch (_resetStep) {
@@ -568,7 +566,7 @@ class _SignInScreenState extends State<SignInScreen>
       default:
         subtitle = '';
     }
-    
+
     return Form(
       key: _resetFormKey,
       child: Column(
@@ -583,21 +581,18 @@ class _SignInScreenState extends State<SignInScreen>
               color: Colors.white,
             ),
           ),
-          
+
           const SizedBox(height: 10),
-          
+
           // Subtitle
           Text(
             subtitle,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 30),
-          
+
           // Error message if reset fails
           if (_resetErrorMessage != null)
             Container(
@@ -609,10 +604,7 @@ class _SignInScreenState extends State<SignInScreen>
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.error_outline,
-                    color: Colors.white,
-                  ),
+                  const Icon(Icons.error_outline, color: Colors.white),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -638,115 +630,98 @@ class _SignInScreenState extends State<SignInScreen>
                 ],
               ),
             ),
-          
+
           // Form fields based on current step
           if (_resetStep == PasswordResetStep.requestOtp)
             Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(128),
-              ),
+              decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
               child: TextFormField(
                 controller: _resetEmailController,
                 focusNode: _resetEmailFocusNode,
                 keyboardType: TextInputType.emailAddress,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.white,
-                ),
+                style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Email', Icons.email),
               ),
             ),
-          
+
           if (_resetStep == PasswordResetStep.verifyOtp)
             Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(128),
-              ),
+              decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
               child: TextFormField(
                 controller: _otpController,
                 focusNode: _otpFocusNode,
                 keyboardType: TextInputType.number,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.white,
-                ),
+                style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Verification Code', Icons.lock),
               ),
             ),
-          
-          if (_resetStep == PasswordResetStep.resetPassword) ...[  
+
+          if (_resetStep == PasswordResetStep.resetPassword) ...[
             Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(128),
-              ),
+              decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
               child: TextFormField(
                 controller: _newPasswordController,
                 focusNode: _newPasswordFocusNode,
                 obscureText: true,
-                keyboardType: TextInputType.text, // Explicitly set keyboard type
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.white,
-                ),
+                keyboardType:
+                    TextInputType.text, // Explicitly set keyboard type
+                style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('New Password', Icons.lock),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(128),
-              ),
+              decoration: BoxDecoration(color: Colors.black.withAlpha(128)),
               child: TextFormField(
                 controller: _confirmPasswordController,
                 focusNode: _confirmPasswordFocusNode,
                 obscureText: true,
-                keyboardType: TextInputType.text, // Explicitly set keyboard type
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.white,
-                ),
+                keyboardType:
+                    TextInputType.text, // Explicitly set keyboard type
+                style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Confirm Password', Icons.lock),
               ),
             ),
           ],
-          
+
           const SizedBox(height: 24),
-          
+
           // Action button based on current step
           SizedBox(
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: _isResetting
-                  ? null
-                  : () {
-                      _dismissKeyboard();
-                      
-                      switch (_resetStep) {
-                        case PasswordResetStep.requestOtp:
-                          _requestResetOtp();
-                          break;
-                        case PasswordResetStep.verifyOtp:
-                          _verifyOtp();
-                          break;
-                        case PasswordResetStep.resetPassword:
-                          _resetPassword();
-                          break;
-                        default:
-                          break;
-                      }
-                    },
+              onPressed:
+                  _isResetting
+                      ? null
+                      : () {
+                        _dismissKeyboard();
+
+                        switch (_resetStep) {
+                          case PasswordResetStep.requestOtp:
+                            _requestResetOtp();
+                            break;
+                          case PasswordResetStep.verifyOtp:
+                            _verifyOtp();
+                            break;
+                          case PasswordResetStep.resetPassword:
+                            _resetPassword();
+                            break;
+                          default:
+                            break;
+                        }
+                      },
               style: buttonStyle,
               child: Text(
                 _isResetting
                     ? 'PROCESSING...'
                     : _resetStep == PasswordResetStep.requestOtp
-                        ? 'SEND CODE'
-                        : _resetStep == PasswordResetStep.verifyOtp
-                            ? 'VERIFY CODE'
-                            : 'RESET PASSWORD',
+                    ? 'SEND CODE'
+                    : _resetStep == PasswordResetStep.verifyOtp
+                    ? 'VERIFY CODE'
+                    : 'RESET PASSWORD',
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -755,9 +730,9 @@ class _SignInScreenState extends State<SignInScreen>
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Back to sign in button
           TextButton(
             onPressed: () {
@@ -771,7 +746,7 @@ class _SignInScreenState extends State<SignInScreen>
       ),
     );
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -808,345 +783,377 @@ class _SignInScreenState extends State<SignInScreen>
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                          child: _resetStep == PasswordResetStep.none
-                              ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const SizedBox(height: 20),
+                          child:
+                              _resetStep == PasswordResetStep.none
+                                  ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      const SizedBox(height: 20),
 
-                              // Logo centered at the top - animated with controller
-                              FadeTransition(
-                                opacity: Tween<double>(
-                                  begin: 1.0,
-                                  end: 0.0,
-                                ).animate(_fadeAnimation),
-                                child: SizeTransition(
-                                  sizeFactor: Tween<double>(
-                                    begin: 1.0,
-                                    end: 0.0,
-                                  ).animate(_fadeAnimation),
-                                  axisAlignment: 0.0,
-                                  child: SizedBox(
-                                    height: 200,
-                                    child: Center(
-                                      child: Image.asset(
-                                        AppAssets.logo,
-                                        width: 200,
-                                        height: 200,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(height: 10),
-
-                              // Title - animated with controller
-                              AnimatedBuilder(
-                                animation: _slideAnimation,
-                                builder: (context, child) {
-                                  return Transform.translate(
-                                    offset: Offset(
-                                      0,
-                                      -10 * _slideAnimation.value,
-                                    ), // Reduced from -20 to -10 to keep title even lower
-                                    child: Text(
-                                      'Sign In',
-                                      style: GoogleFonts.playfairDisplay(
-                                        fontSize:
-                                            30 - (6 * _slideAnimation.value),
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-
-                              const SizedBox(height: 5),
-
-                              // Subtitle with underline - animated with controller
-                              AnimatedBuilder(
-                                animation: _slideAnimation,
-                                builder: (context, child) {
-                                  return Transform.translate(
-                                    offset: Offset(
-                                      0,
-                                      -10 * _slideAnimation.value,
-                                    ), // Reduced from -20 to -10 to keep subtitle even lower
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          'Enter your credentials to continue',
-                                          style: GoogleFonts.poppins(
-                                            fontSize:
-                                                16 -
-                                                (2 * _slideAnimation.value),
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 100,
-                                          height: 1,
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.only(top: 4),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-
-                              // Dynamic spacing that changes with animation
-                              AnimatedBuilder(
-                                animation: _slideAnimation,
-                                builder: (context, child) {
-                                  return SizedBox(
-                                    height: 40 - (20 * _slideAnimation.value),
-                                  );
-                                },
-                              ),
-
-                              // Form
-                              Form(
-                                key: _formKey,
-                                child: Column(
-                                  children: [
-                                    // Email/Username field
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withAlpha(128),
-                                        border:
-                                            _emailHasError
-                                                ? Border.all(
-                                                  color: Colors.red,
-                                                  width: 1.0,
-                                                )
-                                                : null,
-                                      ),
-                                      child: TextFormField(
-                                        controller: _emailController,
-                                        focusNode: _emailFocusNode,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                          color: Colors.white,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText: 'Username/Email',
-                                          hintStyle: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Colors.white70,
-                                          ),
-                                          prefixIcon: Padding(
-                                            padding: const EdgeInsets.all(10.0),
-                                            child: AppIcons.image(
-                                              AppIcons.envelope,
-                                              width: 24,
-                                              height: 24,
-                                            ),
-                                          ),
-                                          border: InputBorder.none,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                vertical: 16,
-                                                horizontal: 16,
+                                      // Logo centered at the top - animated with controller
+                                      FadeTransition(
+                                        opacity: Tween<double>(
+                                          begin: 1.0,
+                                          end: 0.0,
+                                        ).animate(_fadeAnimation),
+                                        child: SizeTransition(
+                                          sizeFactor: Tween<double>(
+                                            begin: 1.0,
+                                            end: 0.0,
+                                          ).animate(_fadeAnimation),
+                                          axisAlignment: 0.0,
+                                          child: SizedBox(
+                                            height: 200,
+                                            child: Center(
+                                              child: Image.asset(
+                                                AppAssets.logo,
+                                                width: 200,
+                                                height: 200,
                                               ),
-                                          errorStyle: const TextStyle(
-                                            height: 0,
-                                            fontSize: 0,
-                                            color: Colors.transparent,
-                                          ),
-                                          // Remove all error borders from the TextField itself
-                                          errorBorder: InputBorder.none,
-                                          focusedErrorBorder: InputBorder.none,
-                                        ),
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            setState(() {
-                                              _emailHasError = true;
-                                            });
-                                            return '';
-                                          }
-                                          setState(() {
-                                            _emailHasError = false;
-                                          });
-                                          return null;
-                                        },
-                                        onChanged: (value) {
-                                          if (_emailHasError) {
-                                            setState(() {
-                                              _emailHasError = false;
-                                            });
-                                          }
-                                        },
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 16),
-
-                                    // Password field
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withAlpha(128),
-                                        border:
-                                            _passwordHasError
-                                                ? Border.all(
-                                                  color: Colors.red,
-                                                  width: 1.0,
-                                                )
-                                                : null,
-                                      ),
-                                      child: TextFormField(
-                                        controller: _passwordController,
-                                        focusNode: _passwordFocusNode,
-                                        obscureText: _obscurePassword,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                          color: Colors.white,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText: 'Password',
-                                          hintStyle: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Colors.white70,
-                                          ),
-                                          prefixIcon: Padding(
-                                            padding: const EdgeInsets.all(10.0),
-                                            child: AppIcons.image(
-                                              AppIcons.lock,
-                                              width: 24,
-                                              height: 24,
                                             ),
                                           ),
-                                          suffixIcon: IconButton(
-                                            icon: Icon(
-                                              _obscurePassword
-                                                  ? Icons.visibility_off
-                                                  : Icons.visibility,
-                                              color: Colors.white70,
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 10),
+
+                                      // Title - animated with controller
+                                      AnimatedBuilder(
+                                        animation: _slideAnimation,
+                                        builder: (context, child) {
+                                          return Transform.translate(
+                                            offset: Offset(
+                                              0,
+                                              -10 * _slideAnimation.value,
+                                            ), // Reduced from -20 to -10 to keep title even lower
+                                            child: Text(
+                                              'Sign In',
+                                              style:
+                                                  GoogleFonts.playfairDisplay(
+                                                    fontSize:
+                                                        30 -
+                                                        (6 *
+                                                            _slideAnimation
+                                                                .value),
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
+                                                  ),
                                             ),
-                                            onPressed: () {
-                                              setState(() {
-                                                _obscurePassword =
-                                                    !_obscurePassword;
-                                              });
-                                            },
-                                          ),
-                                          border: InputBorder.none,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                vertical: 16,
-                                                horizontal: 16,
+                                          );
+                                        },
+                                      ),
+
+                                      const SizedBox(height: 5),
+
+                                      // Subtitle with underline - animated with controller
+                                      AnimatedBuilder(
+                                        animation: _slideAnimation,
+                                        builder: (context, child) {
+                                          return Transform.translate(
+                                            offset: Offset(
+                                              0,
+                                              -10 * _slideAnimation.value,
+                                            ), // Reduced from -20 to -10 to keep subtitle even lower
+                                            child: Column(
+                                              children: [
+                                                Text(
+                                                  'Enter your credentials to continue',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize:
+                                                        16 -
+                                                        (2 *
+                                                            _slideAnimation
+                                                                .value),
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                                Container(
+                                                  width: 100,
+                                                  height: 1,
+                                                  color: Colors.white,
+                                                  margin: const EdgeInsets.only(
+                                                    top: 4,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      ),
+
+                                      // Dynamic spacing that changes with animation
+                                      AnimatedBuilder(
+                                        animation: _slideAnimation,
+                                        builder: (context, child) {
+                                          return SizedBox(
+                                            height:
+                                                40 -
+                                                (20 * _slideAnimation.value),
+                                          );
+                                        },
+                                      ),
+
+                                      // Form
+                                      Form(
+                                        key: _formKey,
+                                        child: Column(
+                                          children: [
+                                            // Email/Username field
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withAlpha(
+                                                  128,
+                                                ),
+                                                border:
+                                                    _emailHasError
+                                                        ? Border.all(
+                                                          color: Colors.red,
+                                                          width: 1.0,
+                                                        )
+                                                        : null,
                                               ),
-                                          errorStyle: const TextStyle(
-                                            height: 0,
-                                            fontSize: 0,
-                                            color: Colors.transparent,
-                                          ),
-                                          // Remove all error borders from the TextField itself
-                                          errorBorder: InputBorder.none,
-                                          focusedErrorBorder: InputBorder.none,
-                                        ),
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            setState(() {
-                                              _passwordHasError = true;
-                                            });
-                                            return '';
-                                          }
-                                          setState(() {
-                                            _passwordHasError = false;
-                                          });
-                                          return null;
-                                        },
-                                        onChanged: (value) {
-                                          if (_passwordHasError) {
-                                            setState(() {
-                                              _passwordHasError = false;
-                                            });
-                                          }
-                                        },
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 24),
-
-                                    // Error message if login fails
-                                    if (_errorMessage != null)
-                                      ErrorMessageWidget(
-                                        message: _errorMessage!,
-                                        onDismiss: () {
-                                          setState(() {
-                                            _errorMessage = null;
-                                          });
-                                        },
-                                      ),
-
-                                    // Sign In button
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 50,
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          // Dismiss keyboard when button is pressed
-                                          _dismissKeyboard();
-
-                                          if (_formKey.currentState!
-                                              .validate()) {
-                                            _login();
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppTheme.meaRed,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              8,
+                                              child: TextFormField(
+                                                controller: _emailController,
+                                                focusNode: _emailFocusNode,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.white,
+                                                ),
+                                                decoration: InputDecoration(
+                                                  hintText: 'Username/Email',
+                                                  hintStyle:
+                                                      GoogleFonts.poppins(
+                                                        fontSize: 14,
+                                                        color: Colors.white70,
+                                                      ),
+                                                  prefixIcon: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          10.0,
+                                                        ),
+                                                    child: AppIcons.image(
+                                                      AppIcons.envelope,
+                                                      width: 24,
+                                                      height: 24,
+                                                    ),
+                                                  ),
+                                                  border: InputBorder.none,
+                                                  contentPadding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 16,
+                                                        horizontal: 16,
+                                                      ),
+                                                  errorStyle: const TextStyle(
+                                                    height: 0,
+                                                    fontSize: 0,
+                                                    color: Colors.transparent,
+                                                  ),
+                                                  // Remove all error borders from the TextField itself
+                                                  errorBorder: InputBorder.none,
+                                                  focusedErrorBorder:
+                                                      InputBorder.none,
+                                                ),
+                                                validator: (value) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
+                                                    setState(() {
+                                                      _emailHasError = true;
+                                                    });
+                                                    return '';
+                                                  }
+                                                  setState(() {
+                                                    _emailHasError = false;
+                                                  });
+                                                  return null;
+                                                },
+                                                onChanged: (value) {
+                                                  if (_emailHasError) {
+                                                    setState(() {
+                                                      _emailHasError = false;
+                                                    });
+                                                  }
+                                                },
+                                              ),
                                             ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'SIGN IN',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 20,
-                                            height: 1.2,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
-                                          ),
+
+                                            const SizedBox(height: 16),
+
+                                            // Password field
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withAlpha(
+                                                  128,
+                                                ),
+                                                border:
+                                                    _passwordHasError
+                                                        ? Border.all(
+                                                          color: Colors.red,
+                                                          width: 1.0,
+                                                        )
+                                                        : null,
+                                              ),
+                                              child: TextFormField(
+                                                controller: _passwordController,
+                                                focusNode: _passwordFocusNode,
+                                                obscureText: _obscurePassword,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.white,
+                                                ),
+                                                decoration: InputDecoration(
+                                                  hintText: 'Password',
+                                                  hintStyle:
+                                                      GoogleFonts.poppins(
+                                                        fontSize: 14,
+                                                        color: Colors.white70,
+                                                      ),
+                                                  prefixIcon: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          10.0,
+                                                        ),
+                                                    child: AppIcons.image(
+                                                      AppIcons.lock,
+                                                      width: 24,
+                                                      height: 24,
+                                                    ),
+                                                  ),
+                                                  suffixIcon: IconButton(
+                                                    icon: Icon(
+                                                      _obscurePassword
+                                                          ? Icons.visibility_off
+                                                          : Icons.visibility,
+                                                      color: Colors.white70,
+                                                    ),
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        _obscurePassword =
+                                                            !_obscurePassword;
+                                                      });
+                                                    },
+                                                  ),
+                                                  border: InputBorder.none,
+                                                  contentPadding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 16,
+                                                        horizontal: 16,
+                                                      ),
+                                                  errorStyle: const TextStyle(
+                                                    height: 0,
+                                                    fontSize: 0,
+                                                    color: Colors.transparent,
+                                                  ),
+                                                  // Remove all error borders from the TextField itself
+                                                  errorBorder: InputBorder.none,
+                                                  focusedErrorBorder:
+                                                      InputBorder.none,
+                                                ),
+                                                validator: (value) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
+                                                    setState(() {
+                                                      _passwordHasError = true;
+                                                    });
+                                                    return '';
+                                                  }
+                                                  setState(() {
+                                                    _passwordHasError = false;
+                                                  });
+                                                  return null;
+                                                },
+                                                onChanged: (value) {
+                                                  if (_passwordHasError) {
+                                                    setState(() {
+                                                      _passwordHasError = false;
+                                                    });
+                                                  }
+                                                },
+                                              ),
+                                            ),
+
+                                            const SizedBox(height: 24),
+
+                                            // Error message if login fails
+                                            if (_errorMessage != null)
+                                              ErrorMessageWidget(
+                                                message: _errorMessage!,
+                                                onDismiss: () {
+                                                  setState(() {
+                                                    _errorMessage = null;
+                                                  });
+                                                },
+                                              ),
+
+                                            // Sign In button
+                                            SizedBox(
+                                              width: double.infinity,
+                                              height: 50,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  // Dismiss keyboard when button is pressed
+                                                  _dismissKeyboard();
+
+                                                  if (_formKey.currentState!
+                                                      .validate()) {
+                                                    _login();
+                                                  }
+                                                },
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppTheme.meaRed,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  'SIGN IN',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 20,
+                                                    height: 1.2,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+
+                                            const SizedBox(height: 16),
+
+                                            // Forgot Password
+                                            Align(
+                                              alignment: Alignment.centerRight,
+                                              child: GestureDetector(
+                                                onTap: () {
+                                                  // Dismiss keyboard when tapped
+                                                  _dismissKeyboard();
+
+                                                  // Start password reset flow
+                                                  _startPasswordReset();
+                                                },
+                                                child: Text(
+                                                  'Forgot Password?',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: Colors.white,
+                                                    decoration:
+                                                        TextDecoration
+                                                            .underline,
+                                                    decorationColor:
+                                                        Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ),
-
-                                    const SizedBox(height: 16),
-
-                                    // Forgot Password
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          // Dismiss keyboard when tapped
-                                          _dismissKeyboard();
-
-                                          // Start password reset flow
-                                          _startPasswordReset();
-                                        },
-                                        child: Text(
-                                          'Forgot Password?',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 12,
-                                            color: Colors.white,
-                                            decoration:
-                                                TextDecoration.underline,
-                                            decorationColor: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                          : _buildPasswordResetForm(),
+                                    ],
+                                  )
+                                  : _buildPasswordResetForm(),
                         ),
                       );
                     },
