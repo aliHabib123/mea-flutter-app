@@ -7,28 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:457394411172:android:b5f5e003ac6839498af831",
+        "mobilesdk_app_id": "1:457394411172:android:72c30c4da22439248af831",
         "android_client_info": {
-          "package_name": "com.mea.crewapp"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyDGw1mr2HyMu734y4fBreKM-4kUIyEEbZc"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:457394411172:android:398a7141565879a78af831",
-        "android_client_info": {
-          "package_name": "com.meaapp.testflight"
+          "package_name": "com.lcca.app"
         }
       },
       "oauth_client": [],

@@ -1,4 +1,4 @@
-package com.mea.crewapp
+package com.lcca.app
 
 import io.flutter.embedding.android.FlutterActivity
 
