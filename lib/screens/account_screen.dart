@@ -443,24 +443,37 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ],
       ),
-      child: ListTile(
-        leading: Icon(
-          icon,
-          color: isDestructive ? AppTheme.meaRed : AppTheme.meaBlue,
-          size: 28,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: isDestructive ? AppTheme.meaRed : Colors.black87,
+      // Use a custom Row instead of ListTile for more height control
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 12,
+          ), // Reduced vertical padding
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                color: isDestructive ? AppTheme.meaRed : AppTheme.meaBlue,
+                size: 20,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: isDestructive ? AppTheme.meaRed : Colors.black87,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+            ],
           ),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
