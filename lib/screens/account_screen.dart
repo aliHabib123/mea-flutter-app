@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/screens/account/my_reservations_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -234,6 +235,20 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
 
             _buildAccountOption(
+              icon: Icons.people,
+              title: 'My Mutuals',
+              onTap: () {
+                // Navigate to my mutuals screen
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MyMutualsScreen(),
+                  ),
+                );
+              },
+            ),
+
+            _buildAccountOption(
               icon: Icons.logout,
               title: 'Logout',
               onTap: widget.onLogout,
@@ -450,7 +465,7 @@ class _AccountScreenState extends State<AccountScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 20,
-            vertical: 12,
+            vertical: 14,
           ), // Reduced vertical padding
           child: Row(
             children: [
