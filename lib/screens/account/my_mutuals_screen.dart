@@ -40,25 +40,24 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
 
     final userId = user.id;
     final userType = user.userTypeString;
-    
+
     final response = await _apiService.get(
       '/api/mutuals',
-      queryParams: {
-        'user_id': userId,
-        'user_type': userType,
-      },
+      queryParams: {'user_id': userId, 'user_type': userType},
     );
 
     final List<dynamic> data = response['data']['data'];
     return data
         .map(
           (item) => MutualItem(
+            mutualId: item['id'] ?? 0,
             name: item['user_name'] ?? '',
             staffNo: item['staff_no'] ?? '',
             title: item['user_type'] ?? '',
-            date: item['flight_date'] != null
-                ? _formatDate(item['flight_date'].toString())
-                : '',
+            date:
+                item['flight_date'] != null
+                    ? _formatDate(item['flight_date'].toString())
+                    : '',
             time: item['flight_time'] ?? '',
             flightNo: item['flight_number'] ?? '',
             description: item['description'] ?? '',
@@ -94,9 +93,7 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
               ),
             );
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(
-              child: Text('You have no mutuals yet'),
-            );
+            return const Center(child: Text('You have no mutuals yet'));
           }
 
           final mutuals = snapshot.data!;
@@ -117,32 +114,31 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
     return InkWell(
       onTap: () async {
         // Get the mutual ID from the image URL if available
-        int mutualId = 0; // Default to 0 if we can't extract an ID
-        
-        if (mutual.imageUrl != null) {
-          // Extract ID from URL pattern like /storage/mutuals/{id}/filename.jpg
-          final urlParts = mutual.imageUrl!.split('/');
-          for (int i = 0; i < urlParts.length; i++) {
-            if (urlParts[i] == 'mutuals' && i + 1 < urlParts.length) {
-              final parsedId = int.tryParse(urlParts[i + 1]);
-              if (parsedId != null) {
-                mutualId = parsedId;
-                break;
-              }
-            }
-          }
-        }
-        
+        int mutualId = mutual.mutualId;
+
+        // if (mutual.imageUrl != null) {
+        //   // Extract ID from URL pattern like /storage/mutuals/{id}/filename.jpg
+        //   final urlParts = mutual.imageUrl!.split('/');
+        //   for (int i = 0; i < urlParts.length; i++) {
+        //     if (urlParts[i] == 'mutuals' && i + 1 < urlParts.length) {
+        //       final parsedId = int.tryParse(urlParts[i + 1]);
+        //       if (parsedId != null) {
+        //         mutualId = parsedId;
+        //         break;
+        //       }
+        //     }
+        //   }
+        // }
+
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => EditMutualScreen(
-              mutual: mutual,
-              mutualId: mutualId,
-            ),
+            builder:
+                (context) =>
+                    EditMutualScreen(mutual: mutual, mutualId: mutualId),
           ),
         );
-        
+
         // Refresh the list if mutual was updated or deleted
         if (result == true && mounted) {
           setState(() {
@@ -153,68 +149,53 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
       child: Card(
         margin: const EdgeInsets.only(bottom: 16),
         elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.calendar_today,
-                  size: 16,
-                  color: AppTheme.meaBlue,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Flight: ${mutual.date} ${mutual.time.isNotEmpty ? ' at ${mutual.time}' : ''}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.calendar_today, size: 16, color: AppTheme.meaBlue),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Flight: ${mutual.date} ${mutual.time.isNotEmpty ? ' at ${mutual.time}' : ''}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  Icons.flight,
-                  size: 16,
-                  color: AppTheme.meaBlue,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Flight No: ${mutual.flightNo}',
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Description:',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
+                ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              mutual.description,
-              style: const TextStyle(fontSize: 14),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.flight, size: 16, color: AppTheme.meaBlue),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Flight No: ${mutual.flightNo}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Description:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+              const SizedBox(height: 4),
+              Text(mutual.description, style: const TextStyle(fontSize: 14)),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
 
 class MutualItem {
+  final int mutualId;
   final String name;
   final String staffNo;
   final String title;
@@ -226,6 +207,7 @@ class MutualItem {
   final String? phone;
 
   MutualItem({
+    required this.mutualId,
     required this.name,
     required this.staffNo,
     required this.title,

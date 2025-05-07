@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:another_flushbar/flushbar.dart';
+import 'package:mea_mobile/widgets/flushbar_utils.dart';
 
 class EditMutualScreen extends StatefulWidget {
   final MutualItem mutual;
@@ -41,8 +41,12 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
 
   void _initializeData() {
     // Initialize controllers with existing data
-    _flightNumberController = TextEditingController(text: widget.mutual.flightNo);
-    _descriptionController = TextEditingController(text: widget.mutual.description);
+    _flightNumberController = TextEditingController(
+      text: widget.mutual.flightNo,
+    );
+    _descriptionController = TextEditingController(
+      text: widget.mutual.description,
+    );
 
     // Parse flight date
     try {
@@ -85,7 +89,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
   void _checkIfCanEdit() {
     if (_flightDate != null) {
       final now = DateTime.now();
-      
+
       // Create a datetime combining flight date and time
       final flightDateTime = DateTime(
         _flightDate!.year,
@@ -94,7 +98,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
         _flightTime?.hour ?? 0,
         _flightTime?.minute ?? 0,
       );
-      
+
       // Can only edit if the flight is in the future
       setState(() {
         _canEdit = flightDateTime.isAfter(now);
@@ -104,7 +108,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
 
   Future<void> _pickImage() async {
     if (!_canEdit) return;
-    
+
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
@@ -132,7 +136,8 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       final apiService = ApiService();
 
       final dateStr = DateFormat('yyyy-MM-dd').format(_flightDate!);
-      final timeStr = '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}';
+      final timeStr =
+          '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}';
 
       final fields = {
         'flight_date': dateStr,
@@ -154,52 +159,47 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       );
 
       if (!mounted) return;
-      
-      Flushbar(
-        message: 'Mutual updated successfully!',
-        backgroundColor: AppTheme.meaGreen,
-        duration: const Duration(seconds: 2),
-        flushbarPosition: FlushbarPosition.TOP,
-        margin: const EdgeInsets.all(16),
-        borderRadius: BorderRadius.circular(8),
-        icon: const Icon(Icons.check_circle, color: Colors.white),
-        messageColor: Colors.white,
-        onStatusChanged: (status) {
-          if (status == FlushbarStatus.DISMISSED) {
-            Navigator.of(context).pop(true); // Return true to indicate update
-          }
-        },
-      ).show(context);
+
+      // Show success message and wait for it to complete before navigating
+      await showSuccessFlushbar(context, 'Mutual updated successfully!');
+      // Return to previous screen with true to indicate update
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update mutual: $e')),
-      );
+      // Show error message using the utility function and wait for it to complete
+      if (mounted) {
+        await showErrorFlushbar(context, 'Failed to update mutual: $e');
+      }
     } finally {
       setState(() => _isLoading = false);
     }
   }
 
   Future<void> _deleteMutual() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Mutual'),
-        content: const Text(
-          'Are you sure you want to delete this mutual? This action cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('CANCEL'),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('DELETE'),
-          ),
-        ],
-      ),
-    ) ?? false;
+    final confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder:
+              (context) => AlertDialog(
+                title: const Text('Delete Mutual'),
+                content: const Text(
+                  'Are you sure you want to delete this mutual? This action cannot be undone.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('CANCEL'),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text('DELETE'),
+                  ),
+                ],
+              ),
+        ) ??
+        false;
 
     if (!confirmed) return;
 
@@ -209,26 +209,12 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       await apiService.delete('/api/mutuals/${widget.mutualId}');
 
       if (!mounted) return;
-      
-      Flushbar(
-        message: 'Mutual deleted successfully!',
-        backgroundColor: AppTheme.meaGreen,
-        duration: const Duration(seconds: 2),
-        flushbarPosition: FlushbarPosition.TOP,
-        margin: const EdgeInsets.all(16),
-        borderRadius: BorderRadius.circular(8),
-        icon: const Icon(Icons.check_circle, color: Colors.white),
-        messageColor: Colors.white,
-        onStatusChanged: (status) {
-          if (status == FlushbarStatus.DISMISSED) {
-            Navigator.of(context).pop(true); // Return true to indicate deletion
-          }
-        },
-      ).show(context);
+
+      // Return to the previous screen immediately with true to indicate deletion
+      Navigator.of(context).pop(true);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete mutual: $e')),
-      );
+      // Show error message using the utility function
+      showErrorFlushbar(context, 'Failed to delete mutual: $e');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -279,7 +265,10 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, color: Colors.amber),
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.amber,
+                            ),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -298,27 +287,30 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                     ),
                     const SizedBox(height: 6),
                     InkWell(
-                      onTap: _canEdit ? () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _flightDate ?? DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
-                        );
-                        if (picked != null) {
-                          setState(() => _flightDate = picked);
-                          _checkIfCanEdit();
-                        }
-                      } : null,
+                      onTap:
+                          _canEdit
+                              ? () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: _flightDate ?? DateTime.now(),
+                                  firstDate: DateTime.now(),
+                                  lastDate: DateTime.now().add(
+                                    const Duration(days: 365),
+                                  ),
+                                );
+                                if (picked != null) {
+                                  setState(() => _flightDate = picked);
+                                  _checkIfCanEdit();
+                                }
+                              }
+                              : null,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           vertical: 14,
                           horizontal: 12,
                         ),
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                          ),
+                          border: Border.all(color: Colors.grey.shade300),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -326,17 +318,21 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                           children: [
                             Text(
                               _flightDate != null
-                                  ? DateFormat('dd/MM/yyyy').format(_flightDate!)
+                                  ? DateFormat(
+                                    'dd/MM/yyyy',
+                                  ).format(_flightDate!)
                                   : 'Select Date',
                               style: TextStyle(
-                                color: _flightDate != null
-                                    ? Colors.black
-                                    : Colors.grey,
+                                color:
+                                    _flightDate != null
+                                        ? Colors.black
+                                        : Colors.grey,
                               ),
                             ),
                             Icon(
                               Icons.calendar_today,
-                              color: _canEdit ? Colors.grey : Colors.grey.shade300,
+                              color:
+                                  _canEdit ? Colors.grey : Colors.grey.shade300,
                             ),
                           ],
                         ),
@@ -351,25 +347,26 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                     ),
                     const SizedBox(height: 6),
                     InkWell(
-                      onTap: _canEdit ? () async {
-                        final picked = await showTimePicker(
-                          context: context,
-                          initialTime: _flightTime ?? TimeOfDay.now(),
-                        );
-                        if (picked != null) {
-                          setState(() => _flightTime = picked);
-                          _checkIfCanEdit();
-                        }
-                      } : null,
+                      onTap:
+                          _canEdit
+                              ? () async {
+                                final picked = await showTimePicker(
+                                  context: context,
+                                  initialTime: _flightTime ?? TimeOfDay.now(),
+                                );
+                                if (picked != null) {
+                                  setState(() => _flightTime = picked);
+                                  _checkIfCanEdit();
+                                }
+                              }
+                              : null,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           vertical: 14,
                           horizontal: 12,
                         ),
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                          ),
+                          border: Border.all(color: Colors.grey.shade300),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -380,14 +377,16 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                   ? '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}'
                                   : 'Select Time',
                               style: TextStyle(
-                                color: _flightTime != null
-                                    ? Colors.black
-                                    : Colors.grey,
+                                color:
+                                    _flightTime != null
+                                        ? Colors.black
+                                        : Colors.grey,
                               ),
                             ),
                             Icon(
                               Icons.access_time,
-                              color: _canEdit ? Colors.grey : Colors.grey.shade300,
+                              color:
+                                  _canEdit ? Colors.grey : Colors.grey.shade300,
                             ),
                           ],
                         ),
@@ -432,7 +431,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                     TextFormField(
                       controller: _descriptionController,
                       enabled: _canEdit,
-                      maxLines: 4,
+                      // Removed maxLines: 4 to make it a single-line input
                       decoration: InputDecoration(
                         hintText: 'Enter description',
                         border: OutlineInputBorder(
@@ -463,69 +462,81 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                       child: Container(
                         height: 120,
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                          ),
+                          border: Border.all(color: Colors.grey.shade300),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: _imageFile != null
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.file(
-                                  _imageFile!,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                ),
-                              )
-                            : widget.mutual.imageUrl != null
+                        child:
+                            _imageFile != null
                                 ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.network(
-                                      widget.mutual.imageUrl!,
-                                      fit: BoxFit.cover,
-                                      width: double.infinity,
-                                      errorBuilder: (context, error, stackTrace) {
-                                        return Center(
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.image,
-                                                color: _canEdit ? Colors.grey : Colors.grey.shade300,
-                                                size: 40,
-                                              ),
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                'Tap to select image',
-                                                style: TextStyle(
-                                                  color: _canEdit ? Colors.grey : Colors.grey.shade300,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  )
-                                : Center(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.image,
-                                          color: _canEdit ? Colors.grey : Colors.grey.shade300,
-                                          size: 40,
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          'Tap to select image',
-                                          style: TextStyle(
-                                            color: _canEdit ? Colors.grey : Colors.grey.shade300,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.file(
+                                    _imageFile!,
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
                                   ),
+                                )
+                                : widget.mutual.imageUrl != null
+                                ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    widget.mutual.imageUrl!,
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Center(
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.image,
+                                              color:
+                                                  _canEdit
+                                                      ? Colors.grey
+                                                      : Colors.grey.shade300,
+                                              size: 40,
+                                            ),
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              'Tap to select image',
+                                              style: TextStyle(
+                                                color:
+                                                    _canEdit
+                                                        ? Colors.grey
+                                                        : Colors.grey.shade300,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                )
+                                : Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.image,
+                                        color:
+                                            _canEdit
+                                                ? Colors.grey
+                                                : Colors.grey.shade300,
+                                        size: 40,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Tap to select image',
+                                        style: TextStyle(
+                                          color:
+                                              _canEdit
+                                                  ? Colors.grey
+                                                  : Colors.grey.shade300,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -561,7 +572,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
           ),
           if (_isLoading)
             Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Color.fromRGBO(0, 0, 0, 0.3),
               child: const Center(child: CircularProgressIndicator()),
             ),
         ],

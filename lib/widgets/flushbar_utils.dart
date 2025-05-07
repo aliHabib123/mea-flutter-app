@@ -1,8 +1,8 @@
 import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
 
-void showErrorFlushbar(BuildContext context, String message) {
-  Flushbar(
+Future<void> showErrorFlushbar(BuildContext context, String message) async {
+  await Flushbar(
     message: message,
     duration: const Duration(seconds: 2),
     backgroundColor: Colors.redAccent,
@@ -16,8 +16,8 @@ void showErrorFlushbar(BuildContext context, String message) {
   ).show(context);
 }
 
-void showSuccessFlushbar(BuildContext context, String message) {
-  Flushbar(
+Future<void> showSuccessFlushbar(BuildContext context, String message) async {
+  await Flushbar(
     message: message,
     duration: const Duration(seconds: 2),
     backgroundColor: Colors.green,
