@@ -212,14 +212,18 @@ class _ComplaintContentState extends State<ComplaintContent> {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return KeyboardActionsForm(
       actions: [
-        KeyboardActionsForm.doneButton(_mobileFocusNode, doneButtonColor: Colors.blue),
-        KeyboardActionsForm.doneButton(_complaintFocusNode, doneButtonColor: Colors.blue),
+        KeyboardActionsForm.doneButton(
+          _mobileFocusNode,
+          doneButtonColor: Colors.blue,
+        ),
+        KeyboardActionsForm.doneButton(
+          _complaintFocusNode,
+          doneButtonColor: Colors.blue,
+        ),
       ],
       child: SingleChildScrollView(
         child: Form(
