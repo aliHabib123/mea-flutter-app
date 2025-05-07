@@ -214,6 +214,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       Navigator.of(context).pop(true);
     } catch (e) {
       // Show error message using the utility function
+      if (!mounted) return;
       showErrorFlushbar(context, 'Failed to delete mutual: $e');
     } finally {
       setState(() => _isLoading = false);

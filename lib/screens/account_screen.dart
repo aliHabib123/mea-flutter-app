@@ -302,7 +302,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          color: Color.fromRGBO(255, 0, 0, 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -327,11 +327,9 @@ class _AccountScreenState extends State<AccountScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.05),
+                          color: Colors.red.withAlpha(13),
                           borderRadius: BorderRadius.circular(0),
-                          border: Border.all(
-                            color: Colors.red.withOpacity(0.3),
-                          ),
+                          border: Border.all(color: Colors.red.withAlpha(77)),
                         ),
                         child: const Text(
                           'Are you sure you want to delete your account? This action is irreversible and will permanently delete all your data.',
