@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:keyboard_actions/keyboard_actions.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 
 /// A reusable text field with keyboard actions toolbar that shows a "Done" button
 /// above the keyboard for multiline text fields.
@@ -31,7 +30,10 @@ class KeyboardActionsTextField extends StatelessWidget {
     this.validator,
     this.alignLabelWithHint = false,
     this.doneButtonColor = Colors.blue,
-    this.contentPadding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    this.contentPadding = const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 12,
+    ),
     this.style,
   }) : super(key: key);
 
@@ -47,9 +49,7 @@ class KeyboardActionsTextField extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           labelStyle: GoogleFonts.poppins(fontSize: 14),
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.zero,
-          ),
+          border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
           contentPadding: contentPadding,
           prefixText: isRequired ? '*' : null,
           prefixStyle: isRequired ? const TextStyle(color: Colors.red) : null,

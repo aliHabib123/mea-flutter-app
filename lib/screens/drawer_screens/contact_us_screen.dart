@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
+import 'package:mea_mobile/widgets/keyboard_actions_text_field.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class ContactUsScreen extends StatelessWidget {
@@ -47,6 +48,10 @@ class _ContactUsContentState extends State<ContactUsContent> {
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
   final _messageController = TextEditingController();
+  
+  // Focus nodes for keyboard actions
+  final _mobileFocusNode = FocusNode();
+  final _messageFocusNode = FocusNode();
 
   // Loading state
   bool _isSubmitting = false;
@@ -58,6 +63,8 @@ class _ContactUsContentState extends State<ContactUsContent> {
     _emailController.dispose();
     _mobileController.dispose();
     _messageController.dispose();
+    _mobileFocusNode.dispose();
+    _messageFocusNode.dispose();
     super.dispose();
   }
 
@@ -120,8 +127,13 @@ class _ContactUsContentState extends State<ContactUsContent> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
+    return KeyboardActionsForm(
+      actions: [
+        KeyboardActionsForm.doneButton(_mobileFocusNode, doneButtonColor: Colors.blue),
+        KeyboardActionsForm.doneButton(_messageFocusNode, doneButtonColor: Colors.blue),
+      ],
+      child: SingleChildScrollView(
+        child: Column(
         children: [
           // Header section with dark blue background
           Container(
@@ -331,6 +343,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       // Mobile field
                       TextFormField(
                         controller: _mobileController,
+                        focusNode: _mobileFocusNode,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
                           hintText: 'Mobile',
@@ -369,7 +382,9 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       // Message field
                       TextFormField(
                         controller: _messageController,
+                        focusNode: _messageFocusNode,
                         maxLines: 5,
+                        keyboardType: TextInputType.multiline,
                         decoration: InputDecoration(
                           hintText: 'Message',
                           filled: true,
@@ -452,6 +467,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
           const SizedBox(height: 90),
         ],
       ),
+    ),
     );
   }
 }

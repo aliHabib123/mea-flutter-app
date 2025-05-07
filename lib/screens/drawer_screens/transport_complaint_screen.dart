@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/keyboard_actions_text_field.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 
 class TransportComplaintScreen extends StatelessWidget {
@@ -39,6 +40,10 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
   final TextEditingController _timeController = TextEditingController();
   final TextEditingController _flightNumberController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  
+  // Focus nodes for keyboard actions
+  final FocusNode _flightNumberFocusNode = FocusNode();
+  final FocusNode _descriptionFocusNode = FocusNode();
 
   late TabController _tabController;
   bool _isInbound = true; // Track which tab is selected
@@ -61,6 +66,8 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
     _timeController.dispose();
     _flightNumberController.dispose();
     _descriptionController.dispose();
+    _flightNumberFocusNode.dispose();
+    _descriptionFocusNode.dispose();
     _tabController.dispose();
     super.dispose();
   }
@@ -114,8 +121,13 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Form(
+    return KeyboardActionsForm(
+      actions: [
+        KeyboardActionsForm.doneButton(_flightNumberFocusNode, doneButtonColor: Colors.blue),
+        KeyboardActionsForm.doneButton(_descriptionFocusNode, doneButtonColor: Colors.blue),
+      ],
+      child: SingleChildScrollView(
+        child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -333,6 +345,7 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
                   // Flight Number field
                   TextFormField(
                     controller: _flightNumberController,
+                    focusNode: _flightNumberFocusNode,
                     style: GoogleFonts.poppins(fontSize: 14),
                     decoration: InputDecoration(
                       labelText: 'Flight Number',
@@ -359,7 +372,9 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
                   // Description field (multi-line)
                   TextFormField(
                     controller: _descriptionController,
+                    focusNode: _descriptionFocusNode,
                     style: GoogleFonts.poppins(fontSize: 14),
+                    keyboardType: TextInputType.multiline,
                     decoration: InputDecoration(
                       labelText: 'Description',
                       labelStyle: GoogleFonts.poppins(fontSize: 14),
@@ -413,6 +428,7 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
           ],
         ),
       ),
+    ),
     );
   }
 }

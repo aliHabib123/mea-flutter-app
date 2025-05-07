@@ -39,6 +39,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _complaintController = TextEditingController();
   final FocusNode _complaintFocusNode = FocusNode();
+  final FocusNode _mobileFocusNode = FocusNode();
   String? _selectedTitle;
 
   final List<String> _titleOptions = [
@@ -56,6 +57,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
     _mobileController.dispose();
     _complaintController.dispose();
     _complaintFocusNode.dispose();
+    _mobileFocusNode.dispose();
     super.dispose();
   }
 
@@ -216,6 +218,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
   Widget build(BuildContext context) {
     return KeyboardActionsForm(
       actions: [
+        KeyboardActionsForm.doneButton(_mobileFocusNode, doneButtonColor: Colors.blue),
         KeyboardActionsForm.doneButton(_complaintFocusNode, doneButtonColor: Colors.blue),
       ],
       child: SingleChildScrollView(
@@ -362,6 +365,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                     // Mobile field
                     TextFormField(
                       controller: _mobileController,
+                      focusNode: _mobileFocusNode,
                       style: GoogleFonts.poppins(fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'Mobile',
