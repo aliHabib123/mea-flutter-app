@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:mea_mobile/widgets/flushbar_utils.dart';
+import 'package:mea_mobile/widgets/keyboard_actions_text_field.dart';
 
 class ComplaintScreen extends StatelessWidget {
   const ComplaintScreen({super.key});
@@ -36,6 +38,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _complaintController = TextEditingController();
+  final FocusNode _complaintFocusNode = FocusNode();
   String? _selectedTitle;
 
   final List<String> _titleOptions = [
@@ -52,15 +55,14 @@ class _ComplaintContentState extends State<ComplaintContent> {
     _emailController.dispose();
     _mobileController.dispose();
     _complaintController.dispose();
+    _complaintFocusNode.dispose();
     super.dispose();
   }
 
-  void _submitComplaint() {
+  Future<void> _submitComplaint() async {
     if (_formKey.currentState!.validate() && _selectedTitle != null) {
       // TODO: Implement API call to submit complaint
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Complaint submitted successfully')),
-      );
+      await showSuccessFlushbar(context, 'Complaint submitted successfully');
 
       // Clear form
       _nameController.clear();
@@ -72,6 +74,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
       });
     } else if (_selectedTitle == null) {
       // Show error for title dropdown
+      await showErrorFlushbar(context, 'Please select a complaint title');
       setState(() {}); // Trigger rebuild to show error
     }
   }
@@ -207,85 +210,65 @@ class _ComplaintContentState extends State<ComplaintContent> {
     );
   }
 
+
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header section with navy background - full width
-            Container(
-              width: double.infinity,
-              color: AppTheme.meaBlue,
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'WE HEAR YOU OUT!',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Do you have\na complaint?',
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Form fields section with padding
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Name and Title fields in a row
-                  Row(
-                    children: [
-                      // Name field (half width)
-                      Expanded(
-                        child: TextFormField(
-                          controller: _nameController,
-                          style: GoogleFonts.poppins(fontSize: 14),
-                          decoration: InputDecoration(
-                            labelText: 'Name',
-                            labelStyle: GoogleFonts.poppins(fontSize: 14),
-                            border: const OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            prefixText: '*',
-                            prefixStyle: const TextStyle(color: Colors.red),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your name';
-                            }
-                            return null;
-                          },
-                        ),
+    return KeyboardActionsForm(
+      actions: [
+        KeyboardActionsForm.doneButton(_complaintFocusNode, doneButtonColor: Colors.blue),
+      ],
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header section with navy background - full width
+              Container(
+                width: double.infinity,
+                color: AppTheme.meaBlue,
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'WE HEAR YOU OUT!',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
                       ),
-                      const SizedBox(width: 16),
-                      // Title dropdown (half width)
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => _showTitleDropdown(context),
-                          child: InputDecorator(
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Do you have\na complaint?',
+                      style: GoogleFonts.poppins(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Form fields section with padding
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Name and Title fields in a row
+                    Row(
+                      children: [
+                        // Name field (half width)
+                        Expanded(
+                          child: TextFormField(
+                            controller: _nameController,
+                            style: GoogleFonts.poppins(fontSize: 14),
                             decoration: InputDecoration(
-                              labelText: 'Title',
+                              labelText: 'Name',
                               labelStyle: GoogleFonts.poppins(fontSize: 14),
                               border: const OutlineInputBorder(
                                 borderRadius: BorderRadius.zero,
@@ -296,126 +279,158 @@ class _ComplaintContentState extends State<ComplaintContent> {
                               ),
                               prefixText: '*',
                               prefixStyle: const TextStyle(color: Colors.red),
-                              errorText:
-                                  _formKey.currentState?.validate() == false &&
-                                          _selectedTitle == null
-                                      ? 'Please select a title'
-                                      : null,
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _selectedTitle ?? 'Select',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color:
-                                        _selectedTitle != null
-                                            ? Colors.black
-                                            : Colors.black54,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your name';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Title dropdown (half width)
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => _showTitleDropdown(context),
+                            child: InputDecorator(
+                              decoration: InputDecoration(
+                                labelText: 'Title',
+                                labelStyle: GoogleFonts.poppins(fontSize: 14),
+                                border: const OutlineInputBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                prefixText: '*',
+                                prefixStyle: const TextStyle(color: Colors.red),
+                                errorText:
+                                    _formKey.currentState?.validate() ==
+                                                false &&
+                                            _selectedTitle == null
+                                        ? 'Please select a title'
+                                        : null,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    _selectedTitle ?? 'Select',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      color:
+                                          _selectedTitle != null
+                                              ? Colors.black
+                                              : Colors.black54,
+                                    ),
                                   ),
-                                ),
-                                const Icon(
-                                  Icons.arrow_drop_down,
-                                  color: Colors.black54,
-                                ),
-                              ],
+                                  const Icon(
+                                    Icons.arrow_drop_down,
+                                    color: Colors.black54,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Email field
-                  TextFormField(
-                    controller: _emailController,
-                    style: GoogleFonts.poppins(fontSize: 14),
-                    decoration: InputDecoration(
-                      labelText: 'Email',
-                      labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
+                      ],
                     ),
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // Mobile field
-                  TextFormField(
-                    controller: _mobileController,
-                    style: GoogleFonts.poppins(fontSize: 14),
-                    decoration: InputDecoration(
-                      labelText: 'Mobile',
-                      labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
+                    // Email field
+                    TextFormField(
+                      controller: _emailController,
+                      style: GoogleFonts.poppins(fontSize: 14),
+                      decoration: InputDecoration(
+                        labelText: 'Email',
+                        labelStyle: GoogleFonts.poppins(fontSize: 14),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
+                      keyboardType: TextInputType.emailAddress,
                     ),
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // Complaint field
-                  TextFormField(
-                    controller: _complaintController,
-                    style: GoogleFonts.poppins(fontSize: 14),
-                    decoration: InputDecoration(
-                      labelText: 'Complaint',
-                      labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
+                    // Mobile field
+                    TextFormField(
+                      controller: _mobileController,
+                      style: GoogleFonts.poppins(fontSize: 14),
+                      decoration: InputDecoration(
+                        labelText: 'Mobile',
+                        labelStyle: GoogleFonts.poppins(fontSize: 14),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      prefixText: '*',
-                      prefixStyle: const TextStyle(color: Colors.red),
-                      alignLabelWithHint: true,
+                      keyboardType: TextInputType.phone,
                     ),
-                    maxLines: 5,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your complaint';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 16),
 
-                  // Submit button
-                  ElevatedButton(
-                    onPressed: _submitComplaint,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.meaRed,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                    // Complaint field - using our reusable component
+                    TextFormField(
+                      controller: _complaintController,
+                      focusNode: _complaintFocusNode,
+                      style: GoogleFonts.poppins(fontSize: 14),
+                      decoration: InputDecoration(
+                        labelText: 'Complaint',
+                        labelStyle: GoogleFonts.poppins(fontSize: 14),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        prefixText: '*',
+                        prefixStyle: const TextStyle(color: Colors.red),
+                        alignLabelWithHint: true,
                       ),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
-                      ),
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your complaint';
+                        }
+                        return null;
+                      },
                     ),
-                    child: const Text('SUBMIT COMPLAINT'),
-                  ),
-                  const SizedBox(height: 40),
-                ],
+                    const SizedBox(height: 24),
+
+                    // Submit button
+                    ElevatedButton(
+                      onPressed: _submitComplaint,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        textStyle: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.zero,
+                        ),
+                      ),
+                      child: const Text('SUBMIT COMPLAINT'),
+                    ),
+                    const SizedBox(height: 140),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
