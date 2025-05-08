@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/complaint/complaint_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
@@ -63,17 +64,53 @@ class _ComplaintContentState extends State<ComplaintContent> {
 
   Future<void> _submitComplaint() async {
     if (_formKey.currentState!.validate() && _selectedTitle != null) {
-      // TODO: Implement API call to submit complaint
-      await showSuccessFlushbar(context, 'Complaint submitted successfully');
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
 
-      // Clear form
-      _nameController.clear();
-      _emailController.clear();
-      _mobileController.clear();
-      _complaintController.clear();
-      setState(() {
-        _selectedTitle = null;
-      });
+      try {
+        // Create complaint service instance
+        final complaintService = ComplaintService();
+
+        // Call API to submit complaint
+        final response = await complaintService.submitComplaint(
+          name: _nameController.text.trim(),
+          title: _selectedTitle!,
+          email: _emailController.text.trim(),
+          mobile: _mobileController.text.trim(),
+          complaint: _complaintController.text.trim(),
+        );
+
+        // Close loading dialog
+        Navigator.of(context).pop();
+
+        // Show success or error message based on response
+        if (response['success']) {
+          await showSuccessFlushbar(context, response['message']);
+
+          // Clear form on success
+          _nameController.clear();
+          _emailController.clear();
+          _mobileController.clear();
+          _complaintController.clear();
+          setState(() {
+            _selectedTitle = null;
+          });
+        } else {
+          await showErrorFlushbar(context, response['message']);
+        }
+      } catch (e) {
+        // Close loading dialog
+        Navigator.of(context).pop();
+        
+        // Show error message
+        await showErrorFlushbar(context, 'Error: ${e.toString()}');
+      }
     } else if (_selectedTitle == null) {
       // Show error for title dropdown
       await showErrorFlushbar(context, 'Please select a complaint title');
