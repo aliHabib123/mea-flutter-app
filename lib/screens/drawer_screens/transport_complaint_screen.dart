@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/complaint/transport_complaint_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
 import 'package:mea_mobile/widgets/keyboard_actions_text_field.dart';
@@ -75,18 +76,80 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
 
   Future<void> _submitComplaint() async {
     if (_formKey.currentState!.validate()) {
-      // TODO: Implement API call to submit transport complaint
-      await showSuccessFlushbar(
-        context,
-        '${_isInbound ? 'Inbound' : 'Outbound'} transport complaint submitted successfully',
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
       );
 
-      // Clear form
-      _driverNameController.clear();
-      _dateController.clear();
-      _timeController.clear();
-      _flightNumberController.clear();
-      _descriptionController.clear();
+      try {
+        // Format date from DD/MM/YYYY to YYYY-MM-DD for API
+        final dateParts = _dateController.text.split('/');
+        final formattedDate = '${dateParts[2]}-${dateParts[1].padLeft(2, '0')}-${dateParts[0].padLeft(2, '0')}'; 
+
+        // Format time to H:i format (24-hour format with hours and minutes)
+        String formattedTime;
+        final timeText = _timeController.text.trim();
+        
+        // Check if time is in AM/PM format
+        if (timeText.contains('AM') || timeText.contains('PM')) {
+          final timeParts = timeText.split(' ');
+          final hourMinute = timeParts[0].split(':');
+          int hour = int.parse(hourMinute[0]);
+          final minute = hourMinute[1];
+          
+          // Convert to 24-hour format
+          if (timeParts[1] == 'PM' && hour < 12) {
+            hour += 12;
+          } else if (timeParts[1] == 'AM' && hour == 12) {
+            hour = 0;
+          }
+          
+          formattedTime = '${hour.toString().padLeft(2, '0')}:$minute';
+        } else {
+          // If already in 24-hour format, just use it
+          formattedTime = timeText;
+        }
+
+        // Create transport complaint service instance
+        final transportComplaintService = TransportComplaintService();
+
+        // Call API to submit transport complaint
+        final response = await transportComplaintService.submitTransportComplaint(
+          type: _isInbound ? 'Inbound' : 'Outbound',
+          driverName: _driverNameController.text.trim(),
+          date: formattedDate,
+          time: formattedTime,
+          flightNumber: _flightNumberController.text.trim(),
+          description: _descriptionController.text.trim(),
+        );
+
+        // Close loading dialog
+        Navigator.of(context).pop();
+
+        // Show success or error message based on response
+        if (response['success']) {
+          await showSuccessFlushbar(context, response['message']);
+
+          // Clear form on success
+          _driverNameController.clear();
+          _dateController.clear();
+          _timeController.clear();
+          _flightNumberController.clear();
+          _descriptionController.clear();
+        } else {
+          await showErrorFlushbar(context, response['message']);
+        }
+      } catch (e) {
+        // Close loading dialog
+        Navigator.of(context).pop();
+        
+        // Show error message
+        await showErrorFlushbar(context, 'Error: ${e.toString()}');
+      }
     }
   }
 
