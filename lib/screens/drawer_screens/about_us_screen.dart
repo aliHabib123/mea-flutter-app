@@ -163,7 +163,7 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 // Social Media Banner
                 const BlueInfoBanner(type: BannerType.social),
 
-                const SizedBox(height: 32),
+                const SizedBox(height: 74),
               ],
             ),
           ),

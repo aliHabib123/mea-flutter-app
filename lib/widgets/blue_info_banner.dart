@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -18,7 +19,7 @@ class BlueInfoBanner extends StatefulWidget {
     required this.type,
 
     this.socialLinks,
-    this.showButton = true
+    this.showButton = true,
   });
 
   @override
@@ -61,19 +62,33 @@ class _BlueInfoBannerState extends State<BlueInfoBanner> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: AppTheme.meaBlue,
-      padding: const EdgeInsets.symmetric(vertical: 50.0, horizontal: 24.0),
-      child: widget.type == BannerType.loyalty
-          ? _buildLoyaltyContent(context)
-          : _buildSocialContent(),
-    );
+    if (widget.type == BannerType.loyalty) {
+      return Container(
+        width: double.infinity,
+        color: AppTheme.meaBlue,
+        padding: const EdgeInsets.symmetric(vertical: 50.0, horizontal: 24.0),
+        child: _buildLoyaltyContent(context),
+      );
+    } else {
+      return Container(
+        width: double.infinity,
+        color: AppTheme.meaBlue,
+        padding: const EdgeInsets.only(
+          top: 40.0,
+          bottom: 60.0,
+          left: 24.0,
+          right: 24.0,
+        ),
+        child: _buildSocialContent(),
+      );
+    }
   }
 
   Widget _buildLoyaltyContent(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: Colors.white));
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -166,18 +181,20 @@ class _BlueInfoBannerState extends State<BlueInfoBanner> {
           ),
         ),
         const SizedBox(height: 16),
+
+        // Social media icons
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildSocialIcon(Icons.facebook, 'Facebook'),
+            _buildSocialIcon(FontAwesomeIcons.facebook, 'Facebook'),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.webhook, 'Twitter/X'),
+            _buildSocialIcon(FontAwesomeIcons.twitter, 'Twitter/X'),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.camera_alt, 'Instagram'),
+            _buildSocialIcon(FontAwesomeIcons.instagram, 'Instagram'),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.play_circle_filled, 'YouTube'),
+            _buildSocialIcon(FontAwesomeIcons.youtube, 'YouTube'),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.music_note, 'TikTok'),
+            _buildSocialIcon(FontAwesomeIcons.tiktok, 'TikTok'),
           ],
         ),
       ],
@@ -193,7 +210,7 @@ class _BlueInfoBannerState extends State<BlueInfoBanner> {
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
       ),
-      child: Center(child: Icon(icon, color: Colors.white, size: 20)),
+      child: Center(child: FaIcon(icon, color: Colors.white, size: 20)),
     );
   }
 }
