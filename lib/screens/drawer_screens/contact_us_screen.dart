@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/services/contact/contact_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
@@ -75,34 +76,55 @@ class _ContactUsContentState extends State<ContactUsContent> {
     return emailRegExp.hasMatch(email);
   }
 
-  // Fake submit function
+  // Submit contact form to API
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
         _isSubmitting = true;
       });
 
-      // Simulate network delay
-      await Future.delayed(const Duration(seconds: 1));
+      try {
+        // Create contact service instance
+        final contactService = ContactService();
 
-      // Show success message
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-
-        // Reset form
-        _formKey.currentState!.reset();
-        _nameController.clear();
-        _emailController.clear();
-        _mobileController.clear();
-        _messageController.clear();
-
-        // Show success message using Flushbar
-        await showSuccessFlushbar(
-          context,
-          'Your message has been sent successfully!',
+        // Call API to submit contact message
+        final response = await contactService.submitContactMessage(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          mobile: _mobileController.text.trim(),
+          message: _messageController.text.trim(),
         );
+
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+          });
+
+          // Show success or error message based on response
+          if (response['success']) {
+            // Reset form on success
+            _formKey.currentState!.reset();
+            _nameController.clear();
+            _emailController.clear();
+            _mobileController.clear();
+            _messageController.clear();
+
+            // Show success message
+            await showSuccessFlushbar(context, response['message']);
+          } else {
+            // Show error message
+            await showErrorFlushbar(context, response['message']);
+          }
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+          });
+          
+          // Show error message
+          await showErrorFlushbar(context, 'Error: ${e.toString()}');
+        }
       }
     }
   }
