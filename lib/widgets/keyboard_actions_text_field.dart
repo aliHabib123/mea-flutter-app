@@ -19,7 +19,7 @@ class KeyboardActionsTextField extends StatelessWidget {
   final TextStyle? style;
 
   const KeyboardActionsTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.focusNode,
     required this.labelText,
@@ -35,7 +35,7 @@ class KeyboardActionsTextField extends StatelessWidget {
       vertical: 12,
     ),
     this.style,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -101,11 +101,11 @@ class KeyboardActionsForm extends StatelessWidget {
   final Color keyboardBarColor;
 
   const KeyboardActionsForm({
-    Key? key,
+    super.key,
     required this.actions,
     required this.child,
     this.keyboardBarColor = const Color(0xFFEEEEEE),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

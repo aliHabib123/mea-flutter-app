@@ -270,6 +270,8 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
 
               // Sales items list
               Expanded(child: _buildSalesItemsList(snapshot.data!)),
+
+              const SizedBox(height: 140),
             ],
           );
         },
@@ -447,10 +449,10 @@ class _MySalesBoxContentState extends State<MySalesBoxContent> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(item.status).withOpacity(0.1),
+                        color: _getStatusColor(item.status).withAlpha(25),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: _getStatusColor(item.status).withOpacity(0.5),
+                          color: _getStatusColor(item.status).withAlpha(128),
                         ),
                       ),
                       child: Text(

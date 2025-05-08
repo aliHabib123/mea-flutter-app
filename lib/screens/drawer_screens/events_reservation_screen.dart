@@ -408,7 +408,7 @@ class EventReservationDetailScreen extends StatelessWidget {
     int? selectedSeats;
     List<TextEditingController> guestControllers = [];
     final ReservationService reservationService = ReservationService();
-    bool _isSubmitting = false;
+    bool isSubmitting = false;
 
     showDialog(
       context: context,
@@ -534,7 +534,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                             minimumSize: const Size(180, 50),
                           ),
                           onPressed:
-                              _isSubmitting
+                              isSubmitting
                                   ? null
                                   : () async {
                                     // Check if all guest names are filled
@@ -545,9 +545,7 @@ class EventReservationDetailScreen extends StatelessWidget {
 
                                     if (allFilled) {
                                       // Set submitting state
-                                      setState(() {
-                                        _isSubmitting = true;
-                                      });
+                                      setState(() => isSubmitting = true);
 
                                       try {
                                         // Get current date and time in the required format
@@ -614,7 +612,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                                     }
                                   },
                           child:
-                              _isSubmitting
+                              isSubmitting
                                   ? const SizedBox(
                                     width: 20,
                                     height: 20,

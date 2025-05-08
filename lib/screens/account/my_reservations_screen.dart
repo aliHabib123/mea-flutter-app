@@ -326,11 +326,9 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.meaBlue.withOpacity(0.1),
+                    color: AppTheme.meaBlue.withAlpha(25),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppTheme.meaBlue.withOpacity(0.3),
-                    ),
+                    border: Border.all(color: AppTheme.meaBlue.withAlpha(75)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

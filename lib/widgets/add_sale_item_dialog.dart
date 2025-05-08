@@ -149,7 +149,6 @@ class _AddSaleItemDialogState extends State<AddSaleItemDialog> {
                 ),
                 const SizedBox(height: 24),
 
-
                 // Title field
                 TextField(
                   controller: _titleController,
@@ -217,7 +216,7 @@ class _AddSaleItemDialogState extends State<AddSaleItemDialog> {
                 const SizedBox(height: 8),
 
                 // Selected images grid
-                if (_selectedImages.isNotEmpty) ...[  
+                if (_selectedImages.isNotEmpty) ...[
                   SizedBox(
                     height: 100,
                     child: ListView.builder(
@@ -292,7 +291,7 @@ class _AddSaleItemDialogState extends State<AddSaleItemDialog> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      disabledBackgroundColor: AppTheme.meaRed.withOpacity(0.5),
+                      disabledBackgroundColor: AppTheme.meaRed,
                     ),
                     child:
                         _isSubmitting
