@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/screens/loyalty_points_screen.dart';
@@ -11,14 +12,20 @@ enum BannerType { loyalty, social }
 class BlueInfoBanner extends StatefulWidget {
   final BannerType type;
 
-  final List<String>? socialLinks;
+  // Social media links with default values
+  final Map<String, String> socialLinks;
   final bool showButton;
 
   const BlueInfoBanner({
     super.key,
     required this.type,
-
-    this.socialLinks,
+    this.socialLinks = const {
+      'facebook': 'https://www.facebook.com/MiddleEastAirlines.AirLiban',
+      'twitter': 'https://x.com/MEAAIRLIBAN',
+      'instagram': 'https://www.instagram.com/mea_airliban',
+      'youtube': 'https://www.youtube.com/@MEA1945',
+      'tiktok': 'https://www.tiktok.com/@middleeastairlines',
+    },
     this.showButton = true,
   });
 
@@ -186,31 +193,55 @@ class _BlueInfoBannerState extends State<BlueInfoBanner> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildSocialIcon(FontAwesomeIcons.facebook, 'Facebook'),
+            _buildSocialIcon(FontAwesomeIcons.facebook, 'facebook', 'Facebook'),
             const SizedBox(width: 12),
-            _buildSocialIcon(FontAwesomeIcons.twitter, 'Twitter/X'),
+            _buildSocialIcon(FontAwesomeIcons.twitter, 'twitter', 'Twitter/X'),
             const SizedBox(width: 12),
-            _buildSocialIcon(FontAwesomeIcons.instagram, 'Instagram'),
+            _buildSocialIcon(
+              FontAwesomeIcons.instagram,
+              'instagram',
+              'Instagram',
+            ),
             const SizedBox(width: 12),
-            _buildSocialIcon(FontAwesomeIcons.youtube, 'YouTube'),
+            _buildSocialIcon(FontAwesomeIcons.youtube, 'youtube', 'YouTube'),
             const SizedBox(width: 12),
-            _buildSocialIcon(FontAwesomeIcons.tiktok, 'TikTok'),
+            _buildSocialIcon(FontAwesomeIcons.tiktok, 'tiktok', 'TikTok'),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildSocialIcon(IconData icon, String platform) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+  Widget _buildSocialIcon(IconData icon, String key, String platform) {
+    return InkWell(
+      onTap: () => _launchSocialMedia(key),
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: Center(child: FaIcon(icon, color: Colors.white, size: 20)),
       ),
-      child: Center(child: FaIcon(icon, color: Colors.white, size: 20)),
     );
+  }
+
+  // Method to launch social media URLs
+  Future<void> _launchSocialMedia(String platform) async {
+    final url = widget.socialLinks[platform];
+    if (url != null) {
+      try {
+        final Uri uri = Uri.parse(url);
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        } else {
+          debugPrint('Could not launch $url');
+        }
+      } catch (e) {
+        debugPrint('Error launching URL: $e');
+      }
+    }
   }
 }
