@@ -22,7 +22,16 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
     super.initState();
   }
 
-  Future<void> _launchWhatsApp(String phoneNumber) async {
+  Future<void> _launchWhatsApp(String? phoneNumber) async {
+    // If phone number is null or empty, show error message
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No WhatsApp number available')),
+      );
+      return;
+    }
+    
     final whatsappUrl = "https://wa.me/$phoneNumber";
     final uri = Uri.parse(whatsappUrl);
     if (await canLaunchUrl(uri)) {

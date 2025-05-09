@@ -4,9 +4,9 @@ class SaleItemModel {
   final String title;
   final String description;
   final String price;
-  final String contactPhone;
-  final String contactEmail;
-  final String location;
+  final String? contactPhone;
+  final String? contactEmail;
+  final String? location;
   final int userId;
   final int saleCategoryId;
   final List<String> images;
@@ -49,9 +49,9 @@ class SaleItemModel {
       title: json['title'],
       description: json['description'],
       price: json['price'],
-      contactPhone: json['contact_phone'],
-      contactEmail: json['contact_email'],
-      location: json['location'],
+      contactPhone: json['contact_phone'] ?? '',
+      contactEmail: json['contact_email'] ?? '',
+      location: json['location'] ?? '',
       userId: json['user_id'],
       saleCategoryId: json['sale_category_id'],
       images: List<String>.from(json['images']),
