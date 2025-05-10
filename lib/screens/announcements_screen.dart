@@ -4,11 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:mea_mobile/services/notification_service.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/models/notification_model.dart';
+import 'package:mea_mobile/models/user_model.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
-class AnnouncementsScreen extends StatelessWidget {
+class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
 
   // Static method to get just the content without the wrapper
@@ -17,11 +19,42 @@ class AnnouncementsScreen extends StatelessWidget {
   }
 
   @override
+  State<AnnouncementsScreen> createState() => _AnnouncementsScreenState();
+}
+
+class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
+  final AuthService _authService = AuthService();
+  UserModel? _user;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    try {
+      final user = await _authService.getCurrentUser();
+      setState(() {
+        _user = user;
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Error loading user data: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MEAScreenWrapper(
       useSecondaryTheme: true,
       title: 'ANNOUNCEMENTS',
       selectedIndex: 0,
+      user: _user, // Pass the user to the MEAScreenWrapper
       onBottomNavItemTapped: (index) {
         Navigator.pushReplacementNamed(
           context,
@@ -29,7 +62,9 @@ class AnnouncementsScreen extends StatelessWidget {
           arguments: {'initialTabIndex': index},
         );
       },
-      child: getContent(),
+      child: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : AnnouncementsScreen.getContent(),
     );
   }
 }
