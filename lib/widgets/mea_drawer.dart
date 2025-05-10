@@ -22,6 +22,41 @@ class MEADrawer extends StatelessWidget {
 
   const MEADrawer({super.key, this.user, this.onMenuItemTap, this.onClose});
 
+  // Helper method to launch WhatsApp group without BuildContext usage across async gaps
+  void _launchWhatsAppGroup(BuildContext context) {
+    const url = 'https://chat.whatsapp.com/Jvd9WcQX6yI1Byj7UZdTUk';
+    
+    // Get the ScaffoldMessenger before any async operations
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    
+    // Use a separate async function to handle the URL launching
+    _handleUrlLaunch(url, scaffoldMessenger);
+  }
+  
+  // This method handles the async operations without using BuildContext
+  Future<void> _handleUrlLaunch(String url, ScaffoldMessengerState scaffoldMessenger) async {
+    try {
+      final canLaunch = await canLaunchUrl(Uri.parse(url));
+      if (canLaunch) {
+        await launchUrl(Uri.parse(url));
+      } else {
+        // Show error message using the captured ScaffoldMessengerState
+        scaffoldMessenger.showSnackBar(
+          const SnackBar(
+            content: Text('Could not launch WhatsApp'),
+          ),
+        );
+      }
+    } catch (e) {
+      // Show error message using the captured ScaffoldMessengerState
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text('Error: ${e.toString()}'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -437,19 +472,9 @@ class MEADrawer extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8.0),
                       ),
                     ),
-                    onPressed: () async {
-                      // WhatsApp group invite URL
-                      const url =
-                          'https://chat.whatsapp.com/Jvd9WcQX6yI1Byj7UZdTUk';
-                      if (await canLaunchUrl(Uri.parse(url))) {
-                        await launchUrl(Uri.parse(url));
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Could not launch WhatsApp'),
-                          ),
-                        );
-                      }
+                    onPressed: () {
+                      // Launch WhatsApp group without using context after async gap
+                      _launchWhatsAppGroup(context);
                     },
                   ),
                 ),
