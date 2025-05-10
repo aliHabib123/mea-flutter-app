@@ -231,6 +231,9 @@ class _SyndicateRegistrationScreenState
         final syndicateService = SyndicateService();
         await syndicateService.registerSyndicate(requestBody);
 
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
+
         // Hide loading dialog
         Navigator.pop(context);
 
@@ -239,6 +242,9 @@ class _SyndicateRegistrationScreenState
           _registrationSuccess = true;
         });
       } catch (e) {
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
+
         // Hide loading dialog
         Navigator.pop(context);
 
@@ -255,26 +261,38 @@ class _SyndicateRegistrationScreenState
               );
             });
           } else {
-            ErrorMessage.show(context, message: e.message);
+            // Check if widget is still mounted before proceeding
+            if (mounted) {
+              ErrorMessage.show(context, message: e.message);
+            }
           }
         } else {
-          ErrorMessage.show(
-            context,
-            message: 'Registration failed. Please try again.',
-          );
+          // Check if widget is still mounted before proceeding
+          if (mounted) {
+            ErrorMessage.show(
+              context,
+              message: 'Registration failed. Please try again.',
+            );
+          }
         }
       }
     } catch (e) {
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+
       // Hide loading dialog
       Navigator.pop(context);
 
-      // Show error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      // Check if widget is still mounted before proceeding
+      if (mounted) {
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
