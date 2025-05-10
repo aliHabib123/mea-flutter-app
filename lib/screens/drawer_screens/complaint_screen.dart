@@ -65,13 +65,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
   Future<void> _submitComplaint() async {
     if (_formKey.currentState!.validate() && _selectedTitle != null) {
       // Show loading indicator
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      _showLoadingIndicator();
 
       try {
         // Create complaint service instance
@@ -86,12 +80,16 @@ class _ComplaintContentState extends State<ComplaintContent> {
           complaint: _complaintController.text.trim(),
         );
 
+        // Check if widget is still mounted after async operation
+        if (!mounted) return;
+
         // Close loading dialog
-        Navigator.of(context).pop();
+        _dismissLoadingIndicator();
 
         // Show success or error message based on response
         if (response['success']) {
-          await showSuccessFlushbar(context, response['message']);
+          // Use the helper method to show success message
+          await _showSuccess(response['message']);
 
           // Clear form on success
           _nameController.clear();
@@ -102,20 +100,50 @@ class _ComplaintContentState extends State<ComplaintContent> {
             _selectedTitle = null;
           });
         } else {
-          await showErrorFlushbar(context, response['message']);
+          // Use the helper method to show error message
+          await _showError(response['message']);
         }
       } catch (e) {
+        // Check if widget is still mounted after async operation
+        if (!mounted) return;
+
         // Close loading dialog
-        Navigator.of(context).pop();
-        
+        _dismissLoadingIndicator();
+
         // Show error message
-        await showErrorFlushbar(context, 'Error: ${e.toString()}');
+        await _showError('Error: ${e.toString()}');
       }
     } else if (_selectedTitle == null) {
-      // Show error for title dropdown
-      await showErrorFlushbar(context, 'Please select a complaint title');
+      // Show error for title dropdown without async gap
+      _showError('Please select a complaint title');
       setState(() {}); // Trigger rebuild to show error
     }
+  }
+
+  // Helper method to show loading indicator
+  void _showLoadingIndicator() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  // Helper method to dismiss loading indicator
+  void _dismissLoadingIndicator() {
+    Navigator.of(context).pop();
+  }
+
+  // Helper method to show success message
+  Future<void> _showSuccess(String message) async {
+    if (!mounted) return;
+    await showSuccessFlushbar(context, message);
+  }
+
+  // Helper method to show error message
+  Future<void> _showError(String message) async {
+    if (!mounted) return;
+    await showErrorFlushbar(context, message);
   }
 
   void _showTitleDropdown(BuildContext context) {
