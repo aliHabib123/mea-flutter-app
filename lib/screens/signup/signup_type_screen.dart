@@ -29,122 +29,170 @@ class SignUpTypeScreen extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(color: Colors.black.withAlpha(100)),
           child: SafeArea(
-            child: SingleChildScrollView(
-              physics: const NeverScrollableScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 40),
-
-                    // Title
-                    Text(
-                      'Sign Up',
-                      style: GoogleFonts.playfairDisplay(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+            child: Center(
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Title
+                      Text(
+                        'Sign Up',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 5),
+                      const SizedBox(height: 5),
 
-                    // Subtitle with underline
-                    Column(
-                      children: [
-                        Text(
-                          'Sign up to get started',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                        Container(
-                          width: 100,
-                          height: 1,
-                          color: Colors.white,
-                          margin: const EdgeInsets.only(top: 4),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    // Have an account? Sign in text
-                    RichText(
-                      text: TextSpan(
-                        text: "Have an account? ",
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.white,
-                        ),
+                      // Subtitle with underline
+                      Column(
                         children: [
-                          TextSpan(
-                            text: 'Sign in',
+                          Text(
+                            'Sign up to get started',
                             style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.meaRed,
-                              decoration: TextDecoration.underline,
+                              fontSize: 16,
+                              color: Colors.white,
                             ),
-                            recognizer:
-                                TapGestureRecognizer()
-                                  ..onTap = () {
-                                    // Navigate to sign in screen
-                                    Navigator.pushReplacementNamed(
-                                      context,
-                                      '/signin',
-                                    );
-                                  },
+                          ),
+                          Container(
+                            width: 100,
+                            height: 1,
+                            color: Colors.white,
+                            margin: const EdgeInsets.only(top: 4),
                           ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 30),
+                      const SizedBox(height: 30),
 
-                    // User type options
-                    GridView.count(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 20,
-                      mainAxisSpacing: 20,
-                      children: [
-                        // Cabin Crew option
-                        _buildUserTypeCard(
-                          context,
-                          'CABIN CREW',
-                          AppAssets.cabinCrewIcon,
-                          () {
+                      // General Sign Up button (Others)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder:
-                                    (context) => const CabinCrewSignUpScreen(),
+                                    (context) => const OthersSignUpScreen(),
                               ),
                             );
                           },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaRed,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                          ),
+                          child: Text(
+                            'SIGN UP',
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
+                      ),
 
-                        // Pilot option
-                        _buildUserTypeCard(
-                          context,
-                          'PILOT',
-                          AppAssets.pilotIcon,
-                          () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const PilotSignUpScreen(),
+                      const SizedBox(height: 50),
+
+                      // Or separator
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 1,
+                              color: Colors.white.withAlpha(128),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                            ),
+                            child: Text(
+                              'OR',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              height: 1,
+                              color: Colors.white.withAlpha(128),
+                            ),
+                          ),
+                        ],
+                      ),
 
-                        // Organization 1 option - commented out
-                        /*
+                      const SizedBox(height: 50),
+
+                      // Guidance text for crew members
+                      Text(
+                        'If you are a Cabin Crew member or Pilot, please select below:',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: Colors.white,
+                          height: 1.3,
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      // Crew type options
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 20,
+                        children: [
+                          // Cabin Crew option
+                          _buildUserTypeCard(
+                            context,
+                            'CABIN CREW',
+                            AppAssets.cabinCrewIcon,
+                            () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          const CabinCrewSignUpScreen(),
+                                ),
+                              );
+                            },
+                          ),
+
+                          // Pilot option
+                          _buildUserTypeCard(
+                            context,
+                            'PILOT',
+                            AppAssets.pilotIcon,
+                            () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => const PilotSignUpScreen(),
+                                ),
+                              );
+                            },
+                          ),
+
+                          // Organization 1 option - commented out
+                          /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 1',
@@ -160,8 +208,8 @@ class SignUpTypeScreen extends StatelessWidget {
                         ),
                         */
 
-                        // Organization 2 option - commented out
-                        /*
+                          // Organization 2 option - commented out
+                          /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 2',
@@ -177,8 +225,8 @@ class SignUpTypeScreen extends StatelessWidget {
                         ),
                         */
 
-                        // Organization 3 option - commented out
-                        /*
+                          // Organization 3 option - commented out
+                          /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 3',
@@ -193,24 +241,42 @@ class SignUpTypeScreen extends StatelessWidget {
                           },
                         ),
                         */
+                        ],
+                      ),
+                      const SizedBox(height: 100),
 
-                        // Others option
-                        _buildUserTypeCard(
-                          context,
-                          'OTHERS',
-                          AppAssets.pilotIcon,
-                          () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const OthersSignUpScreen(),
+                      // Have an account? Sign in text
+                      RichText(
+                        text: TextSpan(
+                          text: "Have an account? ",
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: 'Sign in',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.meaRed,
+                                decoration: TextDecoration.underline,
                               ),
-                            );
-                          },
+                              recognizer:
+                                  TapGestureRecognizer()
+                                    ..onTap = () {
+                                      // Navigate to sign in screen
+                                      Navigator.pushReplacementNamed(
+                                        context,
+                                        '/signin',
+                                      );
+                                    },
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

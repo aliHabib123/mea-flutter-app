@@ -9,7 +9,7 @@ import 'package:mea_mobile/widgets/custom_dropdown.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:signature/signature.dart';
+// Signature package removed
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -37,27 +37,18 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   final _passwordController = TextEditingController();
   // Confirm password field removed as requested
 
-  // Signature controller
-  final SignatureController _signatureController = SignatureController(
-    penStrokeWidth: 2,
-    penColor: Colors.black,
-    exportBackgroundColor: Colors.white,
-  );
-
   // Error state tracking
   final Map<String, bool> _hasError = {};
 
   // Dropdown values
-  Map<String, String>? _selectedBloodType;
+  // Blood type field removed
   Map<String, String>? _selectedGender;
 
   // Profile picture
   File? _profilePictureFile;
   String? _profilePicturePath;
 
-  // Signature
-  Uint8List? _signatureImage;
-  bool _hasSignature = false;
+  // Signature removed
 
   @override
   void dispose() {
@@ -67,7 +58,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     _addressController.dispose();
     _emailController.dispose();
     _mobileController.dispose();
-    _signatureController.dispose();
+    // Signature controller dispose removed
     // Username controller removed
     _passwordController.dispose();
     // Confirm password controller removed
@@ -77,10 +68,11 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
   // Title dropdown options
   final List<Map<String, String>> titleOptions = [
-    {'display': 'Guest', 'value': 'others-guest'},
-    {'display': 'Partner', 'value': 'others-partner'},
-    {'display': 'Visitor', 'value': 'others-visitor'},
-    {'display': 'Contractor', 'value': 'others-contractor'},
+    {'display': 'Mr.', 'value': 'mr'},
+    {'display': 'Mrs.', 'value': 'mrs'},
+    {'display': 'Ms.', 'value': 'ms'},
+    {'display': 'Dr.', 'value': 'dr'},
+    {'display': 'Prof.', 'value': 'prof'},
   ];
 
   // Helper method to get the title map from the internal value
@@ -108,13 +100,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         _hasError['title'] = false;
       }
 
-      // Blood Type validation (now optional)
-      if (_selectedBloodType == null) {
-        // No validation error for missing blood type
-        _hasError['bloodType'] = false;
-      } else {
-        _hasError['bloodType'] = false;
-      }
+      // Blood Type validation removed
 
       // Gender validation
       if (_selectedGender == null) {
@@ -132,12 +118,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         _hasError['profilePicture'] = false;
       }
 
-      if (!_hasSignature) {
-        _hasError['signature'] = true;
-        isValid = false;
-      } else {
-        _hasError['signature'] = false;
-      }
+      // Signature validation removed
     });
 
     return isValid;
@@ -326,7 +307,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
                                 const SizedBox(height: 8),
 
-                                // Row: Title and Blood Type
+                                // Title dropdown row (Blood Type removed)
                                 Row(
                                   children: [
                                     // Title dropdown
@@ -356,61 +337,6 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                           });
                                         },
                                       ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    // Blood Type dropdown
-                                    Expanded(
-                                      child:
-                                          CustomDropdown<Map<String, String>>(
-                                            hint: 'Blood Type',
-                                            value: _selectedBloodType,
-                                            items: [
-                                              {
-                                                'display': 'A Positive',
-                                                'value': 'A+',
-                                              },
-                                              {
-                                                'display': 'A Negative',
-                                                'value': 'A-',
-                                              },
-                                              {
-                                                'display': 'B Positive',
-                                                'value': 'B+',
-                                              },
-                                              {
-                                                'display': 'B Negative',
-                                                'value': 'B-',
-                                              },
-                                              {
-                                                'display': 'AB Positive',
-                                                'value': 'AB+',
-                                              },
-                                              {
-                                                'display': 'AB Negative',
-                                                'value': 'AB-',
-                                              },
-                                              {
-                                                'display': 'O Positive',
-                                                'value': 'O+',
-                                              },
-                                              {
-                                                'display': 'O Negative',
-                                                'value': 'O-',
-                                              },
-                                            ],
-                                            hasError:
-                                                _hasError['bloodType'] == true,
-                                            isRequired: true,
-                                            itemAsString:
-                                                (item) => item['display']!,
-                                            onChanged: (value) {
-                                              setState(() {
-                                                _selectedBloodType = value;
-                                                _hasError['bloodType'] =
-                                                    value == null;
-                                              });
-                                            },
-                                          ),
                                     ),
                                   ],
                                 ),
@@ -490,73 +416,12 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                   ],
                                 ),
 
-                                const SizedBox(height: 8),
+                                // const SizedBox(height: 8),
 
-                                // Signature
-                                InkWell(
-                                  onTap: _showSignaturePad,
-                                  child: Container(
-                                    height: 50,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withAlpha(128),
-                                      border:
-                                          _hasError['signature'] == true
-                                              ? Border.all(
-                                                color: Colors.red,
-                                                width: 1.0,
-                                              )
-                                              : null,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        if (_signatureImage != null) ...[
-                                          // Show signature preview
-                                          Container(
-                                            width: 80,
-                                            height: 40,
-                                            margin: const EdgeInsets.only(
-                                              left: 5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withAlpha(
-                                                180,
-                                              ),
-                                              image: DecorationImage(
-                                                image: MemoryImage(
-                                                  _signatureImage!,
-                                                ),
-                                                fit: BoxFit.contain,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                        ],
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                            ),
-                                            child: Text(
-                                              _hasSignature
-                                                  ? 'Change'
-                                                  : '*Signature',
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 14,
-                                                color: Colors.white70,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(height: 8),
+                                // const SizedBox(height: 8),
 
                                 // Username field removed as requested
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 10),
 
                                 // Password
                                 _buildPasswordField(
@@ -683,9 +548,10 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         mobile: _mobileController.text,
         address: _addressController.text,
         profilePicture: profilePictureBytes,
-        signature: _signatureImage,
+        signature:
+            null, // Signature field removed but passing null as it's required
         gender: _selectedGender?['value'],
-        bloodType: _selectedBloodType?['value'],
+        // Blood type field removed
         title: _titleController.text,
       );
 
@@ -781,94 +647,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     }
   }
 
-  // Show signature pad dialog
-  Future<void> _showSignaturePad() async {
-    _signatureController.clear();
-
-    await showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            backgroundColor: Colors.white,
-            titlePadding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-            title: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Draw Your Signature',
-                    style: GoogleFonts.poppins(
-                      color: Colors.black,
-                      fontSize: 18,
-                    ),
-                    textAlign: TextAlign.left,
-                  ),
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(Icons.close, color: AppTheme.meaRed, size: 24),
-                  ),
-                ],
-              ),
-            ),
-            contentPadding: EdgeInsets.all(0),
-            content: Container(
-              width: MediaQuery.of(context).size.width * 0.95,
-              height: 250,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.zero,
-              ),
-              child: Signature(
-                controller: _signatureController,
-                backgroundColor: Colors.white,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  _signatureController.clear();
-                },
-                child: Text(
-                  'Clear',
-                  style: GoogleFonts.poppins(color: Colors.black),
-                ),
-              ),
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.meaRed,
-                ),
-                onPressed: () async {
-                  if (_signatureController.isNotEmpty) {
-                    final signature = await _signatureController.toPngBytes();
-                    if (signature != null) {
-                      setState(() {
-                        _signatureImage = signature;
-                        _hasSignature = true;
-                        _hasError['signature'] = false;
-                      });
-                    }
-                    Navigator.pop(context);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please draw your signature'),
-                      ),
-                    );
-                  }
-                },
-                child: Text(
-                  'Save',
-                  style: GoogleFonts.poppins(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-    );
-  }
+  // Signature pad dialog method removed
 
   Widget _buildTextField({
     required TextEditingController controller,
