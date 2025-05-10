@@ -29,7 +29,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
   final _scrollController = ScrollController();
 
   // Form controllers
-  final _staffNoController = TextEditingController();
+  // Staff number field removed as requested
   final _fullNameController = TextEditingController();
   final _titleController = TextEditingController();
   final _addressController = TextEditingController();
@@ -63,7 +63,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
 
   @override
   void dispose() {
-    _staffNoController.dispose();
+    // Staff number controller disposal removed
     _fullNameController.dispose();
     _titleController.dispose();
     _addressController.dispose();
@@ -243,18 +243,9 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
                             key: _formKey,
                             child: Column(
                               children: [
-                                // First row: Staff No and Profile Picture
+                                // Profile Picture Row
                                 Row(
                                   children: [
-                                    // Staff No
-                                    Expanded(
-                                      child: _buildTextField(
-                                        controller: _staffNoController,
-                                        label: 'Staff No',
-                                        isRequired: true,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
                                     // Profile Picture
                                     Expanded(
                                       child: InkWell(
@@ -641,7 +632,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
         'password': _passwordController.text,
         'password_confirmation': _passwordController.text,
         'user_type': _titleController.text,
-        'staff_number': _staffNoController.text,
+        // Staff number field removed
         'mobile': _mobileController.text,
         'address': _addressController.text,
         'gender': _selectedGender?['value'],
@@ -662,7 +653,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
           'name': _fullNameController.text,
           'email': _emailController.text,
           'password': _passwordController.text,
-          'staffNumber': _staffNoController.text,
+          // Staff number field removed
           'mobile': _mobileController.text,
           'address': _addressController.text,
           'profilePicture': profilePictureBytes,
@@ -702,7 +693,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
           _validationErrors = errors;
           // Mark fields with errors
           if (errors.containsKey('email')) _hasError['email'] = true;
-          if (errors.containsKey('staff_number')) _hasError['staffNo'] = true;
+          // Staff number validation removed
           if (errors.containsKey('mobile')) _hasError['mobile'] = true;
           if (errors.containsKey('password')) _hasError['password'] = true;
         });

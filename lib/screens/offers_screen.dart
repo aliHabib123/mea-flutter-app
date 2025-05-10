@@ -145,7 +145,7 @@ class _OffersScreenState extends State<OffersScreen> {
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(color: Colors.white.withOpacity(0.3)),
+          child: Container(color: Colors.white.withAlpha(75)),
         );
       },
       onEnd: () {
@@ -293,8 +293,6 @@ class _OffersScreenState extends State<OffersScreen> {
     );
   }
 
-
-
   Widget _buildOfferCard(OfferModel offer) {
     return Container(
       margin: const EdgeInsets.only(
@@ -351,9 +349,10 @@ class _OffersScreenState extends State<OffersScreen> {
                         Material(
                           color: Colors.transparent,
                           child: InkWell(
-                            splashColor: Colors.white.withOpacity(0.1),
+                            splashColor: Colors.white.withAlpha(75),
                             highlightColor: Colors.transparent,
-                            onTap: () => _navigateToOfferDetails(context, offer),
+                            onTap:
+                                () => _navigateToOfferDetails(context, offer),
                           ),
                         ),
                       ],
@@ -683,8 +682,6 @@ class _OffersScreenState extends State<OffersScreen> {
       ),
     );
   }
-
-
 
   Color _hexToColor(String hexString) {
     final buffer = StringBuffer();

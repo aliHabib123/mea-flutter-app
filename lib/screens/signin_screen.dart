@@ -599,7 +599,7 @@ class _SignInScreenState extends State<SignInScreen>
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.7),
+                color: Colors.red.withAlpha(179),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(

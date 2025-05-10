@@ -522,7 +522,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
-          child: Container(color: Colors.white.withOpacity(0.3)),
+          child: Container(color: Colors.white.withAlpha(76)),
         );
       },
       onEnd: () {

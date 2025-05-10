@@ -28,7 +28,7 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
   final _scrollController = ScrollController();
 
   // Form controllers
-  final _staffNoController = TextEditingController();
+  // Staff number field removed as requested
   final _fullNameController = TextEditingController();
   final _titleController = TextEditingController();
   final _addressController = TextEditingController();
@@ -62,7 +62,7 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
 
   @override
   void dispose() {
-    _staffNoController.dispose();
+    // Staff number controller disposal removed
     _fullNameController.dispose();
     _titleController.dispose();
     _addressController.dispose();
@@ -244,18 +244,9 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
                             key: _formKey,
                             child: Column(
                               children: [
-                                // First row: Staff No and Profile Picture
+                                // Profile Picture Row
                                 Row(
                                   children: [
-                                    // Staff No
-                                    Expanded(
-                                      child: _buildTextField(
-                                        controller: _staffNoController,
-                                        label: 'Staff No',
-                                        isRequired: false,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
                                     // Profile Picture
                                     Expanded(
                                       child: InkWell(
@@ -685,7 +676,7 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
         passwordConfirmation:
             _passwordController
                 .text, // Using password as confirmation since confirm field was removed
-        staffNumber: _staffNoController.text,
+        staffNumber: '', // Empty string as staff number is no longer collected
         username:
             _emailController
                 .text, // Using email as username since username field was removed
@@ -734,9 +725,7 @@ class _Organization2SignUpScreenState extends State<Organization2SignUpScreen> {
               _hasError['email'] = true;
             }
             // Username validation removed
-            if (errors.containsKey('staff_number')) {
-              _hasError['staffNo'] = true;
-            }
+            // Staff number validation removed
             if (errors.containsKey('mobile')) {
               _hasError['mobile'] = true;
             }

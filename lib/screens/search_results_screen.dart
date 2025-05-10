@@ -224,7 +224,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final saleItems = results.results.saleItems;
 
     // Check if all lists are empty
-    if (offers.isEmpty && mediaItems.isEmpty && reservations.isEmpty && saleItems.isEmpty) {
+    if (offers.isEmpty &&
+        mediaItems.isEmpty &&
+        reservations.isEmpty &&
+        saleItems.isEmpty) {
       return _buildEmptyTabContent('No results found matching your search');
     }
 
@@ -299,7 +302,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     if (dateString == null || dateString.isEmpty) {
       return '';
     }
-    
+
     try {
       final date = DateTime.parse(dateString);
       final formatter = DateFormat('MMMM d, yyyy');
@@ -394,13 +397,18 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 imageUrl: event.image,
                 seatmapImageUrl: event.seatmapImage,
                 date: event.date ?? '',
-                tables: event.tables.map((table) => ReservationTableModel(
-                  id: table.id,
-                  name: table.name,
-                  capacity: table.capacity,
-                  positionX: table.positionX,
-                  positionY: table.positionY,
-                )).toList(),
+                tables:
+                    event.tables
+                        .map(
+                          (table) => ReservationTableModel(
+                            id: table.id,
+                            name: table.name,
+                            capacity: table.capacity,
+                            positionX: table.positionX,
+                            positionY: table.positionY,
+                          ),
+                        )
+                        .toList(),
               ),
             ),
       ),
@@ -464,10 +472,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.meaRed.withOpacity(0.1),
+                            color: AppTheme.meaRed.withAlpha(25),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: AppTheme.meaRed.withOpacity(0.5),
+                              color: AppTheme.meaRed.withAlpha(128),
                             ),
                           ),
                           child: Text(
@@ -758,33 +766,34 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               ),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
-                child: saleItem.imageUrls.isNotEmpty
-                    ? Image.network(
-                        saleItem.imageUrls[0],
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: Colors.grey[200],
-                            child: const Center(
-                              child: Icon(
-                                Icons.image_not_supported,
-                                color: Colors.grey,
-                                size: 40,
+                child:
+                    saleItem.imageUrls.isNotEmpty
+                        ? Image.network(
+                          saleItem.imageUrls[0],
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[200],
+                              child: const Center(
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  color: Colors.grey,
+                                  size: 40,
+                                ),
                               ),
+                            );
+                          },
+                        )
+                        : Container(
+                          color: Colors.grey[200],
+                          child: const Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.grey,
+                              size: 40,
                             ),
-                          );
-                        },
-                      )
-                    : Container(
-                        color: Colors.grey[200],
-                        child: const Center(
-                          child: Icon(
-                            Icons.image_not_supported,
-                            color: Colors.grey,
-                            size: 40,
                           ),
                         ),
-                      ),
               ),
             ),
 
@@ -806,9 +815,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           color: AppTheme.meaRed,
                         ),
                       ),
-                      
+
                       const Spacer(),
-                      
+
                       // Status (Sold/Available)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -816,14 +825,16 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: saleItem.isSold
-                              ? Colors.red.withOpacity(0.1)
-                              : Colors.green.withOpacity(0.1),
+                          color:
+                              saleItem.isSold
+                                  ? Colors.red.withAlpha(25)
+                                  : Colors.green.withAlpha(25),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: saleItem.isSold
-                                ? Colors.red.withOpacity(0.5)
-                                : Colors.green.withOpacity(0.5),
+                            color:
+                                saleItem.isSold
+                                    ? Colors.red.withAlpha(128)
+                                    : Colors.green.withAlpha(128),
                           ),
                         ),
                         child: Text(
@@ -831,9 +842,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: saleItem.isSold
-                                ? Colors.red
-                                : Colors.green,
+                            color: saleItem.isSold ? Colors.red : Colors.green,
                           ),
                         ),
                       ),
@@ -867,7 +876,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   if (saleItem.location.isNotEmpty)
                     Row(
                       children: [
-                        Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
+                        Icon(
+                          Icons.location_on,
+                          size: 16,
+                          color: Colors.grey[600],
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -882,14 +895,18 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ),
                       ],
                     ),
-                  
+
                   // Category
                   if (saleItem.category != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Row(
                         children: [
-                          Icon(Icons.category, size: 16, color: Colors.grey[600]),
+                          Icon(
+                            Icons.category,
+                            size: 16,
+                            color: Colors.grey[600],
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             saleItem.category!.name,
@@ -925,7 +942,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       location: saleItem.location,
       userId: saleItem.user?.id ?? 0,
       saleCategoryId: saleItem.category?.id ?? 0,
-      images: [],  // API doesn't provide original images array
+      images: [], // API doesn't provide original images array
       imageUrls: saleItem.imageUrls,
       isActive: true,
       isSold: saleItem.isSold,
@@ -934,18 +951,21 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       status: 'approved',
       createdAt: '',
       updatedAt: '',
-      category: saleItem.category != null ? CategoryModel(
-        id: saleItem.category!.id,
-        name: saleItem.category!.name,
-        slug: saleItem.category!.slug,
-        description: saleItem.category!.description ?? '',
-        imageUrl: saleItem.category!.imageUrl,
-        isActive: true,
-        featured: false,
-        priority: 0,
-        createdAt: '',
-        updatedAt: '',
-      ) : null,
+      category:
+          saleItem.category != null
+              ? CategoryModel(
+                id: saleItem.category!.id,
+                name: saleItem.category!.name,
+                slug: saleItem.category!.slug,
+                description: saleItem.category!.description ?? '',
+                imageUrl: saleItem.category!.imageUrl,
+                isActive: true,
+                featured: false,
+                priority: 0,
+                createdAt: '',
+                updatedAt: '',
+              )
+              : null,
     );
 
     // Navigate to the detail screen

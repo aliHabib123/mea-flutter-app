@@ -73,7 +73,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                               color: Colors.white,
                             ),
                           ),
-                        
+
                         // Actual image
                         Image.network(
                           widget.offer.imageUrl,
@@ -113,7 +113,10 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                               width: double.infinity,
                               color: Colors.grey[300],
                               child: const Center(
-                                child: Icon(Icons.image_not_supported, size: 50),
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  size: 50,
+                                ),
                               ),
                             );
                           },
@@ -160,7 +163,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withAlpha(25),
                           blurRadius: 5,
                           spreadRadius: 1,
                         ),
@@ -182,7 +185,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                               ),
                             ),
                           ),
-                          
+
                         // Actual logo
                         ClipOval(
                           child: Image.network(
