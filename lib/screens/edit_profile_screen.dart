@@ -24,7 +24,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final AuthService _authService = AuthService();
 
   // Form controllers
-  final _staffNumberController = TextEditingController();
+  // Staff number field removed
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
@@ -73,7 +73,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   void dispose() {
-    _staffNumberController.dispose();
+    // Staff number field removed
     _nameController.dispose();
     _emailController.dispose();
     _mobileController.dispose();
@@ -102,7 +102,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _user = response;
 
         // Populate form fields with user data
-        _staffNumberController.text = _user?.staffNumber ?? '';
+        // Staff number field removed
         _nameController.text = _user?.name ?? '';
         _emailController.text = _user?.email ?? '';
         _mobileController.text = _user?.mobile ?? '';
@@ -695,30 +695,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Personal Information Section
                         _buildSectionHeader('Personal Information'),
 
-                        // Staff Number & Full Name in one row
-                        // Staff Number & Full Name in one row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildTextField(
-                                controller: _staffNumberController,
-                                label: 'Staff Number',
-                                isRequired: true,
-                                errorKey: 'staff_number',
-                                readOnly:
-                                    true, // Staff number shouldn't be editable
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: _buildTextField(
-                                controller: _nameController,
-                                label: 'Full Name',
-                                isRequired: true,
-                                errorKey: 'name',
-                              ),
-                            ),
-                          ],
+                        // Full Name field
+                        _buildTextField(
+                          controller: _nameController,
+                          label: 'Full Name',
+                          isRequired: true,
+                          errorKey: 'name',
                         ),
 
                         // Email & Mobile Number in one row
@@ -1131,8 +1113,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 name: _nameController.text,
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
-                                                staffNumber:
-                                                    _staffNumberController.text,
+                                                staffNumber: null, // Staff number field removed
                                                 address:
                                                     _addressController.text,
                                                 gender: _selectedGender,
