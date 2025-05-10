@@ -15,8 +15,8 @@ class PasswordResetService {
       );
       
       return response['message'] ?? 'OTP sent successfully';
-    } on ApiException catch (e) {
-      throw e;
+    } on ApiException {
+      rethrow;
     } catch (e) {
       throw ApiException(
         statusCode: 500,
@@ -43,8 +43,8 @@ class PasswordResetService {
           message: response['message'] ?? 'Invalid or expired OTP',
         );
       }
-    } on ApiException catch (e) {
-      throw e;
+    } on ApiException {
+      rethrow;
     } catch (e) {
       throw ApiException(
         statusCode: 500,
@@ -79,8 +79,8 @@ class PasswordResetService {
           message: response['message'] ?? 'Invalid or expired reset token',
         );
       }
-    } on ApiException catch (e) {
-      throw e;
+    } on ApiException {
+      rethrow;
     } catch (e) {
       throw ApiException(
         statusCode: 500,

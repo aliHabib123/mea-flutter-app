@@ -260,7 +260,7 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
             // Square image container with white background
             GestureDetector(
               onTap: () => _navigateToItemDetail(item),
-              child: Container(
+              child: SizedBox(
                 width: double.infinity,
                 // Use aspect ratio to ensure a perfect square
                 child: AspectRatio(

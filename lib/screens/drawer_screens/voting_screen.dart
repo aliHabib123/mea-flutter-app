@@ -95,26 +95,28 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     });
   }
 
-  // Save the signature
-  Future<bool> _saveSignature() async {
-    if (_signatureController.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please provide a signature'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
-
-    final signature = await _signatureController.toPngBytes();
-    setState(() {
-      _signatureImage = signature;
-      _hasSignature = true;
-    });
-
-    debugPrint('Signature saved: ${_signatureImage?.length} bytes');
-    return true;
+  // This method has been removed as its functionality is now integrated into _showSignatureDialog
+  
+  // This method was removed as it's no longer needed
+  
+  // Helper method to show loading indicator
+  void _showLoadingIndicator() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.meaGreen),
+          ),
+        );
+      },
+    );
+  }
+  
+  // Helper method to dismiss loading indicator
+  void _dismissLoadingIndicator() {
+    Navigator.of(context).pop();
   }
 
   // Load polls from API
@@ -166,7 +168,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return Dialog(
           // Use square corners instead of rounded ones
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -237,11 +239,20 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                       ),
                     ),
                     ElevatedButton(
-                      onPressed: () async {
-                        // Save signature and submit vote if signature is valid
-                        if (await _saveSignature()) {
-                          Navigator.of(context).pop(true);
+                      onPressed: () {
+                        // Validate signature before closing dialog
+                        if (_signatureController.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please provide a signature'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
                         }
+                        
+                        // Close dialog and return true to indicate signature will be saved
+                        Navigator.of(context).pop(true);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.meaGreen,
@@ -261,9 +272,25 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       },
     );
 
-    // If user confirmed with a signature, submit the vote
-    if (result == true && _hasSignature && _currentVotingPollId != null) {
-      await _processVoteSubmission(_currentVotingPollId!);
+    // If user confirmed with a signature, process it and submit the vote
+    if (result == true && _currentVotingPollId != null) {
+      // Process the signature after dialog is closed
+      final signature = await _signatureController.toPngBytes();
+      
+      // Check if still mounted after async operation
+      if (!mounted) return;
+      
+      setState(() {
+        _signatureImage = signature;
+        _hasSignature = true;
+      });
+      
+      debugPrint('Signature saved: ${_signatureImage?.length} bytes');
+      
+      // Only proceed with vote submission if we have a valid signature
+      if (_hasSignature) {
+        await _processVoteSubmission(_currentVotingPollId!);
+      }
     }
 
     // Reset current voting poll ID
@@ -275,25 +302,17 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     if (_selectedOptions.containsKey(pollId)) {
       final optionId = _selectedOptions[pollId]!;
 
-      // Show loading indicator
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return const Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.meaGreen),
-            ),
-          );
-        },
-      );
-
-      // Simulate network delay
-      await Future.delayed(const Duration(seconds: 1));
-
-      // Close loading dialog
-      if (mounted) {
-        Navigator.of(context).pop();
+      // Show loading indicator before any async operations
+      _showLoadingIndicator();
+      
+      try {
+        // Simulate network delay
+        await Future.delayed(const Duration(seconds: 1));
+      } finally {
+        // Close loading dialog if still mounted
+        if (mounted) {
+          _dismissLoadingIndicator();
+        }
       }
 
       // Update state with fake success
