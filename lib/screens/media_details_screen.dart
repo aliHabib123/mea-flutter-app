@@ -25,7 +25,10 @@ class MediaDetailsScreen extends StatelessWidget {
   void _shareMedia(BuildContext context) {
     final String shareText =
         '${media.title}\n\n${media.description}\n\nRead more on MEA App';
-    Share.share(shareText);
+    // Using SharePlus.instance.share with ShareParams as per documentation
+    SharePlus.instance.share(
+      ShareParams(text: shareText),
+    );
   }
 
   @override
