@@ -5,9 +5,10 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
 import 'package:mea_mobile/screens/signup/pilot_signup_screen.dart';
-import 'package:mea_mobile/screens/signup/organization1_signup_screen.dart';
-import 'package:mea_mobile/screens/signup/organization2_signup_screen.dart';
-import 'package:mea_mobile/screens/signup/organization3_signup_screen.dart';
+// Commented out organization imports
+// import 'package:mea_mobile/screens/signup/organization1_signup_screen.dart';
+// import 'package:mea_mobile/screens/signup/organization2_signup_screen.dart';
+// import 'package:mea_mobile/screens/signup/organization3_signup_screen.dart';
 import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 
 class SignUpTypeScreen extends StatelessWidget {
@@ -142,7 +143,8 @@ class SignUpTypeScreen extends StatelessWidget {
                           },
                         ),
 
-                        // Organization 1 option
+                        // Organization 1 option - commented out
+                        /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 1',
@@ -156,8 +158,10 @@ class SignUpTypeScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        */
 
-                        // Organization 3 option
+                        // Organization 2 option - commented out
+                        /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 2',
@@ -171,8 +175,10 @@ class SignUpTypeScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        */
 
-                        // Organization 3 option
+                        // Organization 3 option - commented out
+                        /*
                         _buildUserTypeCard(
                           context,
                           'ORGANIZATION 3',
@@ -186,6 +192,7 @@ class SignUpTypeScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        */
 
                         // Others option
                         _buildUserTypeCard(
