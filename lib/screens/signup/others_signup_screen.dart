@@ -13,6 +13,11 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
+// Feature flag to control whether to skip payment and register directly
+// Set to true to enable direct registration without payment
+// Set to false to use the regular payment flow
+const bool kSkipPaymentForOthersSignup = true;
+
 class OthersSignUpScreen extends StatefulWidget {
   const OthersSignUpScreen({super.key});
 
@@ -29,7 +34,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   // Form controllers
   // Staff number field removed as requested
   final _fullNameController = TextEditingController();
-  final _titleController = TextEditingController();
+  // Title field removed - using static value 'regular' instead
   final _addressController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
@@ -54,7 +59,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   void dispose() {
     // Staff number controller disposal removed
     _fullNameController.dispose();
-    _titleController.dispose();
+    // Title controller removed
     _addressController.dispose();
     _emailController.dispose();
     _mobileController.dispose();
@@ -66,24 +71,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     super.dispose();
   }
 
-  // Title dropdown options
-  final List<Map<String, String>> titleOptions = [
-    {'display': 'Mr.', 'value': 'mr'},
-    {'display': 'Mrs.', 'value': 'mrs'},
-    {'display': 'Ms.', 'value': 'ms'},
-    {'display': 'Dr.', 'value': 'dr'},
-    {'display': 'Prof.', 'value': 'prof'},
-  ];
-
-  // Helper method to get the title map from the internal value
-  Map<String, String>? _getTitleMap(String value) {
-    for (var option in titleOptions) {
-      if (option['value'] == value) {
-        return option;
-      }
-    }
-    return null;
-  }
+  // Title field removed - using static value 'regular' instead
 
   // We don't need the helper methods for blood type and gender
   // since we're using the Map<String, String> directly in the dropdowns
@@ -92,14 +80,8 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   bool _validateDropdowns() {
     bool isValid = true;
     setState(() {
-      // Title validation
-      if (_titleController.text.isEmpty) {
-        _hasError['title'] = true;
-        isValid = false;
-      } else {
-        _hasError['title'] = false;
-      }
-
+      // Title validation removed - using static value 'regular'
+      
       // Blood Type validation removed
 
       // Gender validation
@@ -307,39 +289,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
                                 const SizedBox(height: 8),
 
-                                // Title dropdown row (Blood Type removed)
-                                Row(
-                                  children: [
-                                    // Title dropdown
-                                    Expanded(
-                                      child: CustomDropdown<
-                                        Map<String, String>
-                                      >(
-                                        hint: '*Title',
-                                        value:
-                                            _titleController.text.isEmpty
-                                                ? null
-                                                : _getTitleMap(
-                                                  _titleController.text,
-                                                ),
-                                        items: titleOptions,
-                                        hasError: _hasError['title'] == true,
-                                        isRequired: true,
-                                        itemAsString:
-                                            (item) => item['display']!,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _titleController.text =
-                                                value != null
-                                                    ? value['value']!
-                                                    : '';
-                                            _hasError['title'] = value == null;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // Title field removed - using static value 'regular'
 
                                 const SizedBox(height: 8),
 
@@ -532,42 +482,119 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       final Uint8List profilePictureBytes =
           await _profilePictureFile!.readAsBytes();
 
-      // Register user using auth service
-      final authService = AuthService();
-      await authService.registerCabinCrew(
-        name: _fullNameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-        passwordConfirmation:
-            _passwordController
-                .text, // Using password as confirmation since confirm field was removed
-        staffNumber: '', // Empty string as staff number is no longer collected
-        username:
-            _emailController
-                .text, // Using email as username since username field was removed
-        mobile: _mobileController.text,
-        address: _addressController.text,
-        profilePicture: profilePictureBytes,
-        signature:
-            null, // Signature field removed but passing null as it's required
-        gender: _selectedGender?['value'],
-        // Blood type field removed
-        title: _titleController.text,
-      );
+      if (kSkipPaymentForOthersSignup) {
+        // DIRECT REGISTRATION PATH (Skip Payment)
+        // Register user using auth service
+        final authService = AuthService();
+        await authService.registerCabinCrew(
+          name: _fullNameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+          passwordConfirmation:
+              _passwordController
+                  .text, // Using password as confirmation since confirm field was removed
+          staffNumber:
+              '', // Empty string as staff number is no longer collected
+          username:
+              _emailController
+                  .text, // Using email as username since username field was removed
+          mobile: _mobileController.text,
+          address: _addressController.text,
+          profilePicture: profilePictureBytes,
+          signature:
+              null, // Signature field removed but passing null as it's required
+          gender: _selectedGender?['value'],
+          // Blood type field removed
+          title: 'regular', // Using static value 'regular' instead of title dropdown
+        );
 
-      // Close loading dialog
-      LoadingDialog.hide(context);
+        // Close loading dialog
+        LoadingDialog.hide(context);
 
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Registration successful!'),
+            backgroundColor: Colors.green,
+          ),
+        );
 
-      // Navigate to home screen and remove all previous routes
-      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+        // Navigate to home screen and remove all previous routes
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil('/home', (route) => false);
+      } else {
+        // PAYMENT FLOW PATH
+        // Close loading dialog before navigating to payment
+        LoadingDialog.hide(context);
+
+        // Store user data to use after payment
+        final userData = {
+          'name': _fullNameController.text,
+          'email': _emailController.text,
+          'password': _passwordController.text,
+          'mobile': _mobileController.text,
+          'address': _addressController.text,
+          'gender': _selectedGender?['value'],
+          'title': 'regular', // Using static value 'regular' instead of title dropdown
+          // Add any other required fields
+        };
+
+        // Navigate to payment screen with user data
+        // Replace '/payment' with your actual payment route
+        final paymentResult = await Navigator.of(
+          context,
+        ).pushNamed('/payment', arguments: userData);
+
+        // Check if payment was successful
+        if (paymentResult == true) {
+          // Payment successful, proceed with registration
+          LoadingDialog.show(context, message: 'Completing registration...');
+
+          // Register user using auth service
+          final authService = AuthService();
+          await authService.registerCabinCrew(
+            name: _fullNameController.text,
+            email: _emailController.text,
+            password: _passwordController.text,
+            passwordConfirmation: _passwordController.text,
+            staffNumber: '',
+            username: _emailController.text,
+            mobile: _mobileController.text,
+            address: _addressController.text,
+            profilePicture: profilePictureBytes,
+            signature: null,
+            gender: _selectedGender?['value'],
+            title: 'regular', // Using static value 'regular' instead of title dropdown
+          );
+
+          // Close loading dialog
+          LoadingDialog.hide(context);
+
+          // Show success message
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Registration and payment successful!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          // Navigate to home screen and remove all previous routes
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil('/home', (route) => false);
+        } else {
+          // Payment failed or was cancelled
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Payment was not completed. Registration cancelled.',
+              ),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+      }
     } catch (e) {
       // Close loading dialog
       LoadingDialog.hide(context);
