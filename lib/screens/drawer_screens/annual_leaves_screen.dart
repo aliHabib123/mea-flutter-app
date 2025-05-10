@@ -125,6 +125,87 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
+  // Extracted method to handle leave request submission without using BuildContext after async operations
+  Future<void> _submitLeaveRequest(BuildContext context) async {
+    if (_selectedRange == null) return;
+
+    // Show initial message before any async operations
+    showSuccessFlushbar(
+      context,
+      'Submitting leave request...',
+    );
+
+    try {
+      // Prepare data for API call
+      final startDate = _selectedRange!.start;
+      final endDate = _selectedRange!.end;
+      final notes = null; // Optionally add notes field
+      final apiKey = ApiConstants.apiKey;
+
+      // First async operation - get token
+      final jwtToken = await AuthService().getToken();
+
+      // Check if widget is still mounted after first async operation
+      if (!mounted) return;
+
+      // Handle null token case
+      if (jwtToken == null) {
+        _showError('You must be logged in.');
+        return;
+      }
+
+      // Create service
+      final service = AnnualLeavesService(
+        apiKey: apiKey,
+        jwtToken: jwtToken,
+      );
+
+      // Second async operation - submit leave request
+      final response = await service.submitAnnualLeave(
+        startDate: startDate.toIso8601String().split('T')[0],
+        endDate: endDate.toIso8601String().split('T')[0],
+        notes: notes,
+      );
+
+      // Check if widget is still mounted after second async operation
+      if (!mounted) return;
+
+      // Handle response without using BuildContext directly
+      if (response['success'] == true) {
+        _showSuccess('Leave request submitted!');
+        setState(() {
+          _selectedRange = null;
+        });
+
+        // Third async operation - fetch updated leaves
+        await _fetchAnnualLeaves();
+      } else if (response['errors'] != null) {
+        final errors = response['errors'] as Map<String, dynamic>;
+        final errorMsg = errors.values
+            .map((e) => (e as List).join(', '))
+            .join('\n');
+
+        _showError(errorMsg);
+      } else {
+        _showError('Failed to submit leave request.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showError('Error: $e');
+    }
+  }
+
+  // Helper methods to show messages without passing BuildContext across async gaps
+  void _showSuccess(String message) {
+    if (!mounted) return;
+    showSuccessFlushbar(context, message);
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    showErrorFlushbar(context, message);
+  }
+
   Future<void> _pickDateRange() async {
     final now = DateTime.now();
     final picked = await showDateRangePicker(
@@ -214,74 +295,9 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                         onPressed:
                             _selectedRange == null
                                 ? null
-                                : () async {
-                                  final startDate = _selectedRange!.start;
-                                  final endDate = _selectedRange!.end;
-                                  final notes =
-                                      null; // Optionally add notes field
-                                  showSuccessFlushbar(
-                                    context,
-                                    'Submitting leave request...',
-                                  );
-                                  try {
-                                    final apiKey = ApiConstants.apiKey;
-                                    final jwtToken =
-                                        await AuthService().getToken();
-                                    if (jwtToken == null) {
-                                      if (!mounted) return;
-                                      // Using State.context after mounted check
-                                      showErrorFlushbar(
-                                        context,
-                                        'You must be logged in.',
-                                      );
-                                      return;
-                                    }
-                                    final service = AnnualLeavesService(
-                                      apiKey: apiKey,
-                                      jwtToken: jwtToken,
-                                    );
-                                    final response = await service
-                                        .submitAnnualLeave(
-                                          startDate:
-                                              startDate.toIso8601String().split(
-                                                'T',
-                                              )[0],
-                                          endDate:
-                                              endDate.toIso8601String().split(
-                                                'T',
-                                              )[0],
-                                          notes: notes,
-                                        );
-                                    if (response['success'] == true) {
-                                      if (!mounted) return;
-                                      showSuccessFlushbar(
-                                        context,
-                                        'Leave request submitted!',
-                                      );
-                                      setState(() {
-                                        _selectedRange = null;
-                                      });
-                                      await _fetchAnnualLeaves();
-                                    } else if (response['errors'] != null) {
-                                      final errors =
-                                          response['errors']
-                                              as Map<String, dynamic>;
-                                      final errorMsg = errors.values
-                                          .map((e) => (e as List).join(', '))
-                                          .join('\n');
-                                      if (!mounted) return;
-                                      showErrorFlushbar(context, errorMsg);
-                                    } else {
-                                      if (!mounted) return;
-                                      showErrorFlushbar(
-                                        context,
-                                        'Failed to submit leave request.',
-                                      );
-                                    }
-                                  } catch (e) {
-                                    if (!mounted) return;
-                                    showErrorFlushbar(context, 'Error: $e');
-                                  }
+                                : () {
+                                  // Pass the current context to the method
+                                  _submitLeaveRequest(context);
                                 },
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
