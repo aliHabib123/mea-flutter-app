@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/screens/account/my_reservations_screen.dart';
@@ -225,28 +226,31 @@ class _AccountScreenState extends State<AccountScreen> {
               },
             ),
 
-            _buildAccountOption(
-              icon: Icons.shopping_bag,
-              title: 'My Sales Box',
-              onTap: () {
-                // Navigate to my sales box screen using the ShellScreen route
-                Navigator.of(context).pushReplacementNamed('/my-sales-box');
-              },
-            ),
+            // Only show My Sales Box and My Mutuals for specific user types
+            if (_isValidUserTypeForFeatures())
+              _buildAccountOption(
+                icon: Icons.shopping_bag,
+                title: 'My Sales Box',
+                onTap: () {
+                  // Navigate to my sales box screen using the ShellScreen route
+                  Navigator.of(context).pushReplacementNamed('/my-sales-box');
+                },
+              ),
 
-            _buildAccountOption(
-              icon: Icons.people,
-              title: 'My Mutuals',
-              onTap: () {
-                // Navigate to my mutuals screen
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MyMutualsScreen(),
-                  ),
-                );
-              },
-            ),
+            if (_isValidUserTypeForFeatures())
+              _buildAccountOption(
+                icon: Icons.people,
+                title: 'My Mutuals',
+                onTap: () {
+                  // Navigate to my mutuals screen
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MyMutualsScreen(),
+                    ),
+                  );
+                },
+              ),
 
             _buildAccountOption(
               icon: Icons.logout,
@@ -277,6 +281,38 @@ class _AccountScreenState extends State<AccountScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // Check if user type is valid for My Sales Box and My Mutuals features
+  bool _isValidUserTypeForFeatures() {
+    // If user is null, return false
+    if (widget.user == null) {
+      return false;
+    }
+    
+    // Get user type value from the user model
+    String? userTypeValue;
+    
+    // Try to get user type from userType object first
+    if (widget.user!.userType != null) {
+      userTypeValue = widget.user!.userType!.name.toLowerCase();
+    } 
+    // Fall back to userTypeString if userType is not available
+    else if (widget.user!.userTypeString.isNotEmpty) {
+      userTypeValue = widget.user!.userTypeString.toLowerCase();
+    }
+    
+    // If no user type, return false
+    if (userTypeValue == null || userTypeValue.isEmpty) {
+      return false;
+    }
+    
+    // Check if the user type is in the list of valid user types from app_constants.dart
+    // We're checking against the 'value' field, not the 'display' field
+    return userTypeOptions.any((option) => 
+      option['value'] == userTypeValue || 
+      (userTypeValue!.contains(' ') && option['value'] == userTypeValue.replaceAll(' ', '-'))
     );
   }
 
