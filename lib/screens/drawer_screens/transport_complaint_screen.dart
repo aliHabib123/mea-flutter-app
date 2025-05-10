@@ -77,13 +77,7 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
   Future<void> _submitComplaint() async {
     if (_formKey.currentState!.validate()) {
       // Show loading indicator
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      _showLoadingIndicator();
 
       try {
         // Format date from DD/MM/YYYY to YYYY-MM-DD for API
@@ -127,12 +121,16 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
           description: _descriptionController.text.trim(),
         );
 
+        // Check if widget is still mounted after async operation
+        if (!mounted) return;
+
         // Close loading dialog
-        Navigator.of(context).pop();
+        _dismissLoadingIndicator();
 
         // Show success or error message based on response
         if (response['success']) {
-          await showSuccessFlushbar(context, response['message']);
+          // Use the helper method to show success message
+          await _showSuccess(response['message']);
 
           // Clear form on success
           _driverNameController.clear();
@@ -141,26 +139,69 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
           _flightNumberController.clear();
           _descriptionController.clear();
         } else {
-          await showErrorFlushbar(context, response['message']);
+          // Use the helper method to show error message
+          await _showError(response['message']);
         }
       } catch (e) {
+        // Check if widget is still mounted after async operation
+        if (!mounted) return;
+        
         // Close loading dialog
-        Navigator.of(context).pop();
+        _dismissLoadingIndicator();
         
         // Show error message
-        await showErrorFlushbar(context, 'Error: ${e.toString()}');
+        await _showError('Error: ${e.toString()}');
       }
     }
   }
+  
+  // Helper method to show loading indicator
+  void _showLoadingIndicator() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+  
+  // Helper method to dismiss loading indicator
+  void _dismissLoadingIndicator() {
+    Navigator.of(context).pop();
+  }
+  
+  // Helper method to show success message
+  Future<void> _showSuccess(String message) async {
+    if (!mounted) return;
+    await showSuccessFlushbar(context, message);
+  }
+  
+  // Helper method to show error message
+  Future<void> _showError(String message) async {
+    if (!mounted) return;
+    await showErrorFlushbar(context, message);
+  }
 
-  Future<void> _selectDate(BuildContext context) async {
+  void _selectDate(BuildContext context) {
     final DateTime now = DateTime.now();
+    
+    // Use a separate method to handle the async operation
+    _handleDateSelection(context, now);
+  }
+  
+  // This method handles the async date picker operation
+  Future<void> _handleDateSelection(BuildContext context, DateTime now) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year + 1, now.month, now.day),
     );
+    
+    // Check if widget is still mounted after async operation
+    if (!mounted) return;
+    
     if (picked != null) {
       setState(() {
         _dateController.text = "${picked.day}/${picked.month}/${picked.year}";
@@ -168,14 +209,42 @@ class _TransportComplaintContentState extends State<TransportComplaintContent>
     }
   }
 
-  Future<void> _selectTime(BuildContext context) async {
+  void _selectTime(BuildContext context) {
+    // Capture the context before any async operations
+    final TimeOfDay initialTime = TimeOfDay.now();
+    
+    // Use a separate method to handle the async operation
+    _handleTimeSelection(context, initialTime);
+  }
+  
+  // This method handles the async time picker operation
+  Future<void> _handleTimeSelection(BuildContext context, TimeOfDay initialTime) async {
+    // Check if we're using 24-hour format before any async operations
+    final is24HourFormat = MediaQuery.of(context).alwaysUse24HourFormat;
+    
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: initialTime,
     );
+    
+    // Check if widget is still mounted after async operation
+    if (!mounted) return;
+    
     if (picked != null) {
+      // Format the time without using context after async gap
+      String formattedTime;
+      if (!is24HourFormat) {
+        // 12-hour format (e.g., 7:30 AM)
+        final period = picked.period == DayPeriod.am ? 'AM' : 'PM';
+        final hour = picked.hourOfPeriod == 0 ? 12 : picked.hourOfPeriod;
+        formattedTime = '$hour:${picked.minute.toString().padLeft(2, '0')} $period';
+      } else {
+        // 24-hour format (e.g., 19:30)
+        formattedTime = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      }
+      
       setState(() {
-        _timeController.text = picked.format(context);
+        _timeController.text = formattedTime;
       });
     }
   }

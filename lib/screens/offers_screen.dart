@@ -394,7 +394,7 @@ class _OffersScreenState extends State<OffersScreen> {
               Positioned(
                 top: -15, // Lowered the position of the company logo
                 right: 12,
-                child: Container(
+                child: SizedBox(
                   width: 80, // Increased width
                   height: 80, // Increased height
                   child: Stack(
@@ -573,7 +573,7 @@ class _OffersScreenState extends State<OffersScreen> {
                       top:
                           -15, // Lowered the position of the company logo to match
                       right: 12,
-                      child: Container(
+                      child: SizedBox(
                         width: 80, // Increased width
                         height: 80, // Increased height
                         child: Container(
