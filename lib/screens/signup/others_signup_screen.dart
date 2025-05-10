@@ -482,6 +482,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       final Uint8List profilePictureBytes =
           await _profilePictureFile!.readAsBytes();
 
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+
       if (kSkipPaymentForOthersSignup) {
         // DIRECT REGISTRATION PATH (Skip Payment)
         // Register user using auth service
@@ -508,6 +511,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           title: 'regular', // Using static value 'regular' instead of title dropdown
         );
 
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
+
         // Close loading dialog
         LoadingDialog.hide(context);
 
@@ -525,6 +531,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         ).pushNamedAndRemoveUntil('/home', (route) => false);
       } else {
         // PAYMENT FLOW PATH
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
+        
         // Close loading dialog before navigating to payment
         LoadingDialog.hide(context);
 
@@ -540,11 +549,17 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           // Add any other required fields
         };
 
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
+
         // Navigate to payment screen with user data
         // Replace '/payment' with your actual payment route
         final paymentResult = await Navigator.of(
           context,
         ).pushNamed('/payment', arguments: userData);
+
+        // Check if widget is still mounted before proceeding
+        if (!mounted) return;
 
         // Check if payment was successful
         if (paymentResult == true) {
@@ -568,6 +583,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
             title: 'regular', // Using static value 'regular' instead of title dropdown
           );
 
+          // Check if widget is still mounted before proceeding
+          if (!mounted) return;
+
           // Close loading dialog
           LoadingDialog.hide(context);
 
@@ -585,6 +603,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           ).pushNamedAndRemoveUntil('/home', (route) => false);
         } else {
           // Payment failed or was cancelled
+          // Check if widget is still mounted before proceeding
+          if (!mounted) return;
+          
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
@@ -596,6 +617,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         }
       }
     } catch (e) {
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+      
       // Close loading dialog
       LoadingDialog.hide(context);
 
@@ -637,18 +661,24 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           });
         } else {
           // Show general API error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message), backgroundColor: Colors.red),
-          );
+          // Check if widget is still mounted before proceeding
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(e.message), backgroundColor: Colors.red),
+            );
+          }
         }
       } else {
         // Show unexpected error
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('An unexpected error occurred. Please try again.'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        // Check if widget is still mounted before proceeding
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('An unexpected error occurred. Please try again.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }
   }
@@ -659,6 +689,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+      
       if (image != null) {
         setState(() {
           _profilePictureFile = File(image.path);
@@ -667,6 +700,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         });
       }
     } catch (e) {
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+      
       // Handle any errors
       ScaffoldMessenger.of(
         context,
