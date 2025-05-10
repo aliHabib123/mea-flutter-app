@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:mea_mobile/services/api/api_constants.dart';
 
 class PaymentWebViewScreen extends StatefulWidget {
   final String paymentUrl;
@@ -32,13 +31,17 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
               },
               onNavigationRequest: (NavigationRequest request) {
                 debugPrint('Navigation request: ${request.url}');
-                final successUrl = '${ApiConstants.baseUrl}/payment-success';
-                final failureUrl = '${ApiConstants.baseUrl}/payment-failure';
-                if (request.url == successUrl) {
+                
+                // Check if URL contains the success path (more flexible matching)
+                if (request.url.contains('/payment-success')) {
+                  debugPrint('Payment success detected: ${request.url}');
                   Navigator.of(context).pop('success');
                   return NavigationDecision.prevent;
                 }
-                if (request.url == failureUrl) {
+                
+                // Check if URL contains the failure path
+                if (request.url.contains('/payment-failure')) {
+                  debugPrint('Payment failure detected: ${request.url}');
                   Navigator.of(context).pop('failure');
                   return NavigationDecision.prevent;
                 }

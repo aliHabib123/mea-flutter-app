@@ -53,12 +53,17 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
       final authService = AuthService();
       try {
         //if (widget.userType == 'cabin_crew') {
+        // Check if staffNumber exists in userData, if not provide a default value
+        final staffNumber = widget.userData['staffNumber'] ?? '';
+        
+        debugPrint('Using staff number: $staffNumber');
+        
         await authService.registerCabinCrew(
           name: widget.userData['name'],
           email: widget.userData['email'],
           password: widget.userData['password'],
           passwordConfirmation: widget.userData['password'],
-          staffNumber: widget.userData['staffNumber'],
+          staffNumber: staffNumber, // Use the default value if not provided
           username: widget.userData['email'],
           mobile: widget.userData['mobile'],
           address: widget.userData['address'],
@@ -137,8 +142,11 @@ class _PaymentOptionsScreenState extends State<PaymentOptionsScreen> {
       debugPrint('Payment response: ${jsonEncode(response)}');
 
       if (response['status'] == true && response['data'] != null) {
-        final collectUrl = response['data']['collectUrl'];
-
+        // Safely extract collectUrl with null check
+        final collectUrl = response['data']['collectUrl'] as String?;
+        
+        debugPrint('CollectUrl: $collectUrl');
+        
         setState(() {
           _paymentUrl = collectUrl;
           _isLoading = false;
