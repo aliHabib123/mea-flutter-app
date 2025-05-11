@@ -2,6 +2,14 @@
 
     <!-- Restrict to devices with telephony (phones only) -->
     <uses-feature android:name="android.hardware.telephony" android:required="true" />
+    
+    <!-- Explicitly exclude tablets -->
+    <supports-screens
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="false"
+        android:xlargeScreens="false"
+        android:anyDensity="true" />
 
     <!-- Exclude non-touchscreen devices like Chromebooks -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" />

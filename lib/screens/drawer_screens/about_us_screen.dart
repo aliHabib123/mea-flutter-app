@@ -94,9 +94,13 @@ class _AboutUsContentState extends State<AboutUsContent> {
               children: [
                 // Company overview section
                 // _buildSectionTitle('Company Overview'),
+                // _buildParagraph(
+                //   'MEA Syndicate is a premier organization dedicated to providing exceptional services and offers to our members. '
+                //   'Founded in 2020, we have grown to become a trusted name in the industry, serving thousands of satisfied members across the region.',
+                // ),
                 _buildParagraph(
-                  'MEA Syndicate is a premier organization dedicated to providing exceptional services and offers to our members. '
-                  'Founded in 2020, we have grown to become a trusted name in the industry, serving thousands of satisfied members across the region.',
+                  'LCCA is a premier organization dedicated to providing exceptional services and offers to our members as well as the general public. '
+                  'Founded in 2020, we have grown to become a trusted name in the industry, serving thousands of satisfied users across Lebanon.',
                 ),
                 const SizedBox(height: 24),
 
@@ -115,8 +119,8 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 // Mission section
                 _buildSectionTitle('Our Mission'),
                 _buildParagraph(
-                  'Our mission is to deliver outstanding value to our members through exclusive offers, premium services, and innovative solutions. '
-                  'We strive to exceed expectations and create meaningful experiences that enhance the lives of our members.',
+                  'Our mission is to deliver outstanding value to our members and the general public through exclusive offers, premium services, and innovative solutions. '
+                  'We strive to exceed expectations and create meaningful experiences that enhance the lives of our members and the general public.',
                 ),
                 const SizedBox(height: 24),
 
@@ -136,7 +140,7 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 _buildSectionTitle('Our Vision'),
                 _buildParagraph(
                   'To be the leading membership organization known for excellence, innovation, and member satisfaction. '
-                  'We aim to set new standards in the industry and continuously evolve to meet the changing needs of our members.',
+                  'We aim to set new standards in the industry and continuously evolve to meet the changing needs of our members and the general public.',
                 ),
                 const SizedBox(height: 24),
 

@@ -100,8 +100,6 @@ class _SignInScreenState extends State<SignInScreen>
             user.gender!.isEmpty ||
             user.address == null ||
             user.address!.isEmpty ||
-            user.signatureUrl == null ||
-            user.signatureUrl!.isEmpty ||
             user.email.endsWith('@example.com')) {
           needsProfileUpdate = true;
         }

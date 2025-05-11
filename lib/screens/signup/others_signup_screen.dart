@@ -81,7 +81,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     bool isValid = true;
     setState(() {
       // Title validation removed - using static value 'regular'
-      
+
       // Blood Type validation removed
 
       // Gender validation
@@ -138,7 +138,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
                           // Title
                           Text(
-                            'Guest Sign Up',
+                            'Sign Up',
                             style: GoogleFonts.playfairDisplay(
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
@@ -152,7 +152,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                           Column(
                             children: [
                               Text(
-                                'Create your guest account',
+                                'Create your account',
                                 style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   color: Colors.white,
@@ -290,7 +290,6 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Title field removed - using static value 'regular'
-
                                 const SizedBox(height: 8),
 
                                 // Row: Gender
@@ -427,7 +426,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                       ),
                                     ),
                                     child: Text(
-                                      'PAY TO REGISTER',
+                                      'REGISTER',
                                       style: GoogleFonts.poppins(
                                         fontSize: 20,
                                         height: 1.2,
@@ -508,7 +507,8 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
               null, // Signature field removed but passing null as it's required
           gender: _selectedGender?['value'],
           // Blood type field removed
-          title: 'regular', // Using static value 'regular' instead of title dropdown
+          title:
+              'regular', // Using static value 'regular' instead of title dropdown
         );
 
         // Check if widget is still mounted before proceeding
@@ -533,7 +533,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
         // PAYMENT FLOW PATH
         // Check if widget is still mounted before proceeding
         if (!mounted) return;
-        
+
         // Close loading dialog before navigating to payment
         LoadingDialog.hide(context);
 
@@ -545,7 +545,8 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           'mobile': _mobileController.text,
           'address': _addressController.text,
           'gender': _selectedGender?['value'],
-          'title': 'regular', // Using static value 'regular' instead of title dropdown
+          'title':
+              'regular', // Using static value 'regular' instead of title dropdown
           // Add any other required fields
         };
 
@@ -580,7 +581,8 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
             profilePicture: profilePictureBytes,
             signature: null,
             gender: _selectedGender?['value'],
-            title: 'regular', // Using static value 'regular' instead of title dropdown
+            title:
+                'regular', // Using static value 'regular' instead of title dropdown
           );
 
           // Check if widget is still mounted before proceeding
@@ -605,7 +607,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           // Payment failed or was cancelled
           // Check if widget is still mounted before proceeding
           if (!mounted) return;
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
@@ -619,7 +621,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     } catch (e) {
       // Check if widget is still mounted before proceeding
       if (!mounted) return;
-      
+
       // Close loading dialog
       LoadingDialog.hide(context);
 
@@ -691,7 +693,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
       // Check if widget is still mounted before proceeding
       if (!mounted) return;
-      
+
       if (image != null) {
         setState(() {
           _profilePictureFile = File(image.path);
@@ -702,7 +704,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     } catch (e) {
       // Check if widget is still mounted before proceeding
       if (!mounted) return;
-      
+
       // Handle any errors
       ScaffoldMessenger.of(
         context,
