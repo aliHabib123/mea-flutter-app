@@ -59,9 +59,12 @@ class AuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
 
-    // If user has a profile picture URL, download and save it locally
+    // If user has a profile picture URL, download and save it locally in the background (non-blocking)
     if (user.profilePictureUrl != null && user.profilePictureUrl!.isNotEmpty) {
-      await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
+      debugPrint('Triggering background profile picture download...');
+      // Fire-and-forget: do not await, so this does not block login/navigation
+      _downloadAndSaveProfilePicture(user.profilePictureUrl!);
+      debugPrint('Background profile picture download triggered.');
     }
   }
 
