@@ -24,7 +24,7 @@ class MEADrawer extends StatelessWidget {
 
   // Helper method to launch WhatsApp group without BuildContext usage across async gaps
   void _launchWhatsAppGroup(BuildContext context) {
-    const url = 'https://chat.whatsapp.com/Jvd9WcQX6yI1Byj7UZdTUk';
+    const url = 'https://chat.whatsapp.com/GCvWAdf1s1ADN4sJGFmOlI';
     
     // Get the ScaffoldMessenger before any async operations
     final scaffoldMessenger = ScaffoldMessenger.of(context);

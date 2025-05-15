@@ -6,7 +6,7 @@ import 'package:mea_mobile/services/sale_box/sale_box_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
-import 'package:mea_mobile/widgets/add_sale_item_dialog.dart';
+
 import 'dart:developer' as developer;
 import 'package:shimmer/shimmer.dart';
 
@@ -150,39 +150,6 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
     );
   }
 
-  void _showAddSaleItemDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => const AddSaleItemDialog(),
-      barrierDismissible: false,
-      useSafeArea: false,
-      barrierColor: Colors.transparent,
-    ).then((_) {
-      // Refresh the list after adding a new item
-      _loadSaleItems();
-    });
-  }
-
-  Widget _buildAddSaleItemButton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: ElevatedButton(
-        onPressed: _showAddSaleItemDialog,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.meaRed,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          minimumSize: const Size(double.infinity, 0),
-        ),
-        child: Text(
-          'Add Item',
-          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-      ),
-    );
-  }
-
   // Shimmer effect for sale items loading
   // Banner shimmer is handled by the FullWidthBanner component itself
 
@@ -204,11 +171,6 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
           ),
 
           // Add top padding
-          const SizedBox(height: 12),
-
-          // Add Sale Item button
-          _buildAddSaleItemButton(),
-
           const SizedBox(height: 12),
 
           FutureBuilder<Map<String, dynamic>>(
