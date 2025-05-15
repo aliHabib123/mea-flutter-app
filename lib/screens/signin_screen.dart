@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
@@ -1192,7 +1193,10 @@ class _SignInScreenState extends State<SignInScreen>
                                     context,
                                     MaterialPageRoute(
                                       builder:
-                                          (context) => const SignUpTypeScreen(),
+                                          (context) =>
+                                              const OthersSignUpScreen(),
+                                      // builder:
+                                      //     (context) => const SignUpTypeScreen(),
                                     ),
                                   );
                                 },

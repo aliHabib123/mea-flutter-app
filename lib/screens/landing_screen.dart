@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/signin_screen.dart';
+import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/syndicate_registration_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -70,7 +71,8 @@ class LandingScreen extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const SignUpTypeScreen(),
+                              // builder: (context) => const SignUpTypeScreen(),
+                              builder: (context) => const OthersSignUpScreen(),
                             ),
                           );
                         },
@@ -139,7 +141,8 @@ class LandingScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const SyndicateRegistrationScreen(),
+                          builder:
+                              (context) => const SyndicateRegistrationScreen(),
                         ),
                       );
                     },
