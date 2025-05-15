@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
+// import 'package:intl/intl.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -33,21 +33,21 @@ class PersonalScheduleScreen extends StatelessWidget {
 
 class PersonalSchedule {
   final int id;
-  final String title;
+  final String? title;
   final String imageUrl;
-  final int month;
-  final String monthName;
-  final int year;
+  final int? month;
+  final String? monthName;
+  final int? year;
   final String? notes;
   final String createdAt;
 
   PersonalSchedule({
     required this.id,
-    required this.title,
+    this.title,
     required this.imageUrl,
-    required this.month,
-    required this.monthName,
-    required this.year,
+    this.month,
+    this.monthName,
+    this.year,
     this.notes,
     required this.createdAt,
   });
@@ -79,8 +79,8 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   final _formKey = GlobalKey<FormState>();
 
   // Form controllers
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _notesController = TextEditingController();
+  // final TextEditingController _titleController = TextEditingController();
+  // final TextEditingController _notesController = TextEditingController();
 
   // State variables
   List<PersonalSchedule> _schedules = [];
@@ -89,8 +89,8 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   String? _errorMessage;
   int _currentIndex = 0;
   File? _selectedImage;
-  int _selectedMonth = DateTime.now().month;
-  int _selectedYear = DateTime.now().year;
+  // int _selectedMonth = DateTime.now().month;
+  // int _selectedYear = DateTime.now().year;
 
   final PageController _pageController = PageController();
   final ImagePicker _imagePicker = ImagePicker();
@@ -103,8 +103,8 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _notesController.dispose();
+    // _titleController.dispose();
+    // _notesController.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -174,11 +174,11 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
       try {
         // Create form data
         final formData = FormData.fromMap({
-          'title': _titleController.text,
+          // 'title': _titleController.text,
           'image': await MultipartFile.fromFile(_selectedImage!.path),
-          'month': _selectedMonth,
-          'year': _selectedYear,
-          'notes': _notesController.text,
+          // 'month': _selectedMonth,
+          // 'year': _selectedYear,
+          //'notes': _notesController.text,
         });
 
         // Upload the schedule
@@ -192,8 +192,8 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
         if (data != null && data['success'] == true) {
           // Clear form and refresh schedules
-          _titleController.clear();
-          _notesController.clear();
+          // _titleController.clear();
+          // _notesController.clear();
           setState(() {
             _selectedImage = null;
             _isUploading = false;
@@ -323,7 +323,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
       children: [
         // Schedule title and date
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -332,13 +332,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                 icon: const Icon(Icons.arrow_back_ios),
                 color: _currentIndex > 0 ? Colors.black : Colors.grey,
               ),
-              Text(
-                '${_schedules[_currentIndex].monthName} ${_schedules[_currentIndex].year}',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              // Text(
+              //   '${_schedules[_currentIndex].monthName} ${_schedules[_currentIndex].year}',
+              //   style: GoogleFonts.poppins(
+              //     fontSize: 18,
+              //     fontWeight: FontWeight.bold,
+              //   ),
+              // ),
               IconButton(
                 onPressed: _nextSchedule,
                 icon: const Icon(Icons.arrow_forward_ios),
@@ -353,7 +353,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
 
         // Schedule image slider
         Container(
-          height: 400,
+          height: 300,
           width: double.infinity,
           decoration: BoxDecoration(
             color: Colors.white,
@@ -393,15 +393,17 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           ),
         ),
         const SizedBox(height: 8),
-        if (_schedules[_currentIndex].notes != null &&
-            _schedules[_currentIndex].notes!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Text(
-              'Notes: ${_schedules[_currentIndex].notes}',
-              style: GoogleFonts.poppins(fontSize: 14),
-            ),
-          ),
+        // --- Notes display commented out for simplification. Restore if needed. ---
+        // if (_schedules[_currentIndex].notes != null &&
+        //     _schedules[_currentIndex].notes!.isNotEmpty)
+        //   Padding(
+        //     padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        //     child: Text(
+        //       'Notes: ${_schedules[_currentIndex].notes}',
+        //       style: GoogleFonts.poppins(fontSize: 14),
+        //     ),
+        //   ),
+        // --- End notes display ---
       ],
     );
   }
@@ -428,7 +430,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             GestureDetector(
               onTap: _pickImage,
               child: Container(
-                height: 90,
+                height: 60,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey),
                   borderRadius: BorderRadius.circular(0),
@@ -455,106 +457,106 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             const SizedBox(height: 16),
 
             // Title field
-            TextFormField(
-              controller: _titleController,
-              style: GoogleFonts.poppins(fontSize: 14),
-              decoration: InputDecoration(
-                labelText: 'Title',
-                labelStyle: GoogleFonts.poppins(fontSize: 14),
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a title';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
+            // TextFormField(
+            //   controller: _titleController,
+            //   style: GoogleFonts.poppins(fontSize: 14),
+            //   decoration: InputDecoration(
+            //     labelText: 'Title',
+            //     labelStyle: GoogleFonts.poppins(fontSize: 14),
+            //     border: const OutlineInputBorder(
+            //       borderRadius: BorderRadius.zero,
+            //     ),
+            //     contentPadding: const EdgeInsets.symmetric(
+            //       horizontal: 12,
+            //       vertical: 12,
+            //     ),
+            //   ),
+            //   validator: (value) {
+            //     if (value == null || value.isEmpty) {
+            //       return 'Please enter a title';
+            //     }
+            //     return null;
+            //   },
+            // ),
+            // const SizedBox(height: 16),
 
             // Month and Year fields in a row
-            Row(
-              children: [
-                // Month dropdown
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    value: _selectedMonth,
-                    decoration: InputDecoration(
-                      labelText: 'Month',
-                      labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                    ),
-                    items: List.generate(12, (index) {
-                      final month = index + 1;
-                      return DropdownMenuItem<int>(
-                        value: month,
-                        child: Text(
-                          DateFormat('MMMM').format(DateTime(2022, month)),
-                          style: GoogleFonts.poppins(fontSize: 14),
-                        ),
-                      );
-                    }),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() {
-                          _selectedMonth = value;
-                        });
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 16),
-                // Year dropdown
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    value: _selectedYear,
-                    decoration: InputDecoration(
-                      labelText: 'Year',
-                      labelStyle: GoogleFonts.poppins(fontSize: 14),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                    ),
-                    items: List.generate(5, (index) {
-                      final year = DateTime.now().year - 2 + index;
-                      return DropdownMenuItem<int>(
-                        value: year,
-                        child: Text(
-                          year.toString(),
-                          style: GoogleFonts.poppins(fontSize: 14),
-                        ),
-                      );
-                    }),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() {
-                          _selectedYear = value;
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+            // Row(
+            //   children: [
+            //     // Month dropdown
+            //     Expanded(
+            //       child: DropdownButtonFormField<int>(
+            //         value: _selectedMonth,
+            //         decoration: InputDecoration(
+            //           labelText: 'Month',
+            //           labelStyle: GoogleFonts.poppins(fontSize: 14),
+            //           border: const OutlineInputBorder(
+            //             borderRadius: BorderRadius.zero,
+            //           ),
+            //           contentPadding: const EdgeInsets.symmetric(
+            //             horizontal: 12,
+            //             vertical: 12,
+            //           ),
+            //         ),
+            //         items: List.generate(12, (index) {
+            //           final month = index + 1;
+            //           return DropdownMenuItem<int>(
+            //             value: month,
+            //             child: Text(
+            //               DateFormat('MMMM').format(DateTime(2022, month)),
+            //               style: GoogleFonts.poppins(fontSize: 14),
+            //             ),
+            //           );
+            //         }),
+            //         onChanged: (value) {
+            //           if (value != null) {
+            //             setState(() {
+            //               _selectedMonth = value;
+            //             });
+            //           }
+            //         },
+            //       ),
+            //     ),
+            //     const SizedBox(width: 16),
+            //     // Year dropdown
+            //     Expanded(
+            //       child: DropdownButtonFormField<int>(
+            //         value: _selectedYear,
+            //         decoration: InputDecoration(
+            //           labelText: 'Year',
+            //           labelStyle: GoogleFonts.poppins(fontSize: 14),
+            //           border: const OutlineInputBorder(
+            //             borderRadius: BorderRadius.zero,
+            //           ),
+            //           contentPadding: const EdgeInsets.symmetric(
+            //             horizontal: 12,
+            //             vertical: 12,
+            //           ),
+            //         ),
+            //         items: List.generate(5, (index) {
+            //           final year = DateTime.now().year - 2 + index;
+            //           return DropdownMenuItem<int>(
+            //             value: year,
+            //             child: Text(
+            //               year.toString(),
+            //               style: GoogleFonts.poppins(fontSize: 14),
+            //             ),
+            //           );
+            //         }),
+            //         onChanged: (value) {
+            //           if (value != null) {
+            //             setState(() {
+            //               _selectedYear = value;
+            //             });
+            //           }
+            //         },
+            //       ),
+            //     ),
+            //   ],
+            // ),
+            // const SizedBox(height: 16),
 
-            // Notes field
+            // --- Notes field commented out for simplification. Restore if needed. ---
             // TextFormField(
             //   controller: _notesController,
             //   style: GoogleFonts.poppins(fontSize: 14),
@@ -573,6 +575,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             //   maxLines: 3,
             // ),
             // const SizedBox(height: 24),
+            // --- End notes field ---
 
             // Upload button
             SizedBox(
