@@ -14,7 +14,9 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)),
+      child: MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
@@ -44,6 +46,6 @@ class App extends StatelessWidget {
         '/my-sales-box': (context) => const ShellScreen(initialRoute: '/my-sales-box'),
         '/edit-profile': (context) => const EditProfileScreen(),
       },
-    );
+    ));
   }
 }
