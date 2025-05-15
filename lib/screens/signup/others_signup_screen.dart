@@ -5,13 +5,13 @@ import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
-import 'package:mea_mobile/widgets/custom_dropdown.dart';
+// import 'package:mea_mobile/widgets/custom_dropdown.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
-import 'package:image_picker/image_picker.dart';
+// import 'package:image_picker/image_picker.dart';
 // Signature package removed
-import 'dart:io';
-import 'dart:typed_data';
+// import 'dart:io';
+// import 'dart:typed_data';
 
 // Feature flag to control whether to skip payment and register directly
 // Set to true to enable direct registration without payment
@@ -47,11 +47,12 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
   // Dropdown values
   // Blood type field removed
-  Map<String, String>? _selectedGender;
+
+  // Map<String, String>? _selectedGender;
 
   // Profile picture
-  File? _profilePictureFile;
-  String? _profilePicturePath;
+  // File? _profilePictureFile;
+  // String? _profilePicturePath;
 
   // Signature removed
 
@@ -79,29 +80,25 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   // Validate all dropdowns
   bool _validateDropdowns() {
     bool isValid = true;
-    setState(() {
-      // Title validation removed - using static value 'regular'
+    // setState(() {
+    //   // Gender validation
+    //   if (_selectedGender == null) {
+    //     _hasError['gender'] = true;
+    //     isValid = false;
+    //   } else {
+    //     _hasError['gender'] = false;
+    //   }
 
-      // Blood Type validation removed
+    //   // Profile Picture validation (now optional)
+    //   if (_profilePicturePath == null) {
+    //     // No validation error for missing profile picture
+    //     _hasError['profilePicture'] = false;
+    //   } else {
+    //     _hasError['profilePicture'] = false;
+    //   }
 
-      // Gender validation
-      if (_selectedGender == null) {
-        _hasError['gender'] = true;
-        isValid = false;
-      } else {
-        _hasError['gender'] = false;
-      }
-
-      // Profile Picture validation (now optional)
-      if (_profilePicturePath == null) {
-        // No validation error for missing profile picture
-        _hasError['profilePicture'] = false;
-      } else {
-        _hasError['profilePicture'] = false;
-      }
-
-      // Signature validation removed
-    });
+    //   // Signature validation removed
+    // });
 
     return isValid;
   }
@@ -169,37 +166,6 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
                           const SizedBox(height: 10),
 
-                          // Have an account? Sign in text
-                          RichText(
-                            text: TextSpan(
-                              text: "Already have an account? ",
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.white,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: 'Sign in',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.meaRed,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                  recognizer:
-                                      TapGestureRecognizer()
-                                        ..onTap = () {
-                                          // Navigate to sign in screen
-                                          Navigator.pushReplacementNamed(
-                                            context,
-                                            '/signin',
-                                          );
-                                        },
-                                ),
-                              ],
-                            ),
-                          ),
-
                           const SizedBox(height: 20),
 
                           // Form
@@ -208,77 +174,77 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                             child: Column(
                               children: [
                                 // Profile Picture Row
-                                Row(
-                                  children: [
-                                    // Profile Picture
-                                    Expanded(
-                                      child: InkWell(
-                                        onTap: _pickImage,
-                                        child: Container(
-                                          height:
-                                              50, // Match other input heights
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withAlpha(128),
-                                            border:
-                                                _hasError['profilePicture'] ==
-                                                        true
-                                                    ? Border.all(
-                                                      color: Colors.red,
-                                                      width: 1.0,
-                                                    )
-                                                    : null,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              if (_profilePictureFile !=
-                                                  null) ...[
-                                                // Show selected image preview
-                                                Container(
-                                                  width: 40,
-                                                  height: 40,
-                                                  margin: const EdgeInsets.only(
-                                                    left: 5,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    image: DecorationImage(
-                                                      image: FileImage(
-                                                        _profilePictureFile!,
-                                                      ),
-                                                      fit: BoxFit.cover,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                              ],
-                                              Expanded(
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                      ),
-                                                  child: Text(
-                                                    _profilePictureFile != null
-                                                        ? 'Change'
-                                                        : 'Profile Picture',
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 14,
-                                                      color: Colors.white70,
-                                                    ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // Row(
+                                //   children: [
+                                //     // Profile Picture
+                                //     Expanded(
+                                //       child: InkWell(
+                                //         onTap: _pickImage,
+                                //         child: Container(
+                                //           height:
+                                //               50, // Match other input heights
+                                //           decoration: BoxDecoration(
+                                //             color: Colors.black.withAlpha(128),
+                                //             border:
+                                //                 _hasError['profilePicture'] ==
+                                //                         true
+                                //                     ? Border.all(
+                                //                       color: Colors.red,
+                                //                       width: 1.0,
+                                //                     )
+                                //                     : null,
+                                //           ),
+                                //           child: Row(
+                                //             children: [
+                                //               if (_profilePictureFile !=
+                                //                   null) ...[
+                                //                 // Show selected image preview
+                                //                 Container(
+                                //                   width: 40,
+                                //                   height: 40,
+                                //                   margin: const EdgeInsets.only(
+                                //                     left: 5,
+                                //                   ),
+                                //                   decoration: BoxDecoration(
+                                //                     shape: BoxShape.circle,
+                                //                     image: DecorationImage(
+                                //                       image: FileImage(
+                                //                         _profilePictureFile!,
+                                //                       ),
+                                //                       fit: BoxFit.cover,
+                                //                     ),
+                                //                   ),
+                                //                 ),
+                                //                 const SizedBox(width: 8),
+                                //               ],
+                                //               Expanded(
+                                //                 child: Padding(
+                                //                   padding:
+                                //                       const EdgeInsets.symmetric(
+                                //                         horizontal: 16,
+                                //                       ),
+                                //                   child: Text(
+                                //                     _profilePictureFile != null
+                                //                         ? 'Change'
+                                //                         : 'Profile Picture',
+                                //                     style: GoogleFonts.poppins(
+                                //                       fontSize: 14,
+                                //                       color: Colors.white70,
+                                //                     ),
+                                //                     overflow:
+                                //                         TextOverflow.ellipsis,
+                                //                   ),
+                                //                 ),
+                                //               ),
+                                //             ],
+                                //           ),
+                                //         ),
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
 
-                                const SizedBox(height: 8),
+                                // const SizedBox(height: 8),
 
                                 // Full Name
                                 _buildTextField(
@@ -293,42 +259,42 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                 const SizedBox(height: 8),
 
                                 // Row: Gender
-                                Row(
-                                  children: [
-                                    // Gender dropdown
-                                    Expanded(
-                                      child: CustomDropdown<
-                                        Map<String, String>
-                                      >(
-                                        hint: '*Gender',
-                                        value: _selectedGender,
-                                        items: [
-                                          {'display': 'Male', 'value': 'male'},
-                                          {
-                                            'display': 'Female',
-                                            'value': 'female',
-                                          },
-                                          {
-                                            'display': 'Other',
-                                            'value': 'other',
-                                          },
-                                        ],
-                                        hasError: _hasError['gender'] == true,
-                                        isRequired: true,
-                                        itemAsString:
-                                            (item) => item['display']!,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _selectedGender = value;
-                                            _hasError['gender'] = value == null;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // Row(
+                                //   children: [
+                                //     // Gender dropdown
+                                //     Expanded(
+                                //       child: CustomDropdown<
+                                //         Map<String, String>
+                                //       >(
+                                //         hint: '*Gender',
+                                //         value: _selectedGender,
+                                //         items: [
+                                //           {'display': 'Male', 'value': 'male'},
+                                //           {
+                                //             'display': 'Female',
+                                //             'value': 'female',
+                                //           },
+                                //           {
+                                //             'display': 'Other',
+                                //             'value': 'other',
+                                //           },
+                                //         ],
+                                //         hasError: _hasError['gender'] == true,
+                                //         isRequired: true,
+                                //         itemAsString:
+                                //             (item) => item['display']!,
+                                //         onChanged: (value) {
+                                //           setState(() {
+                                //             _selectedGender = value;
+                                //             _hasError['gender'] = value == null;
+                                //           });
+                                //         },
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
 
-                                const SizedBox(height: 8),
+                                // const SizedBox(height: 8),
 
                                 // Address
                                 _buildTextField(
@@ -437,7 +403,38 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                   ),
                                 ),
 
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 50),
+
+                                // Have an account? Sign in text
+                                RichText(
+                                  text: TextSpan(
+                                    text: "Already have an account? ",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 15,
+                                      color: Colors.white,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: 'Sign in',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppTheme.meaRed,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                        recognizer:
+                                            TapGestureRecognizer()
+                                              ..onTap = () {
+                                                // Navigate to sign in screen
+                                                Navigator.pushReplacementNamed(
+                                                  context,
+                                                  '/signin',
+                                                );
+                                              },
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -478,8 +475,8 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
 
     try {
       // Convert profile picture to Uint8List
-      final Uint8List profilePictureBytes =
-          await _profilePictureFile!.readAsBytes();
+      // final Uint8List profilePictureBytes =
+      //     await _profilePictureFile!.readAsBytes();
 
       // Check if widget is still mounted before proceeding
       if (!mounted) return;
@@ -502,10 +499,10 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                   .text, // Using email as username since username field was removed
           mobile: _mobileController.text,
           address: _addressController.text,
-          profilePicture: profilePictureBytes,
+          //profilePicture: profilePictureBytes,
           signature:
               null, // Signature field removed but passing null as it's required
-          gender: _selectedGender?['value'],
+          //gender: _selectedGender?['value'],
           // Blood type field removed
           title:
               'regular', // Using static value 'regular' instead of title dropdown
@@ -544,7 +541,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           'password': _passwordController.text,
           'mobile': _mobileController.text,
           'address': _addressController.text,
-          'gender': _selectedGender?['value'],
+          // 'gender': _selectedGender?['value'],
           'title':
               'regular', // Using static value 'regular' instead of title dropdown
           // Add any other required fields
@@ -578,9 +575,9 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
             username: _emailController.text,
             mobile: _mobileController.text,
             address: _addressController.text,
-            profilePicture: profilePictureBytes,
+            // profilePicture: profilePictureBytes,
             signature: null,
-            gender: _selectedGender?['value'],
+            // gender: _selectedGender?['value'],
             title:
                 'regular', // Using static value 'regular' instead of title dropdown
           );
@@ -686,31 +683,31 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   }
 
   // Image picker function
-  Future<void> _pickImage() async {
-    try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+  // Future<void> _pickImage() async {
+  //   try {
+  //     final ImagePicker picker = ImagePicker();
+  //     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-      // Check if widget is still mounted before proceeding
-      if (!mounted) return;
+  //     // Check if widget is still mounted before proceeding
+  //     if (!mounted) return;
 
-      if (image != null) {
-        setState(() {
-          _profilePictureFile = File(image.path);
-          _profilePicturePath = image.name;
-          _hasError['profilePicture'] = false;
-        });
-      }
-    } catch (e) {
-      // Check if widget is still mounted before proceeding
-      if (!mounted) return;
+  //     // if (image != null) {
+  //     //   setState(() {
+  //     //     _profilePictureFile = File(image.path);
+  //     //     _profilePicturePath = image.name;
+  //     //     _hasError['profilePicture'] = false;
+  //     //   });
+  //     // }
+  //   } catch (e) {
+  //     // Check if widget is still mounted before proceeding
+  //     if (!mounted) return;
 
-      // Handle any errors
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
-    }
-  }
+  //     // Handle any errors
+  //     ScaffoldMessenger.of(
+  //       context,
+  //     ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+  //   }
+  // }
 
   // Signature pad dialog method removed
 
