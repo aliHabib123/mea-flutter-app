@@ -267,7 +267,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           _buildUploadForm(),
 
           // Bottom padding to avoid overlap with navigation bar
-          const SizedBox(height: 20),
+          const SizedBox(height: 140),
         ],
       ),
     );

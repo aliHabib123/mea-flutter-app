@@ -277,7 +277,8 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
 
-            const SizedBox(height: 16),
+            // Add adaptive padding to ensure the delete button is visible above the navigation bar on all device sizes
+            SizedBox(height: MediaQuery.of(context).viewInsets.bottom > 0 ? 16 : MediaQuery.of(context).padding.bottom + 80),
           ],
         ),
       ),

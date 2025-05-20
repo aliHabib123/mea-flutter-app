@@ -484,6 +484,7 @@ class _MutualContentState extends State<MutualContent> {
             },
           ),
         ),
+        const SizedBox(height: 50),
       ],
     );
   }

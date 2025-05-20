@@ -5,7 +5,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
 import 'package:flutter/gestures.dart';
-import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
+// import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/force_profile_update_panel.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/auth/password_reset_service.dart';
