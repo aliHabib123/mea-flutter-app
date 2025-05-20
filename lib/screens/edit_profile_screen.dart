@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mea_mobile/constants/app_constants.dart';
+//import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -86,7 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _loadUserProfile() async {
     if (!mounted) return;
-    
+
     setState(() {
       _isLoading = true;
     });
@@ -97,7 +97,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       // Check if widget is still mounted before calling setState
       if (!mounted) return;
-      
+
       setState(() {
         _user = response;
 
@@ -123,7 +123,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      
+
       setState(() {
         _isLoading = false;
       });
@@ -257,187 +257,187 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   // Reusable dropdown widget for gender and blood type
-  Widget _buildDropdown({
-    required String label,
-    required String errorKey,
-    required String? selectedValue,
-    required List<Map<String, String>> options,
-    required Function(String) onSelect,
-    required Map<String, String> displayMap,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.grey.withAlpha(30),
-        borderRadius: BorderRadius.zero,
-        border:
-            _hasError[errorKey] == true
-                ? Border.all(color: Colors.red, width: 1.0)
-                : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
-      ),
-      child: InkWell(
-        onTap: () {
-          // Show bottom sheet for selection
-          showModalBottomSheet(
-            context: context,
-            backgroundColor: Colors.transparent,
-            isScrollControlled: true,
-            builder: (context) {
-              return Container(
-                height:
-                    MediaQuery.of(context).size.height *
-                    (options.length > 5 ? 0.7 : 0.5),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    // Handle bar
-                    Container(
-                      margin: const EdgeInsets.only(top: 10),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(51),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
+  // Widget _buildDropdown({
+  //   required String label,
+  //   required String errorKey,
+  //   required String? selectedValue,
+  //   required List<Map<String, String>> options,
+  //   required Function(String) onSelect,
+  //   required Map<String, String> displayMap,
+  // }) {
+  //   return Container(
+  //     margin: const EdgeInsets.only(bottom: 12),
+  //     decoration: BoxDecoration(
+  //       color: Colors.grey.withAlpha(30),
+  //       borderRadius: BorderRadius.zero,
+  //       border:
+  //           _hasError[errorKey] == true
+  //               ? Border.all(color: Colors.red, width: 1.0)
+  //               : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+  //     ),
+  //     child: InkWell(
+  //       onTap: () {
+  //         // Show bottom sheet for selection
+  //         showModalBottomSheet(
+  //           context: context,
+  //           backgroundColor: Colors.transparent,
+  //           isScrollControlled: true,
+  //           builder: (context) {
+  //             return Container(
+  //               height:
+  //                   MediaQuery.of(context).size.height *
+  //                   (options.length > 5 ? 0.7 : 0.5),
+  //               decoration: const BoxDecoration(
+  //                 color: Colors.white,
+  //                 borderRadius: BorderRadius.only(
+  //                   topLeft: Radius.circular(20),
+  //                   topRight: Radius.circular(20),
+  //                 ),
+  //               ),
+  //               child: Column(
+  //                 children: [
+  //                   // Handle bar
+  //                   Container(
+  //                     margin: const EdgeInsets.only(top: 10),
+  //                     width: 40,
+  //                     height: 4,
+  //                     decoration: BoxDecoration(
+  //                       color: Colors.black.withAlpha(51),
+  //                       borderRadius: BorderRadius.circular(2),
+  //                     ),
+  //                   ),
 
-                    // Title and close button
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Select $label',
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.normal,
-                              color: Colors.black,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppTheme.meaRed,
-                                  width: 1.0,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.close,
-                                color: AppTheme.meaRed,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+  //                   // Title and close button
+  //                   Padding(
+  //                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+  //                     child: Row(
+  //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                       children: [
+  //                         Text(
+  //                           'Select $label',
+  //                           style: GoogleFonts.poppins(
+  //                             fontSize: 18,
+  //                             fontWeight: FontWeight.normal,
+  //                             color: Colors.black,
+  //                           ),
+  //                         ),
+  //                         GestureDetector(
+  //                           onTap: () => Navigator.of(context).pop(),
+  //                           child: Container(
+  //                             width: 36,
+  //                             height: 36,
+  //                             decoration: BoxDecoration(
+  //                               color: Colors.transparent,
+  //                               shape: BoxShape.circle,
+  //                               border: Border.all(
+  //                                 color: AppTheme.meaRed,
+  //                                 width: 1.0,
+  //                               ),
+  //                             ),
+  //                             child: const Icon(
+  //                               Icons.close,
+  //                               color: AppTheme.meaRed,
+  //                               size: 20,
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ),
 
-                    // List of options
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: options.length,
-                        itemBuilder: (context, index) {
-                          final item = options[index];
-                          final bool isSelected =
-                              selectedValue == item['value'];
+  //                   // List of options
+  //                   Expanded(
+  //                     child: ListView.builder(
+  //                       itemCount: options.length,
+  //                       itemBuilder: (context, index) {
+  //                         final item = options[index];
+  //                         final bool isSelected =
+  //                             selectedValue == item['value'];
 
-                          return InkWell(
-                            onTap: () {
-                              onSelect(item['value']!);
-                              Navigator.of(context).pop();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    isSelected
-                                        ? AppTheme.meaRedOpacity10
-                                        : Colors.transparent,
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: Color.fromRGBO(158, 158, 158, 0.3),
-                                    width: 1,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      item['display']!,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 16,
-                                        color: Colors.black87,
-                                        fontWeight:
-                                            isSelected
-                                                ? FontWeight.w600
-                                                : FontWeight.normal,
-                                      ),
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    const Icon(
-                                      Icons.check,
-                                      color: AppTheme.meaRed,
-                                      size: 20,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-        child: TextFormField(
-          readOnly: true,
-          enabled: false,
-          style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
-          decoration: InputDecoration(
-            labelText: label,
-            labelStyle: GoogleFonts.poppins(
-              color: Colors.black54,
-              fontSize: 14,
-            ),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            suffixIcon: const Icon(
-              Icons.arrow_drop_down,
-              color: Colors.black54,
-            ),
-            errorStyle: TextStyle(height: 0),
-          ),
-          controller: TextEditingController(
-            text: selectedValue != null ? displayMap[selectedValue] ?? '' : '',
-          ),
-        ),
-      ),
-    );
-  }
+  //                         return InkWell(
+  //                           onTap: () {
+  //                             onSelect(item['value']!);
+  //                             Navigator.of(context).pop();
+  //                           },
+  //                           child: Container(
+  //                             padding: const EdgeInsets.symmetric(
+  //                               horizontal: 16,
+  //                               vertical: 12,
+  //                             ),
+  //                             decoration: BoxDecoration(
+  //                               color:
+  //                                   isSelected
+  //                                       ? AppTheme.meaRedOpacity10
+  //                                       : Colors.transparent,
+  //                               border: Border(
+  //                                 bottom: BorderSide(
+  //                                   color: Color.fromRGBO(158, 158, 158, 0.3),
+  //                                   width: 1,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                             child: Row(
+  //                               children: [
+  //                                 Expanded(
+  //                                   child: Text(
+  //                                     item['display']!,
+  //                                     style: GoogleFonts.poppins(
+  //                                       fontSize: 16,
+  //                                       color: Colors.black87,
+  //                                       fontWeight:
+  //                                           isSelected
+  //                                               ? FontWeight.w600
+  //                                               : FontWeight.normal,
+  //                                     ),
+  //                                   ),
+  //                                 ),
+  //                                 if (isSelected)
+  //                                   const Icon(
+  //                                     Icons.check,
+  //                                     color: AppTheme.meaRed,
+  //                                     size: 20,
+  //                                   ),
+  //                               ],
+  //                             ),
+  //                           ),
+  //                         );
+  //                       },
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             );
+  //           },
+  //         );
+  //       },
+  //       child: TextFormField(
+  //         readOnly: true,
+  //         enabled: false,
+  //         style: GoogleFonts.poppins(color: Colors.black87, fontSize: 14),
+  //         decoration: InputDecoration(
+  //           labelText: label,
+  //           labelStyle: GoogleFonts.poppins(
+  //             color: Colors.black54,
+  //             fontSize: 14,
+  //           ),
+  //           border: InputBorder.none,
+  //           contentPadding: const EdgeInsets.symmetric(
+  //             horizontal: 16,
+  //             vertical: 8,
+  //           ),
+  //           suffixIcon: const Icon(
+  //             Icons.arrow_drop_down,
+  //             color: Colors.black54,
+  //           ),
+  //           errorStyle: TextStyle(height: 0),
+  //         ),
+  //         controller: TextEditingController(
+  //           text: selectedValue != null ? displayMap[selectedValue] ?? '' : '',
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   // Show a loading overlay with shimmer effect for form submission
   void _showLoadingOverlay() {
@@ -736,72 +736,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           errorKey: 'address',
                         ),
 
-                        // Gender & Blood Type in one row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildDropdown(
-                                label: 'Gender',
-                                errorKey: 'gender',
-                                selectedValue: _selectedGender,
-                                options: genderOptions,
-                                onSelect: (value) {
-                                  setState(() {
-                                    _selectedGender = value;
-                                    _hasError['gender'] = false;
-                                  });
-                                },
-                                displayMap: {
-                                  'male': 'Male',
-                                  'female': 'Female',
-                                },
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: _buildDropdown(
-                                label: 'Blood Type',
-                                errorKey: 'blood_type',
-                                selectedValue: _selectedBloodType,
-                                options: bloodTypesOptions,
-                                onSelect: (value) {
-                                  setState(() {
-                                    _selectedBloodType = value;
-                                    _hasError['blood_type'] = false;
-                                  });
-                                },
-                                displayMap: {
-                                  'A+': 'A+',
-                                  'A-': 'A-',
-                                  'B+': 'B+',
-                                  'B-': 'B-',
-                                  'AB+': 'AB+',
-                                  'AB-': 'AB-',
-                                  'O+': 'O+',
-                                  'O-': 'O-',
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
+                        // Gender & Blood Type fields removed
+                        // These fields are kept in the state but removed from the UI
+                        // The existing values will be maintained when updating the profile
 
-                        // Title dropdown
-                        _buildDropdown(
-                          label: 'Title',
-                          errorKey: 'user_type',
-                          selectedValue: _selectedUserType,
-                          options: userTypeOptions,
-                          onSelect: (value) {
-                            setState(() {
-                              _selectedUserType = value;
-                              _hasError['user_type'] = false;
-                            });
-                          },
-                          displayMap: {
-                            for (var option in userTypeOptions)
-                              option['value']!: option['display']!,
-                          },
-                        ),
+                        // Title dropdown removed
+                        // The field is kept in the state but removed from the UI
+                        // The existing value will be maintained when updating the profile
 
                         // Password Section
                         _buildSectionHeader('Change Password'),
@@ -1113,7 +1054,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 name: _nameController.text,
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
-                                                staffNumber: null, // Staff number field removed
+                                                staffNumber:
+                                                    null, // Staff number field removed
                                                 address:
                                                     _addressController.text,
                                                 gender: _selectedGender,
