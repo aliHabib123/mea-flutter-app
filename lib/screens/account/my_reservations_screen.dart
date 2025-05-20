@@ -195,8 +195,12 @@ class _MyReservationsContentState extends State<MyReservationsContent> {
   }
 
   Widget _buildReservationsList(List<UserReservationModel> reservations) {
+    // Calculate bottom padding to avoid navigation bar overlap
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 50.0;
+
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      // Use EdgeInsets.fromLTRB to only modify bottom padding while keeping the rest at 16
+      padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, bottomPadding),
       itemCount: reservations.length,
       itemBuilder: (context, index) {
         final reservation = reservations[index];
