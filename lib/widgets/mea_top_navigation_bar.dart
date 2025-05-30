@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
@@ -126,39 +127,147 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
     }
   }
 
+  // Show profile picture in full-screen view
+  void _showProfilePictureFullScreen(BuildContext context) {
+    // Check if we have a profile picture to show
+    if (_localProfilePicturePath == null &&
+        widget.user?.profilePictureUrl == null) {
+      // No profile picture available
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('No profile picture available')));
+      return;
+    }
+
+    // Generate the same hero tag used in _buildProfilePicture
+    final heroTag =
+        'profile_picture_${widget.user?.id ?? DateTime.now().millisecondsSinceEpoch}';
+
+    // Get screen size to calculate image dimensions
+    final screenWidth = MediaQuery.of(context).size.width;
+    final imageSize = screenWidth * 0.8; // 80% of screen width
+
+    // Determine which image source to use
+    Widget imageWidget;
+    if (_localProfilePicturePath != null) {
+      // Use local file
+      imageWidget = Hero(
+        tag: heroTag,
+        child: ClipOval(
+          child: SizedBox(
+            width: imageSize,
+            height: imageSize,
+            child: Image.file(
+              File(_localProfilePicturePath!),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      );
+    } else if (widget.user?.profilePictureUrl != null) {
+      // Use network image
+      imageWidget = Hero(
+        tag: heroTag,
+        child: ClipOval(
+          child: SizedBox(
+            width: imageSize,
+            height: imageSize,
+            child: Image.network(
+              widget.user!.profilePictureUrl!,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Center(
+                  child: CircularProgressIndicator(
+                    value:
+                        loadingProgress.expectedTotalBytes != null
+                            ? loadingProgress.cumulativeBytesLoaded /
+                                loadingProgress.expectedTotalBytes!
+                            : null,
+                    color: AppTheme.meaRed,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    } else {
+      // This shouldn't happen due to our earlier check
+      return;
+    }
+
+    // Show the full-screen dialog
+    showDialog(
+      context: context,
+      barrierDismissible: true, // Dismiss when tapping outside
+      barrierColor: Colors.black.withAlpha(150), // Semi-transparent barrier
+      builder:
+          (context) => GestureDetector(
+            onTap: () => Navigator.of(context).pop(), // Dismiss on tap anywhere
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(
+                sigmaX: 10,
+                sigmaY: 10,
+              ), // Blurry background
+              child: Dialog(
+                backgroundColor:
+                    Colors.transparent, // Transparent dialog background
+                elevation: 0, // No shadow
+                insetPadding: EdgeInsets.zero, // No padding
+                child: GestureDetector(
+                  onTap: () {}, // Prevent dismissing when tapping on the image
+                  child: Center(child: imageWidget),
+                ),
+              ),
+            ),
+          ),
+    );
+  }
+
   Widget _buildProfilePicture() {
+    // Generate a unique hero tag based on user ID or a random value if not available
+    final heroTag =
+        'profile_picture_${widget.user?.id ?? DateTime.now().millisecondsSinceEpoch}';
+
     // First try to use local profile picture if available
     if (_localProfilePicturePath != null) {
       final file = File(_localProfilePicturePath!);
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: Image.file(
-          file,
-          // Add a key based on the file path to force rebuild when the path changes
-          key: ValueKey('profile_image_$_localProfilePicturePath'),
-          fit: BoxFit.cover,
-          // Disable caching to ensure we always load the latest image
-          cacheWidth: null,
-          cacheHeight: null,
-          errorBuilder: (context, error, stackTrace) {
-            //debugPrint('TOP NAV: Error loading profile image: $error');
-            return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
-          },
+      return Hero(
+        tag: heroTag,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: Image.file(
+            file,
+            // Add a key based on the file path to force rebuild when the path changes
+            key: ValueKey('profile_image_$_localProfilePicturePath'),
+            fit: BoxFit.cover,
+            // Disable caching to ensure we always load the latest image
+            cacheWidth: null,
+            cacheHeight: null,
+            errorBuilder: (context, error, stackTrace) {
+              //debugPrint('TOP NAV: Error loading profile image: $error');
+              return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
+            },
+          ),
         ),
       );
     }
 
     // If no local picture, try to use the URL from user model
     if (widget.user?.profilePictureUrl != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: Image.network(
-          widget.user!.profilePictureUrl!,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            //debugPrint('TOP NAV: Error loading profile image: $error');
-            return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
-          },
+      return Hero(
+        tag: heroTag,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: Image.network(
+            widget.user!.profilePictureUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              //debugPrint('TOP NAV: Error loading profile image: $error');
+              return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
+            },
+          ),
         ),
       );
     }
@@ -279,12 +388,8 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
               if (widget.showProfilePicture)
                 GestureDetector(
                   onTap: () {
-                    // Navigate to Account tab (index 4) via ShellScreen logic
-                    // This works if ShellScreen is the ancestor and handles '/account' route
-                    Navigator.of(context).pushReplacementNamed(
-                      '/home',
-                      arguments: {'initialTabIndex': 4},
-                    );
+                    // Open profile picture in full-screen view
+                    _showProfilePictureFullScreen(context);
                   },
                   child: Container(
                     width: 50,
