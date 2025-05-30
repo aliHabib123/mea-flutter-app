@@ -139,10 +139,9 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
       return;
     }
 
-    // Generate the same hero tag used in _buildProfilePicture
-    final heroTag =
-        'profile_picture_${widget.user?.id ?? DateTime.now().millisecondsSinceEpoch}';
-
+    // Use a simple fixed tag for the hero animation
+    const String heroTag = 'profile_picture_hero';
+    
     // Get screen size to calculate image dimensions
     final screenWidth = MediaQuery.of(context).size.width;
     final imageSize = screenWidth * 0.8; // 80% of screen width
@@ -151,43 +150,49 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
     Widget imageWidget;
     if (_localProfilePicturePath != null) {
       // Use local file
-      imageWidget = Hero(
-        tag: heroTag,
-        child: ClipOval(
-          child: SizedBox(
-            width: imageSize,
-            height: imageSize,
-            child: Image.file(
-              File(_localProfilePicturePath!),
-              fit: BoxFit.cover,
+      imageWidget = Material(
+        color: Colors.transparent,
+        child: Hero(
+          tag: heroTag,
+          child: ClipOval(
+            child: SizedBox(
+              width: imageSize,
+              height: imageSize,
+              child: Image.file(
+                File(_localProfilePicturePath!),
+                fit: BoxFit.cover,
+              ),
             ),
           ),
         ),
       );
     } else if (widget.user?.profilePictureUrl != null) {
       // Use network image
-      imageWidget = Hero(
-        tag: heroTag,
-        child: ClipOval(
-          child: SizedBox(
-            width: imageSize,
-            height: imageSize,
-            child: Image.network(
-              widget.user!.profilePictureUrl!,
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Center(
-                  child: CircularProgressIndicator(
-                    value:
-                        loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded /
-                                loadingProgress.expectedTotalBytes!
-                            : null,
-                    color: AppTheme.meaRed,
-                  ),
-                );
-              },
+      imageWidget = Material(
+        color: Colors.transparent,
+        child: Hero(
+          tag: heroTag,
+          child: ClipOval(
+            child: SizedBox(
+              width: imageSize,
+              height: imageSize,
+              child: Image.network(
+                widget.user!.profilePictureUrl!,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Center(
+                    child: CircularProgressIndicator(
+                      value:
+                          loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                                  loadingProgress.expectedTotalBytes!
+                              : null,
+                      color: AppTheme.meaRed,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -197,38 +202,35 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
       return;
     }
 
-    // Show the full-screen dialog
+    // Show the full-screen dialog with Material as parent for Hero animation
     showDialog(
       context: context,
       barrierDismissible: true, // Dismiss when tapping outside
       barrierColor: Colors.black.withAlpha(150), // Semi-transparent barrier
-      builder:
-          (context) => GestureDetector(
-            onTap: () => Navigator.of(context).pop(), // Dismiss on tap anywhere
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: 10,
-                sigmaY: 10,
-              ), // Blurry background
-              child: Dialog(
-                backgroundColor:
-                    Colors.transparent, // Transparent dialog background
-                elevation: 0, // No shadow
-                insetPadding: EdgeInsets.zero, // No padding
-                child: GestureDetector(
-                  onTap: () {}, // Prevent dismissing when tapping on the image
-                  child: Center(child: imageWidget),
-                ),
-              ),
+      builder: (context) => GestureDetector(
+        onTap: () => Navigator.of(context).pop(), // Dismiss on tap anywhere
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: 10,
+            sigmaY: 10,
+          ), // Blurry background
+          child: Dialog(
+            backgroundColor: Colors.transparent, // Transparent dialog background
+            elevation: 0, // No shadow
+            insetPadding: EdgeInsets.zero, // No padding
+            child: GestureDetector(
+              onTap: () {}, // Prevent dismissing when tapping on the image
+              child: Center(child: imageWidget),
             ),
           ),
+        ),
+      ),
     );
   }
 
   Widget _buildProfilePicture() {
-    // Generate a unique hero tag based on user ID or a random value if not available
-    final heroTag =
-        'profile_picture_${widget.user?.id ?? DateTime.now().millisecondsSinceEpoch}';
+    // Use the same fixed hero tag as in _showProfilePictureFullScreen
+    const String heroTag = 'profile_picture_hero';
 
     // First try to use local profile picture if available
     if (_localProfilePicturePath != null) {
