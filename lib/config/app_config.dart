@@ -3,12 +3,12 @@ class AppConfig {
   AppConfig._();
 
   // App information
-  static const String appName = 'MEA App';
-  static const String appVersion = '1.0.0';
-  
+  static const String appName = 'LCCA';
+
   // API endpoints
-  static const String apiBaseUrl = 'http://12fe-109-110-105-53.ngrok-free.app';
-  
+  static const String apiBaseUrl =
+      'https://7dee-2001-8f8-193d-b53-cd1f-5a28-a2ff-8d3.ngrok-free.app';
+
   // Feature flags
   static const bool isDebugMode = true;
 }
