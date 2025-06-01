@@ -53,7 +53,9 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
 
   Future<void> _loadFeaturedCategories() async {
     try {
-      final categories = await _servicesService.getFeaturedServiceCategories();
+      final categories = await _servicesService.getFeaturedServiceCategories(
+        perPage: 10,
+      );
 
       if (mounted) {
         setState(() {
@@ -109,79 +111,77 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
               // Show skeleton or actual title based on loading state
               _isLoading
                   ? Container(
-                      width: 180,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    )
+                    width: 180,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
                   : Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/home',
-                            (route) => false,
-                            arguments: {'initialTabIndex': 3},
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(4),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 0,
-                            vertical: 2,
-                          ),
-                          child: Text(
-                            'Services',
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.normal,
-                              color: Colors.black,
-                            ),
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          '/home',
+                          (route) => false,
+                          arguments: {'initialTabIndex': 3},
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 0,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          'Services',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.normal,
+                            color: Colors.black,
                           ),
                         ),
                       ),
                     ),
+                  ),
               // Show skeleton or actual "SEE ALL" button based on loading state
               _isLoading
                   ? Container(
-                      width: 60,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    )
+                    width: 60,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  )
                   : Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/home',
-                            (route) => false, // Remove all previous routes
-                            arguments: {
-                              'initialTabIndex': 3,
-                            },
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(4),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 4.0,
-                          ),
-                          child: Text(
-                            'SEE ALL',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                            ),
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          '/home',
+                          (route) => false, // Remove all previous routes
+                          arguments: {'initialTabIndex': 3},
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                          vertical: 4.0,
+                        ),
+                        child: Text(
+                          'SEE ALL',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
                           ),
                         ),
                       ),
                     ),
+                  ),
             ],
           ),
         ),
@@ -193,17 +193,23 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
         else if (_categories.isEmpty)
           _buildEmptyState()
         else
-          _buildServiceCategoriesGrid(),
+          _buildServiceCategoriesListRow(),
       ],
     );
   }
 
   Widget _buildLoadingIndicator() {
     // Use a fixed height for the loading indicator (one row of items)
-    final double rowHeight = 120.0; // Same height as in _buildServiceCategoriesGrid
-    
+    final double rowHeight =
+        120.0; // Same height as in _buildServiceCategoriesGrid
+
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0, bottom: 0),
+      padding: const EdgeInsets.only(
+        left: 16.0,
+        right: 16.0,
+        top: 8.0,
+        bottom: 0,
+      ),
       child: SizedBox(
         height: rowHeight, // Fixed height for one row
         child: GridView.builder(
@@ -330,14 +336,8 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
     );
   }
 
-  Widget _buildServiceCategoriesGrid() {
-    // Calculate the number of rows needed based on the number of categories
-    final int numRows = (_categories.length / 4).ceil();
-    // Calculate the height of each row (based on the childAspectRatio and item width)
-    final double rowHeight = 120.0; // Approximate height of each row
-    // Calculate the total height needed for the grid
-    final double gridHeight = numRows * rowHeight;
-    
+  Widget _buildServiceCategoriesListRow() {
+    // Each item is about 85px wide (75 image + padding), show 4 at a time
     return Padding(
       padding: const EdgeInsets.only(
         left: 16.0,
@@ -346,17 +346,12 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
         bottom: 0,
       ),
       child: SizedBox(
-        height: gridHeight, // Fixed height based on content
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4, // 4 items per row
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 0.7, // Adjusted for better proportions
-          ),
+        height: 120, // Same as before, fits the category item
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
           itemCount: _categories.length,
+          separatorBuilder: (context, index) => const SizedBox(width: 10),
           itemBuilder: (context, index) {
             final category = _categories[index];
             return _buildCategoryItem(category);
@@ -394,7 +389,12 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
                   Image.network(
                     category.imageUrl,
                     fit: BoxFit.cover,
-                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                    frameBuilder: (
+                      context,
+                      child,
+                      frame,
+                      wasSynchronouslyLoaded,
+                    ) {
                       if (wasSynchronouslyLoaded || frame != null) {
                         return AnimatedOpacity(
                           opacity: 1.0,

@@ -30,7 +30,7 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
   Future<List<SaleItemModel>> _fetchFeaturedItems() async {
     try {
       final response = await _saleBoxService.getSaleItems(
-        perPage: 4, // Only get 4 items
+        perPage: 6, // Only get 6 items
         featured: true, // Only get featured items
       );
 
@@ -90,7 +90,10 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
                           );
                         },
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 0,
+                            vertical: 2,
+                          ),
                           child: Text(
                             'Crew Sales Box',
                             style: GoogleFonts.poppins(
@@ -193,7 +196,7 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
           ),
-          itemCount: 4, // Show 4 skeleton items
+          itemCount: 6, // Show 6 skeleton items
           itemBuilder: (context, index) {
             return Container(
               decoration: BoxDecoration(
@@ -251,7 +254,7 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
         crossAxisSpacing: 16,
         mainAxisSpacing: 40,
       ),
-      itemCount: items.length > 4 ? 4 : items.length, // Limit to 4 items
+      itemCount: items.length > 6 ? 6 : items.length, // Limit to 6 items
       itemBuilder: (context, index) {
         final item = items[index];
         return Column(
