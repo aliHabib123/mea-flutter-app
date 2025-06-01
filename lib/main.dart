@@ -123,189 +123,80 @@ class _AppLifecycleObserver extends WidgetsBindingObserver {
   }
 }
 
-void main() {
-  // Wrap the entire initialization in a try-catch to prevent white screens
-  runZonedGuarded(
-    () async {
-      // Ensure Flutter is initialized
-      WidgetsFlutterBinding.ensureInitialized();
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-      // Initialize Firebase with options
-      try {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
-      } catch (e) {
-        // If Firebase is already initialized, this will catch the error
-        // This can happen if Firebase was already initialized by the native code
-        //print('Firebase initialization error (may be already initialized): $e');
-      }
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    // Optionally, log or report the error
+  };
 
-      // Set the background message handler
-      try {
-        //print('Registering Firebase background message handler...');
-        FirebaseMessaging.onBackgroundMessage(
-          _firebaseMessagingBackgroundHandler,
-        );
-        //print('Successfully registered Firebase background message handler');
-      } catch (e) {
-        //print('ERROR registering background message handler: $e');
-      }
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    // If Firebase is already initialized, this will catch the error
+  }
 
-      // Request notification permissions
-      await FirebaseMessaging.instance.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+  try {
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    // Intentionally left empty: background message handler registration may fail if already set or not needed
+  }
 
-      // For iOS, we need a different approach to handle FCM token
-      if (Platform.isIOS) {
-        //print('iOS platform detected, implementing robust token handling');
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
 
-        // Request explicit notification permissions first
-        await FirebaseMessaging.instance.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-          provisional: false,
-        );
-        // Permission settings are not being used since debug prints are commented out
-
-        // Set foreground notification presentation options
-        // Setting alert to false prevents iOS system from showing notifications in foreground
-        // Our flutter_local_notifications will handle foreground notifications instead
-        await FirebaseMessaging.instance
-            .setForegroundNotificationPresentationOptions(
-              alert: false, // Don't show system notification in foreground
-              badge: true, // Still update the app badge
-              sound: true, // Still play notification sound
-            );
-
-        // Print detailed iOS app information
-        //print(
-        //  'iOS Bundle ID: ${Platform.isIOS ? await FirebaseMessaging.instance.getAPNSToken() : "Not iOS"}',
-        //);
-        //print(
-        //  'iOS App Group: ${Platform.isIOS ? "Check Xcode for App Group settings" : "Not iOS"}',
-        //);
-        //print(
-        //  'iOS Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
-        //);
-
-        // Start a periodic timer to check for tokens
-        int attempts = 0;
-        Timer.periodic(const Duration(seconds: 5), (timer) async {
-          attempts++;
-          //print('Token check attempt: $attempts');
-
-          // Notification settings check removed since it's not being used
-          // Previously checked with: await FirebaseMessaging.instance.getNotificationSettings()
-
-          // Check APNS token
-          try {
-            final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-            //print('APNS Token check: $apnsToken');
-
-            if (apnsToken != null) {
-              // If we have an APNS token, try to get the FCM token
-              try {
-                final fcmToken = await FirebaseMessaging.instance.getToken();
-                //print('FCM Token obtained: $fcmToken');
-                // Once we have both tokens, we can stop the timer
-                if (fcmToken != null) {
-                  timer.cancel();
-                  //print('Token monitoring completed successfully');
-                }
-              } catch (e) {
-                //print('Error getting FCM token: $e');
-              }
-            }
-          } catch (e) {
-            //print('Error checking APNS token: $e');
-          }
-
-          // Limit attempts to avoid infinite checking
-          if (attempts >= 20) {
-            //print('Reached maximum token check attempts. Stopping checks.');
-            timer.cancel();
-          }
-        });
-
-        // Set up a listener for token refresh
-        FirebaseMessaging.instance.onTokenRefresh
-            .listen((fcmToken) {
-              //print('FCM Token refreshed: $fcmToken');
-              // Here you would typically send this token to your server
-            })
-            .onError((err) {
-              //print('FCM token refresh error: $err');
-            });
-      } else {
-        // For non-iOS platforms, we can get the token directly
-        try {
-          // Get token but don't store it since we're not using it
-          await FirebaseMessaging.instance.getToken();
-          // FCM token retrieval successful but not used (print statements commented out)
-        } catch (e) {
-          // Error handling for token retrieval (print statement commented out)
+  if (Platform.isIOS) {
+    await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+      provisional: false,
+    );
+    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      alert: false,
+      badge: true,
+      sound: true,
+    );
+    int attempts = 0;
+    Timer.periodic(const Duration(seconds: 5), (timer) async {
+      attempts++;
+      final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      if (apnsToken != null) {
+        final fcmToken = await FirebaseMessaging.instance.getToken();
+        if (fcmToken != null) {
+          timer.cancel();
         }
       }
+      if (attempts >= 20) {
+        timer.cancel();
+      }
+    });
+    FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {});
+  } else {
+    try {
+      await FirebaseMessaging.instance.getToken();
+    } catch (e) {
+      // Intentionally left empty: non-fatal error during FCM token retrieval on non-iOS platforms
+    }
+  }
 
-      // Initialize Hive for local storage
-      await Hive.initFlutter();
-      Hive.registerAdapter(NotificationModelAdapter());
-      await Hive.openBox<NotificationModel>('notifications');
+  await Hive.initFlutter();
+  Hive.registerAdapter(NotificationModelAdapter());
+  await Hive.openBox<NotificationModel>('notifications');
+  await NotificationService().init();
 
-      // Initialize NotificationService after Firebase and Hive are ready
-      await NotificationService().init();
+  WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
-      // Add app lifecycle observer to check for notifications when app is resumed
-      WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
-
-      // Set preferred orientations to portrait only
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-
-      // Run the app
-      runApp(const App());
-    },
-    (error, stack) {
-      // Handle any errors that occur during initialization
-      debugPrint('Fatal error during app initialization: $error');
-      debugPrint(stack.toString());
-
-      // Attempt to run a minimal app that at least shows something
-      // rather than a white screen
-      runApp(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset('assets/images/logo.png', width: 220),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Something went wrong',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () {
-                      // Try to restart the app
-                      main();
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
+  runApp(const App());
 }
+

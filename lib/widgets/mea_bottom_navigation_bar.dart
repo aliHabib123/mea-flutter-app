@@ -368,7 +368,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
           Positioned(
             left: 0,
             right: 0,
-            top: 0, // Position at the top of our taller container
+            top: 30, // Position at the top of our taller container
             child: Center(
               child: Material(
                 color: Colors.transparent, // Important for touch events
@@ -383,8 +383,8 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                     widget.onItemTapped(2);
                   },
                   child: Container(
-                    width: 90,
-                    height: 90,
+                    width: 70,
+                    height: 70,
                     decoration: BoxDecoration(
                       color: AppTheme.meaRed,
                       shape: BoxShape.circle,
@@ -392,7 +392,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
                     child: Center(
                       child: AppIcons.bottomBarOffers(
                         color: AppTheme.meaYellow,
-                        size: 50,
+                        size: 35,
                         isActive: widget.selectedIndex == 2,
                       ),
                     ),

@@ -106,8 +106,10 @@ class _SyndicateRegistrationScreenState
     bool isValid = true;
 
     // Validate required fields
-    if (_employmentNumberController.text.isEmpty) {
-      _hasError['employment_number'] = true;
+    // Employment number is optional
+    // Full address is required
+    if (_addressController.text.isEmpty) {
+      _hasError['address'] = true;
       isValid = false;
     }
 
@@ -143,10 +145,7 @@ class _SyndicateRegistrationScreenState
       isValid = false;
     }
 
-    if (_employmentDateController.text.isEmpty) {
-      _hasError['employment_date'] = true;
-      isValid = false;
-    }
+    // Employment date is optional - no validation needed
 
     if (_selectedBloodType == null) {
       _hasError['blood_type'] = true;
@@ -394,11 +393,11 @@ class _SyndicateRegistrationScreenState
                             // Personal Information Section
                             _buildSectionHeader('Personal Information'),
 
-                            // Employment Number
+                            // Employment Number (optional)
                             _buildTextField(
                               controller: _employmentNumberController,
                               label: 'Employment Number',
-                              isRequired: true,
+                              isRequired: false, // Optional field
                               errorKey: 'employment_number',
                             ),
 
@@ -1058,11 +1057,11 @@ class _SyndicateRegistrationScreenState
 
                             const SizedBox(height: 12),
 
-                            // Employment Date
+                            // Employment Date (optional)
                             _buildDateField(
                               controller: _employmentDateController,
                               label: 'Employment Date',
-                              isRequired: true,
+                              isRequired: false, // Optional field
                               errorKey: 'employment_date',
                             ),
 
@@ -1082,11 +1081,11 @@ class _SyndicateRegistrationScreenState
 
                             const SizedBox(height: 12),
 
-                            // Address
+                            // Address (required)
                             _buildTextField(
                               controller: _addressController,
                               label: 'Full Address',
-                              isRequired: false,
+                              isRequired: true, // Required field
                               errorKey: 'address',
                             ),
 
