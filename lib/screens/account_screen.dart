@@ -7,6 +7,7 @@ import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/screens/account/my_reservations_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/profile_picture_helper.dart';
 
 class AccountScreen extends StatefulWidget {
   final UserModel? user;
@@ -84,50 +85,52 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildProfilePicture() {
+    const String heroTag = 'profile_picture_hero';
     final double size = 80.0;
-
-    // First try to use local profile picture if available
-    if (_localProfilePicturePath != null) {
-      // Use a Container with Image instead of CircleAvatar to have more control
-      return Container(
-        width: size,
-        height: size,
-        // Add a key based on the path to force rebuild when the path changes
-        key: ValueKey('profile_picture_$_localProfilePicturePath'),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppTheme.meaGrey,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Image.file(
-          File(_localProfilePicturePath!),
-          fit: BoxFit.cover,
-          // Disable caching to ensure we always load the latest image
-          cacheWidth: null,
-          cacheHeight: null,
-          errorBuilder: (context, error, stackTrace) {
-            debugPrint('ACCOUNT SCREEN: Error loading profile picture: $error');
-            return Icon(Icons.person, size: size * 0.6, color: Colors.white);
-          },
-        ),
-      );
-    }
-
-    // If no local picture, try to use the URL from user model
-    if (widget.user?.profilePictureUrl != null) {
-      return CircleAvatar(
-        radius: size / 2,
-        backgroundColor: AppTheme.meaGrey,
-        backgroundImage: NetworkImage(widget.user!.profilePictureUrl!),
-        child: _buildProfilePictureErrorHandler(size),
-      );
-    }
-
-    // Fallback to placeholder
-    return CircleAvatar(
-      radius: size / 2,
-      backgroundColor: AppTheme.meaGrey,
-      child: Icon(Icons.person, size: size * 0.6, color: Colors.white),
+    return GestureDetector(
+      onTap: () {
+        showProfilePictureFullScreen(
+          context: context,
+          localProfilePicturePath: _localProfilePicturePath,
+          networkProfilePictureUrl: widget.user?.profilePictureUrl,
+          heroTag: heroTag,
+        );
+      },
+      child: _localProfilePicturePath != null
+          ? Hero(
+              tag: heroTag,
+              child: ClipOval(
+                child: Image.file(
+                  File(_localProfilePicturePath!),
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(Icons.person, size: size * 0.6, color: Colors.white);
+                  },
+                ),
+              ),
+            )
+          : (widget.user?.profilePictureUrl != null
+              ? Hero(
+                  tag: heroTag,
+                  child: ClipOval(
+                    child: Image.network(
+                      widget.user!.profilePictureUrl!,
+                      width: size,
+                      height: size,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(Icons.person, size: size * 0.6, color: Colors.white);
+                      },
+                    ),
+                  ),
+                )
+              : CircleAvatar(
+                  radius: size / 2,
+                  backgroundColor: AppTheme.meaGrey,
+                  child: Icon(Icons.person, size: size * 0.6, color: Colors.white),
+                )),
     );
   }
 
