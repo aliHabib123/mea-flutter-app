@@ -612,7 +612,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
         child: Row(
           children: [
             Expanded(
-              flex: 3,
+              flex: 4,
               child: Text(
                 insurance.name.toUpperCase(),
                 style: GoogleFonts.poppins(
@@ -622,7 +622,7 @@ class _InsuranceContentState extends State<InsuranceContent> {
               ),
             ),
             Expanded(
-              flex: 3,
+              flex: 2,
               child: Text(
                 insurance.location ?? '-',
                 style: GoogleFonts.poppins(

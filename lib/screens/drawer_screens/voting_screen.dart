@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/poll/poll_model.dart';
 import 'package:mea_mobile/services/polls/polls_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mea_mobile/widgets/full_width_banner.dart';
+
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:signature/signature.dart';
@@ -364,49 +364,11 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     }
   }
 
-  // Handle banner button presses
-  void _handleBannerButtonPress(String buttonLink) {
-    // Handle screen navigation with 'screen:' prefix
-    if (buttonLink.startsWith('screen:')) {
-      final screenName = buttonLink.substring(7); // Remove 'screen:' prefix
-
-      // Navigate to the specified screen
-      switch (screenName) {
-        case 'about-us':
-          Navigator.of(context).pushReplacementNamed('/about-us');
-          break;
-        case 'offers':
-          Navigator.of(context).pushReplacementNamed('/offers');
-          break;
-        case 'services':
-          Navigator.of(context).pushReplacementNamed('/services');
-          break;
-        // Add more screen cases as needed
-        default:
-          debugPrint('Unknown screen: $screenName');
-      }
-    }
-    // Handle screen navigation with 'page:' prefix (alternative format)
-    else if (buttonLink.startsWith('page:')) {
-      final pageName = buttonLink.substring(5); // Remove 'page:' prefix
-
-      // Convert page name to route path
-      final routePath = '/$pageName';
-      Navigator.of(context).pushReplacementNamed(routePath);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Full-width banner at the top with no rounded corners
-        FullWidthBanner(
-          locationSlug: 'voting',
-          height: 200,
-          onButtonPressed: _handleBannerButtonPress,
-        ),
-
         // Main content
         Expanded(
           child: Padding(

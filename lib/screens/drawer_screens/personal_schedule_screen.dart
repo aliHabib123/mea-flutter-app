@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-// import 'package:intl/intl.dart';
+import 'package:intl/intl.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -332,13 +332,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                 icon: const Icon(Icons.arrow_back_ios),
                 color: _currentIndex > 0 ? Colors.black : Colors.grey,
               ),
-              // Text(
-              //   '${_schedules[_currentIndex].monthName} ${_schedules[_currentIndex].year}',
-              //   style: GoogleFonts.poppins(
-              //     fontSize: 18,
-              //     fontWeight: FontWeight.bold,
-              //   ),
-              // ),
+              Text(
+                DateFormat('EEEE, MMMM d, yyyy').format(DateTime.now()),
+                style: GoogleFonts.poppins(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               IconButton(
                 onPressed: _nextSchedule,
                 icon: const Icon(Icons.arrow_forward_ios),
