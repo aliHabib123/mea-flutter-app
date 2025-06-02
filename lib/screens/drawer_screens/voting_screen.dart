@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/poll/poll_model.dart';
 import 'package:mea_mobile/services/polls/polls_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -96,9 +98,9 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
   }
 
   // This method has been removed as its functionality is now integrated into _showSignatureDialog
-  
+
   // This method was removed as it's no longer needed
-  
+
   // Helper method to show loading indicator
   void _showLoadingIndicator() {
     showDialog(
@@ -113,7 +115,7 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       },
     );
   }
-  
+
   // Helper method to dismiss loading indicator
   void _dismissLoadingIndicator() {
     Navigator.of(context).pop();
@@ -129,9 +131,26 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
 
       final pollPagination = await _pollsService.getPolls();
 
+      // Prepare selected options and voted polls from API response
+      final loadedPolls = pollPagination.polls;
+      final selectedOptions = <int, int>{};
+      final votedPolls = <int>{};
+      for (final poll in loadedPolls) {
+        if (poll.userHasVoted) {
+          votedPolls.add(poll.id);
+        }
+        if (poll.userSelectedOptionId != null) {
+          selectedOptions[poll.id] = poll.userSelectedOptionId!;
+        }
+      }
+
       if (mounted) {
         setState(() {
-          _polls = pollPagination.polls;
+          _polls = loadedPolls;
+          _selectedOptions.clear();
+          _selectedOptions.addAll(selectedOptions);
+          _votedPolls.clear();
+          _votedPolls.addAll(votedPolls);
           _isLoadingPolls = false;
         });
       }
@@ -168,105 +187,102 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
+      builder: (context) {
         return Dialog(
-          // Use square corners instead of rounded ones
+          insetPadding: EdgeInsets.zero, // Remove default dialog margins!
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-          backgroundColor: Colors.white, // Set dialog background to white
-          child: Container(
-            width: 500, // Make dialog even wider
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'CONFIRM YOUR VOTE',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.left,
-                ),
-                // const SizedBox(height: 8),
-                Text(
-                  'Please sign in the box below.',
-                  style: GoogleFonts.poppins(fontSize: 12),
-                  textAlign: TextAlign.left,
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.zero, // Square corners
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.zero, // Square corners
-                    child: Signature(
-                      controller: _signatureController,
-                      backgroundColor: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: () {
-                    // Clear signature
-                    _signatureController.clear();
-                  },
-                  icon: const Icon(Icons.clear, color: Colors.red),
-                  label: const Text(
-                    'CLEAR',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          backgroundColor: Colors.white,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final screenWidth = MediaQuery.of(context).size.width;
+              final dialogWidth = screenWidth * 0.98; // 98% of screen width
+              final maxDialogWidth = 600.0;
+              return Container(
+                width: screenWidth < 700 ? dialogWidth : maxDialogWidth,
+                padding: const EdgeInsets.only(top: 16, bottom: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextButton(
-                      onPressed: () {
-                        // Cancel voting
-                        Navigator.of(context).pop(false);
-                      },
-                      child: Text(
-                        'CANCEL',
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[700],
-                          fontWeight: FontWeight.w500,
+                    Text(
+                      'CONFIRM YOUR VOTE',
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Please sign in the box below.',
+                      style: GoogleFonts.poppins(fontSize: 12),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 500,
+                      width: double.infinity, // This will now fill the dialog
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.zero,
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.zero,
+                        child: Signature(
+                          controller: _signatureController,
+                          backgroundColor: Colors.white,
                         ),
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                        // Validate signature before closing dialog
-                        if (_signatureController.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Please provide a signature'),
-                              backgroundColor: Colors.red,
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => _signatureController.clear(),
+                      icon: const Icon(Icons.clear, color: Colors.red),
+                      label: const Text(
+                        'CLEAR',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: Text(
+                            'CANCEL',
+                            style: GoogleFonts.poppins(
+                              color: Colors.grey[700],
+                              fontWeight: FontWeight.w500,
                             ),
-                          );
-                          return;
-                        }
-                        
-                        // Close dialog and return true to indicate signature will be saved
-                        Navigator.of(context).pop(true);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.meaGreen,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: Text(
-                        'SUBMIT VOTE',
-                        style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-                      ),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (_signatureController.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please provide a signature'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
+                            Navigator.of(context).pop(true);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaGreen,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(
+                            'SUBMIT VOTE',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         );
       },
@@ -276,17 +292,17 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
     if (result == true && _currentVotingPollId != null) {
       // Process the signature after dialog is closed
       final signature = await _signatureController.toPngBytes();
-      
+
       // Check if still mounted after async operation
       if (!mounted) return;
-      
+
       setState(() {
         _signatureImage = signature;
         _hasSignature = true;
       });
-      
+
       debugPrint('Signature saved: ${_signatureImage?.length} bytes');
-      
+
       // Only proceed with vote submission if we have a valid signature
       if (_hasSignature) {
         await _processVoteSubmission(_currentVotingPollId!);
@@ -298,72 +314,100 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
   }
 
   // Process the actual vote submission (fake implementation)
-  Future<void> _processVoteSubmission(int pollId) async {
-    if (_selectedOptions.containsKey(pollId)) {
-      final optionId = _selectedOptions[pollId]!;
-
-      // Show loading indicator before any async operations
-      _showLoadingIndicator();
-      
-      try {
-        // Simulate network delay
-        await Future.delayed(const Duration(seconds: 1));
-      } finally {
-        // Close loading dialog if still mounted
-        if (mounted) {
-          _dismissLoadingIndicator();
-        }
-      }
-
-      // Update state with fake success
-      if (mounted) {
-        setState(() {
-          _votedPolls.add(pollId);
-
-          // Update the vote count and percentage in the UI
-          for (final poll in _polls) {
-            if (poll.id == pollId) {
-              // Get the selected option
-              final selectedOption = poll.options.firstWhere(
-                (option) => option.id == optionId,
-              );
-
-              // Increment vote count
-              selectedOption.voteCount++;
-
-              // Recalculate percentages for all options
-              final totalVotes = poll.options.fold<int>(
-                0,
-                (sum, option) => sum + option.voteCount,
-              );
-              for (final option in poll.options) {
-                option.votePercentage =
-                    totalVotes > 0 ? (option.voteCount / totalVotes) * 100 : 0;
-              }
-            }
-          }
-        });
-
-        // Show success message using Flushbar
-        Flushbar(
-          icon: const Icon(Icons.check_circle, color: Colors.white),
-          backgroundColor: AppTheme.meaGreen,
-          duration: const Duration(seconds: 3),
-          flushbarPosition: FlushbarPosition.TOP,
-          margin: const EdgeInsets.all(16),
-          borderRadius: BorderRadius.circular(8),
-          messageText: Text(
-            'Your vote has been submitted successfully!',
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w500,
-              color: Colors.white,
-            ),
-          ),
-        ).show(context);
+  Future<String?> _getUserIdFromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString('user_data');
+    if (userData != null) {
+      final userMap = jsonDecode(userData);
+      if (userMap is Map && userMap['id'] != null) {
+        return userMap['id'].toString();
       }
     }
+    return null;
   }
 
+  Future<void> _processVoteSubmission(int pollId) async {
+    if (!_selectedOptions.containsKey(pollId)) return;
+    final optionId = _selectedOptions[pollId]!;
+
+    _showLoadingIndicator();
+    bool success = false;
+    String errorMessage = '';
+    try {
+      // Get user id from SharedPreferences as user_identifier
+      final userIdentifier = await _getUserIdFromPrefs();
+      if (userIdentifier == null) {
+        throw Exception('User ID not found. Please log in again.');
+      }
+      success = await _pollsService.submitVote(
+        pollId,
+        optionId,
+        userIdentifier,
+      );
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      if (mounted) _dismissLoadingIndicator();
+    }
+
+    if (!mounted) return;
+
+    if (success) {
+      setState(() {
+        _votedPolls.add(pollId);
+        // Update the vote count and percentage in the UI
+        for (final poll in _polls) {
+          if (poll.id == pollId) {
+            final selectedOption = poll.options.firstWhere(
+              (option) => option.id == optionId,
+            );
+            selectedOption.voteCount++;
+            final totalVotes = poll.options.fold<int>(
+              0,
+              (sum, option) => sum + option.voteCount,
+            );
+            for (final option in poll.options) {
+              option.votePercentage =
+                  totalVotes > 0 ? (option.voteCount / totalVotes) * 100 : 0;
+            }
+          }
+        }
+      });
+      Flushbar(
+        icon: const Icon(Icons.check_circle, color: Colors.white),
+        backgroundColor: AppTheme.meaGreen,
+        duration: const Duration(seconds: 3),
+        flushbarPosition: FlushbarPosition.TOP,
+        margin: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(8),
+        messageText: Text(
+          'Your vote has been submitted successfully!',
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+        ),
+      ).show(context);
+    } else {
+      Flushbar(
+        icon: const Icon(Icons.error, color: Colors.white),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+        flushbarPosition: FlushbarPosition.TOP,
+        margin: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(8),
+        messageText: Text(
+          errorMessage.isNotEmpty
+              ? errorMessage
+              : 'Failed to submit vote. Please try again.',
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+        ),
+      ).show(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -509,8 +553,10 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       padding: const EdgeInsets.symmetric(vertical: 16),
       itemBuilder: (context, index) {
         final poll = _polls[index];
-        final hasVoted = _votedPolls.contains(poll.id);
-        final selectedOptionId = _selectedOptions[poll.id];
+        // Use PollModel fields for more accurate state
+        final hasVoted = poll.userHasVoted || _votedPolls.contains(poll.id);
+        final selectedOptionId =
+            _selectedOptions[poll.id] ?? poll.userSelectedOptionId;
 
         // Add separator before all polls except the first one
         final isNotFirstPoll = index > 0;
@@ -561,81 +607,89 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
                     final isSelected = selectedOptionId == option.id;
                     final hasResults = hasVoted || poll.showResults;
 
-                    return GestureDetector(
-                      onTap: () {
-                        if (!hasVoted) {
-                          _selectOption(poll.id, option.id);
-                        }
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            // Radio button
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        splashFactory: InkRipple.splashFactory,
+                        splashColor: AppTheme.meaGreen.withAlpha(20),
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          if (!hasVoted) {
+                            _selectOption(poll.id, option.id);
+                          }
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          width: double.infinity,
+                          child: Row(
+                            children: [
+                              // Radio button
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color:
+                                        isSelected
+                                            ? AppTheme.meaGreen
+                                            : Colors.grey[400]!,
+                                    width: 2,
+                                  ),
                                   color:
                                       isSelected
                                           ? AppTheme.meaGreen
-                                          : Colors.grey[400]!,
-                                  width: 2,
+                                          : Colors.transparent,
                                 ),
-                                color:
+                                child:
                                     isSelected
-                                        ? AppTheme.meaGreen
-                                        : Colors.transparent,
+                                        ? const Center(
+                                          child: Icon(
+                                            Icons.check,
+                                            size: 16,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                        : null,
                               ),
-                              child:
-                                  isSelected
-                                      ? const Center(
-                                        child: Icon(
-                                          Icons.check,
-                                          size: 16,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                      : null,
-                            ),
-                            const SizedBox(width: 12),
+                              const SizedBox(width: 12),
 
-                            // Option text and votes
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  Text(
-                                    option.text.toUpperCase(),
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-
-                                  // Show votes count if voted or showResults is true
-                                  if (hasResults) ...[
-                                    const SizedBox(width: 8),
+                              // Option text and votes
+                              Expanded(
+                                child: Row(
+                                  children: [
                                     Text(
-                                      option.voteCount > 0
-                                          ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
-                                          : '0 Votes',
+                                      option.text.toUpperCase(),
                                       style: GoogleFonts.poppins(
-                                        fontSize: 12,
+                                        fontSize: 18,
                                         fontWeight: FontWeight.w400,
-                                        color: AppTheme.meaGreen,
                                       ),
                                     ),
-                                  ],
 
-                                  // Add spacer to push content to the left
-                                  const Spacer(),
-                                ],
+                                    // Show votes count if voted or showResults is true
+                                    if (hasResults) ...[
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        option.voteCount > 0
+                                            ? '${option.voteCount} ${option.voteCount == 1 ? 'Vote' : 'Votes'}'
+                                            : '0 Votes',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppTheme.meaGreen,
+                                        ),
+                                      ),
+                                    ],
+
+                                    // Add spacer to push content to the left
+                                    const Spacer(),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );

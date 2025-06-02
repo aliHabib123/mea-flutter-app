@@ -96,61 +96,74 @@ class _AccountScreenState extends State<AccountScreen> {
           heroTag: heroTag,
         );
       },
-      child: _localProfilePicturePath != null
-          ? Hero(
-              tag: heroTag,
-              child: ClipOval(
-                child: Image.file(
-                  File(_localProfilePicturePath!),
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(Icons.person, size: size * 0.6, color: Colors.white);
-                  },
-                ),
-              ),
-            )
-          : (widget.user?.profilePictureUrl != null
+      child:
+          _localProfilePicturePath != null
               ? Hero(
-                  tag: heroTag,
-                  child: ClipOval(
-                    child: Image.network(
-                      widget.user!.profilePictureUrl!,
-                      width: size,
-                      height: size,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(Icons.person, size: size * 0.6, color: Colors.white);
-                      },
-                    ),
+                tag: heroTag,
+                child: ClipOval(
+                  child: Image.file(
+                    File(_localProfilePicturePath!),
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Icon(
+                        Icons.person,
+                        size: size * 0.6,
+                        color: Colors.white,
+                      );
+                    },
                   ),
-                )
-              : CircleAvatar(
-                  radius: size / 2,
-                  backgroundColor: AppTheme.meaGrey,
-                  child: Icon(Icons.person, size: size * 0.6, color: Colors.white),
-                )),
+                ),
+              )
+              : (widget.user?.profilePictureUrl != null
+                  ? Hero(
+                    tag: heroTag,
+                    child: ClipOval(
+                      child: Image.network(
+                        widget.user!.profilePictureUrl!,
+                        width: size,
+                        height: size,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.person,
+                            size: size * 0.6,
+                            color: Colors.white,
+                          );
+                        },
+                      ),
+                    ),
+                  )
+                  : CircleAvatar(
+                    radius: size / 2,
+                    backgroundColor: AppTheme.meaGrey,
+                    child: Icon(
+                      Icons.person,
+                      size: size * 0.6,
+                      color: Colors.white,
+                    ),
+                  )),
     );
   }
 
-  Widget _buildProfilePictureErrorHandler(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: const BoxDecoration(shape: BoxShape.circle),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size / 2),
-        child: Image.asset(
-          'assets/images/placeholder_profile.png',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return Icon(Icons.person, size: size * 0.6, color: Colors.white);
-          },
-        ),
-      ),
-    );
-  }
+  // Widget _buildProfilePictureErrorHandler(double size) {
+  //   return Container(
+  //     width: size,
+  //     height: size,
+  //     decoration: const BoxDecoration(shape: BoxShape.circle),
+  //     child: ClipRRect(
+  //       borderRadius: BorderRadius.circular(size / 2),
+  //       child: Image.asset(
+  //         'assets/images/placeholder_profile.png',
+  //         fit: BoxFit.cover,
+  //         errorBuilder: (context, error, stackTrace) {
+  //           return Icon(Icons.person, size: size * 0.6, color: Colors.white);
+  //         },
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +294,12 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
 
             // Add adaptive padding to ensure the delete button is visible above the navigation bar on all device sizes
-            SizedBox(height: MediaQuery.of(context).viewInsets.bottom > 0 ? 16 : MediaQuery.of(context).padding.bottom + 80),
+            SizedBox(
+              height:
+                  MediaQuery.of(context).viewInsets.bottom > 0
+                      ? 16
+                      : MediaQuery.of(context).padding.bottom + 80,
+            ),
           ],
         ),
       ),
@@ -294,29 +312,31 @@ class _AccountScreenState extends State<AccountScreen> {
     if (widget.user == null) {
       return false;
     }
-    
+
     // Get user type value from the user model
     String? userTypeValue;
-    
+
     // Try to get user type from userType object first
     if (widget.user!.userType != null) {
       userTypeValue = widget.user!.userType!.name.toLowerCase();
-    } 
+    }
     // Fall back to userTypeString if userType is not available
     else if (widget.user!.userTypeString.isNotEmpty) {
       userTypeValue = widget.user!.userTypeString.toLowerCase();
     }
-    
+
     // If no user type, return false
     if (userTypeValue == null || userTypeValue.isEmpty) {
       return false;
     }
-    
+
     // Check if the user type is in the list of valid user types from app_constants.dart
     // We're checking against the 'value' field, not the 'display' field
-    return userTypeOptions.any((option) => 
-      option['value'] == userTypeValue || 
-      (userTypeValue!.contains(' ') && option['value'] == userTypeValue.replaceAll(' ', '-'))
+    return userTypeOptions.any(
+      (option) =>
+          option['value'] == userTypeValue ||
+          (userTypeValue!.contains(' ') &&
+              option['value'] == userTypeValue.replaceAll(' ', '-')),
     );
   }
 

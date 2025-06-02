@@ -13,6 +13,8 @@ class PollModel {
   final DateTime updatedAt;
   final int totalVotes;
   final List<PollOptionModel> options;
+  final bool userHasVoted;
+  final int? userSelectedOptionId;
 
   PollModel({
     required this.id,
@@ -27,6 +29,8 @@ class PollModel {
     required this.updatedAt,
     required this.totalVotes,
     required this.options,
+    required this.userHasVoted,
+    required this.userSelectedOptionId,
   });
 
   factory PollModel.fromJson(Map<String, dynamic> json) {
@@ -50,6 +54,8 @@ class PollModel {
       updatedAt: DateTime.parse(json['updated_at']),
       totalVotes: json['total_votes'] ?? 0, // Default to 0 if not provided
       options: options,
+      userHasVoted: json['user_has_voted'] ?? false,
+      userSelectedOptionId: json['user_selected_option_id'],
     );
   }
 }

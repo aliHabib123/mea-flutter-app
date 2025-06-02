@@ -60,7 +60,7 @@ Future<void> showProfilePictureFullScreen({
 
   await showDialog(
     context: context,
-    barrierColor: Colors.black.withOpacity(0.75),
+    barrierColor: Colors.black.withAlpha(192),
     builder: (context) {
       return GestureDetector(
         onTap: () => Navigator.of(context).pop(),
