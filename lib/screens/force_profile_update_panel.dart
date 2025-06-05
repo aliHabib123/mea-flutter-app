@@ -64,7 +64,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       _selectedUserType = data['user_type'] ?? data['user_type_string'];
     }
   }
-  
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -92,7 +92,8 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       context: context,
       builder:
           (context) => Dialog(
-            insetPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+            insetPadding:
+                EdgeInsets.zero, // Remove all padding for edge-to-edge
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.zero, // Remove rounded corners
             ),
@@ -109,56 +110,65 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   ),
                 ),
                 Container(
-                  height: 200,
+                  height: 400, // Increased height from 200 to 300
+                  width: MediaQuery.of(context).size.width, // Full width
                   color: Colors.grey[200],
                   child: Signature(
                     controller: _signatureController,
                     backgroundColor: Colors.grey[200]!,
-                    width: double.infinity,
-                    height: 200,
+                    width: MediaQuery.of(context).size.width, // Full width
+                    height: 300, // Increased height from 200 to 300
                   ),
                 ),
-                OverflowBar(
-                  spacing: 8,
-                  alignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor:
-                            AppTheme.meaRed, // Red for Cancel button
-                      ),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () async {
-                        if (_signatureController.isNotEmpty) {
-                          final signature =
-                              await _signatureController.toPngBytes();
-                          if (!mounted) return;
-                          setState(() => _signatureImage = signature);
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 8,
+                    bottom: 8,
+                    left: 16,
+                    right: 16,
+                  ),
+                  child: OverflowBar(
+                    spacing: 12,
+                    alignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () {
                           Navigator.pop(context);
-                        } else {
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Please draw your signature.'),
-                            ),
-                          );
-                        }
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor:
-                            AppTheme.meaGreen, // MEA green for Save button
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor:
+                              AppTheme.meaRed, // Red for Cancel button
+                        ),
+                        child: const Text('Cancel'),
                       ),
-                      child: const Text('Save'),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () async {
+                          if (_signatureController.isNotEmpty) {
+                            final signature =
+                                await _signatureController.toPngBytes();
+                            if (!mounted) return;
+                            setState(() => _signatureImage = signature);
+                            Navigator.pop(context);
+                          } else {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please draw your signature.'),
+                              ),
+                            );
+                          }
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor:
+                              AppTheme.meaGreen, // MEA green for Save button
+                        ),
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -174,14 +184,15 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   Future<void> _submit() async {
     // Check if passwords match
     setState(() {
-      _passwordsMatch = _passwordController.text == _confirmPasswordController.text;
+      _passwordsMatch =
+          _passwordController.text == _confirmPasswordController.text;
     });
-    
+
     // Return early if passwords don't match
     if (!_passwordsMatch) {
       return;
     }
-    
+
     // Validate all fields and set error states
     final isSpecialTitle = _isSpecialTitle;
     final fieldChecks = {
@@ -237,7 +248,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
 
       // Store context before async operation
       final navigatorContext = context;
-      
+
       final response = await apiService.post(
         '/api/user/profile',
         data: formData,
@@ -412,7 +423,10 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         controller: _passwordController,
                         label: 'Password',
                         obscure: _obscurePassword,
-                        toggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
+                        toggleObscure:
+                            () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                         isConfirmField: false,
                       ),
                       const SizedBox(height: 10),
@@ -421,15 +435,27 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         controller: _confirmPasswordController,
                         label: 'Confirm Password',
                         obscure: _obscureConfirmPassword,
-                        toggleObscure: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                        toggleObscure:
+                            () => setState(
+                              () =>
+                                  _obscureConfirmPassword =
+                                      !_obscureConfirmPassword,
+                            ),
                         isConfirmField: true,
                       ),
                       if (!_passwordsMatch)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2, left: 4, bottom: 10),
+                          padding: const EdgeInsets.only(
+                            top: 2,
+                            left: 4,
+                            bottom: 10,
+                          ),
                           child: Text(
                             'Passwords do not match',
-                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       const SizedBox(height: 10),
@@ -653,7 +679,8 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
             decoration: BoxDecoration(
               color: Colors.black.withAlpha(128),
               border:
-                  (_hasError[fieldKey] == true || (isConfirmField && !_passwordsMatch))
+                  (_hasError[fieldKey] == true ||
+                          (isConfirmField && !_passwordsMatch))
                       ? Border.all(color: Colors.red, width: 1.0)
                       : null,
             ),
@@ -689,12 +716,12 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   setState(() => _hasError[fieldKey] = true);
                   return '';
                 }
-                
+
                 if (!isConfirmField && value.length < 6) {
                   setState(() => _hasError[fieldKey] = true);
                   return '';
                 }
-                
+
                 if (isConfirmField && value != _passwordController.text) {
                   setState(() {
                     _passwordsMatch = false;
@@ -702,7 +729,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   });
                   return '';
                 }
-                
+
                 setState(() {
                   _hasError[fieldKey] = false;
                   if (isConfirmField) {
@@ -715,7 +742,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                 if (_hasError[fieldKey] == true) {
                   setState(() => _hasError[fieldKey] = false);
                 }
-                
+
                 // Real-time password match validation
                 if (isConfirmField) {
                   setState(() {
