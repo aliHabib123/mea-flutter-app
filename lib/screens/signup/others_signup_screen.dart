@@ -40,7 +40,10 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
   final _mobileController = TextEditingController();
   // Username field removed as requested
   final _passwordController = TextEditingController();
-  // Confirm password field removed as requested
+  final _confirmPasswordController = TextEditingController();
+  
+  // Password match state
+  bool _passwordsMatch = true;
 
   // Error state tracking
   final Map<String, bool> _hasError = {};
@@ -67,7 +70,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
     // Signature controller dispose removed
     // Username controller removed
     _passwordController.dispose();
-    // Confirm password controller removed
+    _confirmPasswordController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -365,6 +368,37 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
                                   ),
                                 ),
 
+                                const SizedBox(height: 8),
+
+                                // Confirm Password
+                                _buildPasswordField(
+                                  controller: _confirmPasswordController,
+                                  label: 'Confirm Password',
+                                  isRequired: true,
+                                  confirmPasswordController: _passwordController,
+                                ),
+
+                                // Password match error message
+                                if (!_passwordsMatch)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 4,
+                                      left: 8,
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        'Passwords do not match',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: Colors.red,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+
                                 const SizedBox(height: 30),
 
                                 // Display validation errors if any
@@ -457,7 +491,15 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       // Reset all error states
       _hasError.clear();
       _validationErrors = null;
+      
+      // Check if passwords match
+      _passwordsMatch = _passwordController.text == _confirmPasswordController.text;
     });
+    
+    // Return early if passwords don't match
+    if (!_passwordsMatch) {
+      return;
+    }
 
     // Validate form fields
     final formValid = _formKey.currentState!.validate();
@@ -489,9 +531,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           name: _fullNameController.text,
           email: _emailController.text,
           password: _passwordController.text,
-          passwordConfirmation:
-              _passwordController
-                  .text, // Using password as confirmation since confirm field was removed
+          passwordConfirmation: _confirmPasswordController.text,
           staffNumber:
               '', // Empty string as staff number is no longer collected
           username:
@@ -570,7 +610,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
             name: _fullNameController.text,
             email: _emailController.text,
             password: _passwordController.text,
-            passwordConfirmation: _passwordController.text,
+            passwordConfirmation: _confirmPasswordController.text,
             staffNumber: '',
             username: _emailController.text,
             mobile: _mobileController.text,
@@ -788,7 +828,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
       decoration: BoxDecoration(
         color: Colors.black.withAlpha(128),
         border:
-            _hasError[fieldKey] == true
+            (_hasError[fieldKey] == true || (isConfirmPassword && !_passwordsMatch))
                 ? Border.all(color: Colors.red, width: 1.0)
                 : null,
       ),
@@ -827,9 +867,22 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
             });
             return '';
           }
+          
+          // Password match validation for confirm password field
+          if (isConfirmPassword && confirmPasswordController != null && 
+              value != confirmPasswordController.text) {
+            setState(() {
+              _passwordsMatch = false;
+              _hasError[fieldKey] = true;
+            });
+            return '';
+          }
 
           setState(() {
             _hasError[fieldKey] = false;
+            if (isConfirmPassword) {
+              _passwordsMatch = true;
+            }
           });
           return null;
         },
@@ -837,6 +890,18 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           if (_hasError[fieldKey] == true) {
             setState(() {
               _hasError[fieldKey] = false;
+            });
+          }
+          
+          // Real-time password match validation
+          if (isConfirmPassword && confirmPasswordController != null) {
+            setState(() {
+              _passwordsMatch = value == confirmPasswordController.text;
+            });
+          } else if (!isConfirmPassword && _confirmPasswordController.text.isNotEmpty) {
+            // Update match status when main password changes
+            setState(() {
+              _passwordsMatch = value == _confirmPasswordController.text;
             });
           }
         },

@@ -31,8 +31,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   final _addressController = TextEditingController();
   final _staffNumberController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+  bool _passwordsMatch = true;
 
   String? _selectedGender;
   String? _selectedBloodType;
@@ -60,6 +63,19 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       _selectedBloodType = data['blood_type'];
       _selectedUserType = data['user_type'] ?? data['user_type_string'];
     }
+  }
+  
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _mobileController.dispose();
+    _addressController.dispose();
+    _staffNumberController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _signatureController.dispose();
+    super.dispose();
   }
 
   Future<void> _pickProfilePicture() async {
@@ -156,6 +172,16 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       _selectedUserType == 'ilm';
 
   Future<void> _submit() async {
+    // Check if passwords match
+    setState(() {
+      _passwordsMatch = _passwordController.text == _confirmPasswordController.text;
+    });
+    
+    // Return early if passwords don't match
+    if (!_passwordsMatch) {
+      return;
+    }
+    
     // Validate all fields and set error states
     final isSpecialTitle = _isSpecialTitle;
     final fieldChecks = {
@@ -170,6 +196,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       'password':
           _passwordController.text.isNotEmpty &&
           _passwordController.text.length >= 6,
+      'confirmPassword': _confirmPasswordController.text.isNotEmpty,
       'profile_picture': !isSpecialTitle || _profilePictureFile != null,
       'signature': !isSpecialTitle || _signatureImage != null,
     };
@@ -208,6 +235,9 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
           ),
       });
 
+      // Store context before async operation
+      final navigatorContext = context;
+      
       final response = await apiService.post(
         '/api/user/profile',
         data: formData,
@@ -215,15 +245,17 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
 
       if (response['success'] == true) {
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed('/home');
+          Navigator.of(navigatorContext).pushReplacementNamed('/home');
         }
       } else if (response['errors'] != null && response['errors'] is Map) {
+        if (!mounted) return;
         setState(() {
           _validationErrors = (response['errors'] as Map<String, dynamic>).map(
             (key, value) => MapEntry(key, List<String>.from(value)),
           );
         });
       } else {
+        if (!mounted) return;
         setState(() {
           _validationErrors = {
             'general': [response['message'] ?? 'Profile update failed'],
@@ -375,7 +407,31 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         (val) => setState(() => _selectedUserType = val),
                         fieldKey: 'title',
                       ),
-                      _buildPasswordField(fieldKey: 'password'),
+                      _buildPasswordField(
+                        fieldKey: 'password',
+                        controller: _passwordController,
+                        label: 'Password',
+                        obscure: _obscurePassword,
+                        toggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
+                        isConfirmField: false,
+                      ),
+                      const SizedBox(height: 10),
+                      _buildPasswordField(
+                        fieldKey: 'confirmPassword',
+                        controller: _confirmPasswordController,
+                        label: 'Confirm Password',
+                        obscure: _obscureConfirmPassword,
+                        toggleObscure: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                        isConfirmField: true,
+                      ),
+                      if (!_passwordsMatch)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, left: 4, bottom: 10),
+                          child: Text(
+                            'Passwords do not match',
+                            style: const TextStyle(color: Colors.red, fontSize: 11),
+                          ),
+                        ),
                       const SizedBox(height: 10),
                       Row(
                         children: [
@@ -580,7 +636,14 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     );
   }
 
-  Widget _buildPasswordField({required String fieldKey}) {
+  Widget _buildPasswordField({
+    required String fieldKey,
+    required TextEditingController controller,
+    required String label,
+    required bool obscure,
+    required VoidCallback toggleObscure,
+    required bool isConfirmField,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Column(
@@ -590,16 +653,16 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
             decoration: BoxDecoration(
               color: Colors.black.withAlpha(128),
               border:
-                  _hasError[fieldKey] == true
+                  (_hasError[fieldKey] == true || (isConfirmField && !_passwordsMatch))
                       ? Border.all(color: Colors.red, width: 1.0)
                       : null,
             ),
             child: TextFormField(
-              controller: _passwordController,
-              obscureText: _obscurePassword,
+              controller: controller,
+              obscureText: obscure,
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: label,
                 labelStyle: const TextStyle(color: Colors.white, fontSize: 11),
                 hintStyle: const TextStyle(color: Colors.white70, fontSize: 11),
                 border: InputBorder.none,
@@ -609,15 +672,11 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
-                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                    obscure ? Icons.visibility_off : Icons.visibility,
                     color: Colors.white70,
                     size: 18,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
+                  onPressed: toggleObscure,
                 ),
                 errorStyle: const TextStyle(
                   height: 0,
@@ -630,21 +689,48 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   setState(() => _hasError[fieldKey] = true);
                   return '';
                 }
-                if (value.length < 6) {
+                
+                if (!isConfirmField && value.length < 6) {
                   setState(() => _hasError[fieldKey] = true);
                   return '';
                 }
-                setState(() => _hasError[fieldKey] = false);
+                
+                if (isConfirmField && value != _passwordController.text) {
+                  setState(() {
+                    _passwordsMatch = false;
+                    _hasError[fieldKey] = true;
+                  });
+                  return '';
+                }
+                
+                setState(() {
+                  _hasError[fieldKey] = false;
+                  if (isConfirmField) {
+                    _passwordsMatch = true;
+                  }
+                });
                 return null;
               },
-              onChanged: (_) {
+              onChanged: (value) {
                 if (_hasError[fieldKey] == true) {
                   setState(() => _hasError[fieldKey] = false);
+                }
+                
+                // Real-time password match validation
+                if (isConfirmField) {
+                  setState(() {
+                    _passwordsMatch = value == _passwordController.text;
+                  });
+                } else if (_confirmPasswordController.text.isNotEmpty) {
+                  // Update match status when main password changes
+                  setState(() {
+                    _passwordsMatch = value == _confirmPasswordController.text;
+                  });
                 }
               },
             ),
           ),
-          if (_hasError[fieldKey] == true)
+          if (_hasError[fieldKey] == true && !isConfirmField)
             Padding(
               padding: const EdgeInsets.only(top: 2, left: 4),
               child: Text(
