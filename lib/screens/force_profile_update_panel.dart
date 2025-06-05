@@ -258,12 +258,12 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       if (response['success'] == true) {
         // Check if profile picture was updated
         final bool profilePictureChanged = _profilePictureFile != null;
-        
+
         if (mounted) {
           try {
             // Get the auth service
             final authService = AuthService();
-            
+
             // First update the user profile from the API to ensure we have the latest data
             final refreshedUser = await authService.getUserProfile();
             debugPrint(
@@ -272,7 +272,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
             debugPrint(
               'PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}',
             );
-            
+
             // If profile picture was changed, refresh it in the background
             if (profilePictureChanged) {
               // Use a microtask to run this in the background after current execution
@@ -280,13 +280,14 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                 debugPrint(
                   'PROFILE UPDATE: Attempting to refresh profile picture cache in background',
                 );
-                final refreshSuccess = await authService.refreshProfilePicture();
+                final refreshSuccess =
+                    await authService.refreshProfilePicture();
                 debugPrint(
                   'PROFILE UPDATE: Background profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}',
                 );
               });
             }
-            
+
             // Navigate to home screen after profile update and refresh
             Navigator.of(navigatorContext).pushReplacementNamed('/home');
           } catch (e) {
@@ -450,7 +451,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                       ),
                       _buildDropdownField(
                         'Title',
-                        cabinCrewTitleOptions,
+                        userTypeOptions,
                         _selectedUserType,
                         (val) => setState(() => _selectedUserType = val),
                         fieldKey: 'title',

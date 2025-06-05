@@ -1,10 +1,12 @@
 // User type options for profile update panel
 const List<Map<String, String>> userTypeOptions = [
-  {'display': 'Cabin Crew', 'value': 'cabin-crew'},
-  {'display': 'Supervisor', 'value': 'supervisor'},
   {'display': 'ILM', 'value': 'ilm'},
-  {'display': 'Pilot', 'value': 'pilot'},
-  {'display': 'Copilot', 'value': 'copilot'},
+  {'display': 'Super Intendant', 'value': 'super-intendant'},
+  {'display': 'Supervisor', 'value': 'supervisor'},
+  {'display': 'Senior', 'value': 'senior'},
+  {'display': 'Cabin Crew A', 'value': 'cabin-crew-a'},
+  {'display': 'Cabin Crew B', 'value': 'cabin-crew-b'},
+  {'display': 'Contractual', 'value': 'contractual'},
 ];
 
 // Example: Title options for Cabin Crew sign-up
@@ -18,6 +20,14 @@ const List<Map<String, String>> cabinCrewTitleOptions = [
 const List<Map<String, String>> pilotTitleOptions = [
   {'display': 'Pilot', 'value': 'pilot'},
   {'display': 'Copilot', 'value': 'copilot'},
+];
+
+const List<Map<String, String>> userPositionOptions = [
+  {'display': 'Y/C', 'value': 'y/c'},
+  {'display': 'J/C', 'value': 'j/c'},
+  {'display': 'EG', 'value': 'eg'},
+  {'display': 'CCS', 'value': 'ccs'},
+  {'display': 'ILM', 'value': 'ilm'},
 ];
 
 /// MEA Request Form URL

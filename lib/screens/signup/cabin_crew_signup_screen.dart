@@ -77,7 +77,7 @@ class _CabinCrewSignUpScreenState extends State<CabinCrewSignUpScreen> {
     super.dispose();
   }
 
-  final List<Map<String, String>> titleOptions = cabinCrewTitleOptions;
+  final List<Map<String, String>> titleOptions = userTypeOptions;
   final List<Map<String, String>> bloodOptions = bloodTypesOptions;
   final List<Map<String, String>> gendersOptions = genderOptions;
 
