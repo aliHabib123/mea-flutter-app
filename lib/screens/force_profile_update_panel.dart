@@ -110,14 +110,14 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                   ),
                 ),
                 Container(
-                  height: 400, // Increased height from 200 to 300
+                  height: 500, // Increased height from 200 to 300
                   width: MediaQuery.of(context).size.width, // Full width
                   color: Colors.grey[200],
                   child: Signature(
                     controller: _signatureController,
                     backgroundColor: Colors.grey[200]!,
                     width: MediaQuery.of(context).size.width, // Full width
-                    height: 300, // Increased height from 200 to 300
+                    height: 500, // Increased height from 200 to 300
                   ),
                 ),
                 Padding(
