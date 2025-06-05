@@ -620,6 +620,7 @@ class AuthService {
     String? gender,
     String? bloodType,
     String? userType,
+    String? userPosition,
     String? password,
     String? passwordConfirmation,
     File? profilePictureFile,
@@ -672,6 +673,11 @@ class AuthService {
       // Add user type if provided
       if (userType != null && userType.isNotEmpty) {
         data['user_type'] = userType;
+      }
+      
+      // Add user position if provided
+      if (userPosition != null && userPosition.isNotEmpty) {
+        data['user_position'] = userPosition;
       }
 
       // Add password fields if provided

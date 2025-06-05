@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/screens/account/my_sales_box_screen.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
-import 'package:mea_mobile/screens/shell_screen.dart';
+// ShellScreen import removed as it's no longer used
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,16 +26,19 @@ class MEADrawer extends StatelessWidget {
   // Helper method to launch WhatsApp group without BuildContext usage across async gaps
   void _launchWhatsAppGroup(BuildContext context) {
     const url = 'https://chat.whatsapp.com/GCvWAdf1s1ADN4sJGFmOlI';
-    
+
     // Get the ScaffoldMessenger before any async operations
     final scaffoldMessenger = ScaffoldMessenger.of(context);
-    
+
     // Use a separate async function to handle the URL launching
     _handleUrlLaunch(url, scaffoldMessenger);
   }
-  
+
   // This method handles the async operations without using BuildContext
-  Future<void> _handleUrlLaunch(String url, ScaffoldMessengerState scaffoldMessenger) async {
+  Future<void> _handleUrlLaunch(
+    String url,
+    ScaffoldMessengerState scaffoldMessenger,
+  ) async {
     try {
       final canLaunch = await canLaunchUrl(Uri.parse(url));
       if (canLaunch) {
@@ -42,17 +46,13 @@ class MEADrawer extends StatelessWidget {
       } else {
         // Show error message using the captured ScaffoldMessengerState
         scaffoldMessenger.showSnackBar(
-          const SnackBar(
-            content: Text('Could not launch WhatsApp'),
-          ),
+          const SnackBar(content: Text('Could not launch WhatsApp')),
         );
       }
     } catch (e) {
       // Show error message using the captured ScaffoldMessengerState
       scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-        ),
+        SnackBar(content: Text('Error: ${e.toString()}')),
       );
     }
   }
@@ -406,16 +406,11 @@ class MEADrawer extends StatelessWidget {
                     onPressed: () {
                       Navigator.of(context).pop(); // Close the drawer
 
-                      // Navigate to the ShellScreen with the explore tab selected
-                      // This will show the Cabin Crew Sales screen with proper navigation
-                      Navigator.of(context).pushAndRemoveUntil(
+                      // Navigate to the MySalesBoxScreen
+                      Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder:
-                              (context) => const ShellScreen(
-                                initialRoute: '/cabin-crew-sales',
-                              ),
+                          builder: (context) => const MySalesBoxScreen(),
                         ),
-                        (route) => false, // Remove all previous routes
                       );
                     },
                     style: ElevatedButton.styleFrom(
@@ -429,7 +424,7 @@ class MEADrawer extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'CREW SALES BOX',
+                      'MY SALES BOX',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.normal,

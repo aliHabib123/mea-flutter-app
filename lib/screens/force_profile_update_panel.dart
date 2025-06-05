@@ -41,6 +41,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   String? _selectedGender;
   String? _selectedBloodType;
   String? _selectedUserType;
+  String? _selectedUserPosition;
   File? _profilePictureFile;
   Uint8List? _signatureImage;
   bool _isLoading = false;
@@ -63,6 +64,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       _selectedGender = data['gender'];
       _selectedBloodType = data['blood_type'];
       _selectedUserType = data['user_type'] ?? data['user_type_string'];
+      _selectedUserPosition = data['user_position'];
     }
   }
 
@@ -205,6 +207,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       'gender': _selectedGender != null && _selectedGender!.isNotEmpty,
       'bloodType': _selectedBloodType != null && _selectedBloodType!.isNotEmpty,
       'title': _selectedUserType != null && _selectedUserType!.isNotEmpty,
+      'userPosition': _selectedUserPosition != null && _selectedUserPosition!.isNotEmpty,
       'password':
           _passwordController.text.isNotEmpty &&
           _passwordController.text.length >= 6,
@@ -230,6 +233,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
         'gender': _selectedGender,
         'blood_type': _selectedBloodType,
         'user_type': _selectedUserType,
+        'user_position': _selectedUserPosition,
         'staff_number': _staffNumberController.text.trim(),
         'password': _passwordController.text,
       };
@@ -435,6 +439,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               _selectedGender,
                               (val) => setState(() => _selectedGender = val),
                               fieldKey: 'gender',
+                              isRequired: true,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -445,6 +450,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                               _selectedBloodType,
                               (val) => setState(() => _selectedBloodType = val),
                               fieldKey: 'bloodType',
+                              isRequired: true,
                             ),
                           ),
                         ],
@@ -455,6 +461,16 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         _selectedUserType,
                         (val) => setState(() => _selectedUserType = val),
                         fieldKey: 'title',
+                        isRequired: true,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildDropdownField(
+                        'Position',
+                        userPositionOptions,
+                        _selectedUserPosition,
+                        (val) => setState(() => _selectedUserPosition = val),
+                        fieldKey: 'userPosition',
+                        isRequired: true,
                       ),
                       _buildPasswordField(
                         fieldKey: 'password',
@@ -674,6 +690,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     String? value,
     ValueChanged<String?> onChanged, {
     required String fieldKey,
+    bool isRequired = true,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -692,7 +709,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
             items: options,
             onChanged: (selected) => onChanged(selected?['value']),
             itemAsString: (item) => item['display'] ?? '',
-            isRequired: true,
+            isRequired: isRequired,
             hasError: _hasError[fieldKey] == true,
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:mea_mobile/models/user_type_model.dart';
+import 'package:flutter/foundation.dart';
 
 /// Model representing a user in the application
 class UserModel {
@@ -14,6 +15,7 @@ class UserModel {
   final int? userTypeId;
   final String userTypeString; // For backward compatibility
   final UserTypeModel? userType; // New field for the user_type object
+  final String? userPosition; // User position (Y/C, J/C, etc.)
   final List<String>? roles; // Optional roles list
   final List<String>? permissions; // Optional permissions list
   final List<String> canAccess; // List of routes the user can access
@@ -34,6 +36,7 @@ class UserModel {
     this.userTypeId,
     required this.userTypeString,
     this.userType,
+    this.userPosition,
     this.roles, // Now optional
     this.permissions, // Now optional
     required this.canAccess,
@@ -78,6 +81,9 @@ class UserModel {
     UserTypeModel? userTypeObj;
     if (json['user_type'] is Map<String, dynamic>) {
       userTypeObj = UserTypeModel.fromJson(json['user_type']);
+      debugPrint('Parsed user_type object: ${userTypeObj.name}');
+    } else if (json['user_type'] != null) {
+      debugPrint('user_type is not a Map: ${json['user_type']}');
     }
     
     // Extract can_access array
@@ -99,6 +105,8 @@ class UserModel {
       userTypeId: json['user_type_id'],
       userTypeString: userTypeObj?.name ?? json['user_type']?.toString() ?? json['user_type_id']?.toString() ?? 'unknown',
       userType: userTypeObj,
+      // Handle user_position as either a string or an object with a name property
+      userPosition: json['user_position'] is Map ? json['user_position']['name'] : json['user_position'],
       roles: roles,
       permissions: permissions,
       canAccess: canAccess,
@@ -123,6 +131,7 @@ class UserModel {
       'user_type_id': userTypeId,
       'user_type_string': userTypeString,
       'user_type': userType?.toJson(),
+      'user_position': userPosition,
       'roles': roles,
       'permissions': permissions,
       'can_access': canAccess,
@@ -144,6 +153,7 @@ class UserModel {
     int? userTypeId,
     String? userTypeString,
     UserTypeModel? userType,
+    String? userPosition,
     List<String>? roles,
     List<String>? permissions,
     List<String>? canAccess,
@@ -161,6 +171,7 @@ class UserModel {
       userTypeId: userTypeId ?? this.userTypeId,
       userTypeString: userTypeString ?? this.userTypeString,
       userType: userType ?? this.userType,
+      userPosition: userPosition ?? this.userPosition,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
       canAccess: canAccess ?? this.canAccess,

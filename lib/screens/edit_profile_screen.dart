@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-//import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -47,6 +47,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _selectedBloodType;
   String? _selectedGender;
   String? _selectedUserType;
+  String? _selectedUserPosition;
 
   // Profile picture
   File? _profilePictureFile;
@@ -111,7 +112,72 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         // Set dropdown values
         _selectedBloodType = _user?.bloodType;
         _selectedGender = _user?.gender;
-        _selectedUserType = _user?.userType?.name ?? _user?.userTypeString;
+        
+        // Debug print for user type
+        debugPrint('User type from API: ${_user?.userType?.name ?? _user?.userTypeString}');
+        
+        // Set user type and ensure it matches one of the available options
+        if (_user?.userType?.name != null || _user?.userTypeString != null) {
+          _selectedUserType = _user?.userType?.name ?? _user?.userTypeString;
+          
+          // Check if the type exists in our options
+          final typeExists = userTypeOptions.any((option) => 
+            option['value'] == _selectedUserType);
+            
+          debugPrint('User type exists in options: $typeExists');
+          
+          if (!typeExists && _selectedUserType != null) {
+            // If not found, try to find a case-insensitive match
+            bool foundMatch = false;
+            for (final option in userTypeOptions) {
+              if (option['value']!.toLowerCase() == _selectedUserType!.toLowerCase()) {
+                _selectedUserType = option['value'];
+                debugPrint('Found case-insensitive match for user type: ${option['value']}');
+                foundMatch = true;
+                break;
+              }
+            }
+            
+            // If still no match, set to null to avoid dropdown errors
+            if (!foundMatch) {
+              debugPrint('No match found for user type: $_selectedUserType, setting to null');
+              _selectedUserType = null;
+            }
+          }
+        }
+        
+        // Debug print for user position
+        debugPrint('User position from API: ${_user?.userPosition}');
+        
+        // Set user position and ensure it matches one of the available options
+        if (_user?.userPosition != null) {
+          _selectedUserPosition = _user!.userPosition;
+          
+          // Check if the position exists in our options
+          final positionExists = userPositionOptions.any((option) => 
+            option['value'] == _selectedUserPosition);
+            
+          debugPrint('Position exists in options: $positionExists');
+          
+          if (!positionExists) {
+            // If not found, try to find a case-insensitive match
+            bool foundMatch = false;
+            for (final option in userPositionOptions) {
+              if (option['value']!.toLowerCase() == _selectedUserPosition!.toLowerCase()) {
+                _selectedUserPosition = option['value'];
+                debugPrint('Found case-insensitive match: ${option['value']}');
+                foundMatch = true;
+                break;
+              }
+            }
+            
+            // If still no match, set to null to avoid dropdown errors
+            if (!foundMatch) {
+              debugPrint('No match found for user position: $_selectedUserPosition, setting to null');
+              _selectedUserPosition = null;
+            }
+          }
+        }
 
         // Set profile picture URL
         _profilePictureUrl = _user?.profilePictureUrl;
@@ -736,6 +802,124 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           errorKey: 'address',
                         ),
 
+                        // User Type dropdown
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withAlpha(30),
+                            borderRadius: BorderRadius.zero,
+                            border:
+                                _hasError['userType'] == true
+                                    ? Border.all(color: Colors.red, width: 1.0)
+                                    : Border.all(
+                                      color: Colors.grey.withAlpha(80),
+                                      width: 1.0,
+                                    ),
+                          ),
+                          child: DropdownButtonFormField<String>(
+                            value: _selectedUserType,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'Title',
+                              labelStyle: GoogleFonts.poppins(
+                                color: Colors.black54,
+                                fontSize: 14,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              errorStyle: const TextStyle(height: 0),
+                            ),
+                            items: userTypeOptions.map((option) {
+                              return DropdownMenuItem<String>(
+                                value: option['value'],
+                                child: Text(
+                                  option['display']!,
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black87,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedUserType = value;
+                                _hasError['userType'] = false;
+                              });
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                setState(() {
+                                  _hasError['userType'] = true;
+                                });
+                                return '';
+                              }
+                              setState(() {
+                                _hasError['userType'] = false;
+                              });
+                              return null;
+                            },
+                          ),
+                        ),
+
+                        // User Position dropdown
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withAlpha(30),
+                            borderRadius: BorderRadius.zero,
+                            border:
+                                _hasError['userPosition'] == true
+                                    ? Border.all(color: Colors.red, width: 1.0)
+                                    : Border.all(
+                                      color: Colors.grey.withAlpha(80),
+                                      width: 1.0,
+                                    ),
+                          ),
+                          child: DropdownButtonFormField<String>(
+                            value: _selectedUserPosition,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'Position',
+                              labelStyle: GoogleFonts.poppins(
+                                color: Colors.black54,
+                                fontSize: 14,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              errorStyle: const TextStyle(height: 0),
+                            ),
+                            items:
+                                userPositionOptions.map((option) {
+                                  return DropdownMenuItem<String>(
+                                    value: option['value'],
+                                    child: Text(
+                                      option['display']!,
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black87,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedUserPosition = value;
+                                _hasError['userPosition'] = false;
+                              });
+                            },
+                            validator: (value) {
+                              return null; // Not required
+                            },
+                          ),
+                        ),
+
                         // Gender & Blood Type fields removed
                         // These fields are kept in the state but removed from the UI
                         // The existing values will be maintained when updating the profile
@@ -1034,6 +1218,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             'Blood Type: $_selectedBloodType',
                                           );
                                           debugPrint(
+                                            'User Position: $_selectedUserPosition',
+                                          );
+                                          debugPrint(
                                             'Has profile picture: ${_profilePictureFile != null}',
                                           );
                                           debugPrint(
@@ -1061,6 +1248,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 gender: _selectedGender,
                                                 bloodType: _selectedBloodType,
                                                 userType: _selectedUserType,
+                                                userPosition:
+                                                    _selectedUserPosition,
                                                 password:
                                                     _passwordController
                                                             .text
@@ -1163,6 +1352,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             // Continue with the flow even if refresh fails
                                           }
 
+                                          // Store BuildContext in a local variable OUTSIDE the mounted check
+                                          final navigatorContext = context;
+
                                           if (mounted) {
                                             // No success snackbar, just a short delay before navigation
                                             await Future.delayed(
@@ -1175,7 +1367,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               try {
                                                 // Navigate to the ShellScreen with the account tab selected (index 4)
                                                 Navigator.of(
-                                                  context,
+                                                  navigatorContext,
                                                   rootNavigator: true,
                                                 ).pushReplacementNamed(
                                                   '/home',
@@ -1197,7 +1389,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                   debugPrint(
                                                     'NAVIGATION: Trying fallback with regular pop',
                                                   );
-                                                  Navigator.of(context).pop();
+                                                  Navigator.of(
+                                                    navigatorContext,
+                                                  ).pop();
                                                 } catch (fallbackError) {
                                                   debugPrint(
                                                     'NAVIGATION: All navigation attempts failed: $fallbackError',
@@ -1207,10 +1401,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             }
                                           }
                                         } catch (e) {
+                                          // Store BuildContext for error handling
+                                          final errorContext = context;
+
                                           // Hide loading overlay
                                           if (mounted) {
                                             Navigator.of(
-                                              context,
+                                              errorContext,
                                             ).pop(); // Remove loading overlay
                                           }
 
@@ -1440,9 +1637,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             }
                                           } else {
                                             // Handle other errors
+                                            // Store BuildContext for error handling
+                                            final scaffoldContext = context;
+
                                             if (mounted) {
                                               ScaffoldMessenger.of(
-                                                context,
+                                                scaffoldContext,
                                               ).showSnackBar(
                                                 SnackBar(
                                                   content: Text(
