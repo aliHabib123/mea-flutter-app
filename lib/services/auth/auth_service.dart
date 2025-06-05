@@ -480,6 +480,53 @@ class AuthService {
     }
   }
 
+  /// Update the current user's profile picture URL
+  /// This method updates the profile picture URL in the stored user data
+  /// without making an API call
+  Future<bool> updateCurrentUserProfilePicture(String profilePictureUrl) async {
+    try {
+      debugPrint('Updating current user profile picture URL: $profilePictureUrl');
+      
+      // Get current user
+      final user = await getCurrentUser();
+      if (user == null) {
+        debugPrint('Failed to update profile picture URL - User is null');
+        return false;
+      }
+      
+      // Create a new user model with the updated profile picture URL
+      final updatedUser = UserModel(
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        staffNumber: user.staffNumber,
+        mobile: user.mobile,
+        address: user.address,
+        bloodType: user.bloodType,
+        gender: user.gender,
+        profilePictureUrl: profilePictureUrl,
+        signatureUrl: user.signatureUrl,
+        userType: user.userType,
+        userTypeId: user.userTypeId,
+        userTypeString: user.userTypeString,
+        canAccess: user.canAccess,
+        roles: user.roles,
+        permissions: user.permissions,
+        loyaltyPoints: user.loyaltyPoints,
+      );
+      
+      // Save the updated user
+      await _saveUser(updatedUser);
+      
+      debugPrint('Successfully updated current user profile picture URL');
+      return true;
+    } catch (e) {
+      debugPrint('Error updating current user profile picture URL: $e');
+      return false;
+    }
+  }
+
   /// Force refresh the profile picture from the server
   Future<bool> refreshProfilePicture() async {
     try {

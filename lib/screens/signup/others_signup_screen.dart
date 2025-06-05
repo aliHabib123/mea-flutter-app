@@ -869,7 +869,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           }
           
           // Password match validation for confirm password field
-          if (isConfirmPassword && confirmPasswordController != null && 
+          if (isConfirmPassword && 
               value != confirmPasswordController.text) {
             setState(() {
               _passwordsMatch = false;
@@ -894,7 +894,7 @@ class _OthersSignUpScreenState extends State<OthersSignUpScreen> {
           }
           
           // Real-time password match validation
-          if (isConfirmPassword && confirmPasswordController != null) {
+          if (isConfirmPassword) {
             setState(() {
               _passwordsMatch = value == confirmPasswordController.text;
             });

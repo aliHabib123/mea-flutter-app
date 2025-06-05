@@ -3,14 +3,15 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:signature/signature.dart';
-import 'package:mea_mobile/widgets/custom_dropdown.dart';
-import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:dio/dio.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
-import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/custom_dropdown.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 
 class ForceProfileUpdatePanel extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -255,8 +256,44 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
       );
 
       if (response['success'] == true) {
+        // Check if profile picture was updated
+        final bool profilePictureChanged = _profilePictureFile != null;
+        
         if (mounted) {
-          Navigator.of(navigatorContext).pushReplacementNamed('/home');
+          try {
+            // Get the auth service
+            final authService = AuthService();
+            
+            // First update the user profile from the API to ensure we have the latest data
+            final refreshedUser = await authService.getUserProfile();
+            debugPrint(
+              'PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}',
+            );
+            debugPrint(
+              'PROFILE UPDATE: New profile picture URL: ${refreshedUser.profilePictureUrl ?? "none"}',
+            );
+            
+            // If profile picture was changed, refresh it in the background
+            if (profilePictureChanged) {
+              // Use a microtask to run this in the background after current execution
+              Future.microtask(() async {
+                debugPrint(
+                  'PROFILE UPDATE: Attempting to refresh profile picture cache in background',
+                );
+                final refreshSuccess = await authService.refreshProfilePicture();
+                debugPrint(
+                  'PROFILE UPDATE: Background profile picture refresh ${refreshSuccess ? 'successful' : 'failed'}',
+                );
+              });
+            }
+            
+            // Navigate to home screen after profile update and refresh
+            Navigator.of(navigatorContext).pushReplacementNamed('/home');
+          } catch (e) {
+            debugPrint('PROFILE UPDATE: Error refreshing profile: $e');
+            // Still navigate to home screen even if refresh fails
+            Navigator.of(navigatorContext).pushReplacementNamed('/home');
+          }
         }
       } else if (response['errors'] != null && response['errors'] is Map) {
         if (!mounted) return;
