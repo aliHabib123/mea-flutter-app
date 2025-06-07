@@ -74,6 +74,7 @@ class ReservationTableModel {
 
 class ReservationInfo {
   final int id;
+  final int? user_id; // Added user_id field
   final String userName;
   final List<String> guestsNames;
   final int numberOfGuests;
@@ -83,6 +84,7 @@ class ReservationInfo {
 
   ReservationInfo({
     required this.id,
+    this.user_id,
     required this.userName,
     required this.guestsNames,
     required this.numberOfGuests,
@@ -94,6 +96,7 @@ class ReservationInfo {
   factory ReservationInfo.fromJson(Map<String, dynamic> json) {
     return ReservationInfo(
       id: json['id'],
+      user_id: json['user_id'],
       userName: json['user_name'],
       guestsNames: List<String>.from(json['guests_names']),
       numberOfGuests: json['number_of_guests'],

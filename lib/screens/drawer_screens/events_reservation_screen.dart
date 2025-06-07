@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/reservation_model.dart';
+import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/reservation/reservation_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
@@ -423,32 +425,39 @@ class EventReservationDetailScreen extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
+        return const Center(child: CircularProgressIndicator());
       },
     );
-    
+
     // Initialize variables
     int? selectedSeats;
     List<TextEditingController> guestControllers = [];
     final ReservationService reservationService = ReservationService();
+    final AuthService authService = AuthService();
     bool isSubmitting = false;
     ReservationTableModel updatedTable = table;
-    
+
+    // Get current user
+    UserModel? currentUser;
+    try {
+      currentUser = await authService.getCurrentUser();
+    } catch (e) {
+      debugPrint('Error getting current user: ${e.toString()}');
+    }
+
     try {
       // Fetch the latest table details from the API
       final tableDetails = await reservationService.getTableDetails(table.id);
-      
+
       // Update the table model with the latest data
       updatedTable = ReservationTableModel.fromJson(tableDetails);
-      
+
       // Close loading dialog
       Navigator.of(context).pop();
     } catch (e) {
       // Close loading dialog
       Navigator.of(context).pop();
-      
+
       // Show error message
       showErrorFlushbar(
         context,
@@ -456,7 +465,31 @@ class EventReservationDetailScreen extends StatelessWidget {
       );
       return; // Exit the method
     }
-    
+
+    // Check if the current user has already made a reservation for this table
+    ReservationInfo? userReservation;
+    if (currentUser != null) {
+      // First try to find by user_id
+      userReservation = updatedTable.reservations.firstWhere(
+        (reservation) => reservation.user_id == currentUser?.id,
+        orElse:
+            () => ReservationInfo(
+              id: -1,
+              user_id: -1,
+              userName: '',
+              guestsNames: [],
+              numberOfGuests: 0,
+              reservationDate: '',
+              status: '',
+            ),
+      );
+
+      // If the ID is -1, it means the user doesn't have a reservation
+      if (userReservation.id == -1) {
+        userReservation = null;
+      }
+    }
+
     // Show the reservation dialog with updated table data
     showDialog(
       context: context,
@@ -473,6 +506,7 @@ class EventReservationDetailScreen extends StatelessWidget {
             }
 
             return Dialog(
+              backgroundColor: Colors.white,
               insetPadding: EdgeInsets.symmetric(
                 horizontal: MediaQuery.of(context).size.width * 0.025,
                 vertical: 24,
@@ -518,96 +552,225 @@ class EventReservationDetailScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // If table is available and has reservations, show them
-                              if (updatedTable.isAvailable &&
-                                  updatedTable.reservations.isNotEmpty) ...[
-                                // Text(
-                                //   'Reservations:',
-                                //   style: GoogleFonts.poppins(
-                                //     fontSize: 18,
-                                //     fontWeight: FontWeight.w600,
-                                //   ),
-                                // ),
-                                // const SizedBox(height: 16),
-
-                                // List all reservations for this table
-                                ...updatedTable.reservations.map(
-                                  (reservation) => Container(
-                                    margin: const EdgeInsets.only(bottom: 16),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: Colors.grey.shade400,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
+                              // If the current user already has a reservation for this table
+                              if (userReservation != null) ...[
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    border: Border.all(
+                                      color: Colors.blue.shade300,
+                                      width: 1.5,
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          reservation.userName,
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'You have already booked this table',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.blue.shade800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+
+                                      // Text(
+                                      //   'Date: ${_formatDate(userReservation.reservationDate)}',
+                                      //   style: GoogleFonts.poppins(
+                                      //     fontSize: 14,
+                                      //   ),
+                                      // ),
+                                      // const SizedBox(height: 8),
+                                      Text(
+                                        'Guests:',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+
+                                      // List of guest names
+                                      ...userReservation.guestsNames.map(
+                                        (guestName) => Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8.0,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.person,
+                                                size: 16,
+                                                color: Colors.blue.shade600,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                guestName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
+                                      ),
 
+                                      if (userReservation.specialRequests !=
+                                              null &&
+                                          userReservation
+                                              .specialRequests!
+                                              .isNotEmpty) ...[
+                                        const SizedBox(height: 12),
                                         Text(
-                                          'Date: ${_formatDate(reservation.reservationDate)}',
+                                          'Special requests: ${userReservation.specialRequests}',
                                           style: GoogleFonts.poppins(
                                             fontSize: 14,
+                                            fontStyle: FontStyle.italic,
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
-
-                                        // List of guest names
-                                        ...reservation.guestsNames.map(
-                                          (guestName) => Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 8.0,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(
-                                                  Icons.person,
-                                                  size: 16,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  guestName,
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-
-                                        if (reservation.specialRequests !=
-                                                null &&
-                                            reservation
-                                                .specialRequests!
-                                                .isNotEmpty) ...[
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            'Special requests: ${reservation.specialRequests}',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              fontStyle: FontStyle.italic,
-                                            ),
-                                          ),
-                                        ],
                                       ],
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ],
 
-                              // If table is available, show reservation form
-                              if (updatedTable.isAvailable) ...[
+                              // Show all reservations for this table
+                              if (updatedTable.reservations.isNotEmpty) ...[
+                                const SizedBox(height: 24),
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  child: Text(
+                                    'Current Reservations',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.meaBlue,
+                                    ),
+                                  ),
+                                ),
+
+                                // List all reservations except the user's own (which is already shown above)
+                                ...updatedTable.reservations
+                                    .where(
+                                      (reservation) =>
+                                          userReservation == null ||
+                                          reservation.id != userReservation.id,
+                                    )
+                                    .map((reservation) {
+                                      return Container(
+                                        width: double.infinity,
+                                        margin: const EdgeInsets.only(
+                                          bottom: 16,
+                                        ),
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          border: Border.all(
+                                            color: Colors.grey.shade300,
+                                            width: 1.0,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(
+                                                0.05,
+                                              ),
+                                              blurRadius: 4,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            // Guest name
+                                            Text(
+                                              reservation.userName,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 10),
+
+                                            // Reservation date
+                                            Text(
+                                              'Date: ${_formatDate(reservation.reservationDate)}',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                color: Colors.grey.shade800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+
+                                            // Guest names list
+                                            if (reservation
+                                                .guestsNames
+                                                .isNotEmpty) ...[
+                                              Text(
+                                                'Guests: ${reservation.guestsNames.join(', ')}',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                            ],
+
+                                            // Special requests if any
+                                            if (reservation.specialRequests !=
+                                                    null &&
+                                                reservation
+                                                    .specialRequests!
+                                                    .isNotEmpty) ...[
+                                              Text(
+                                                'Special requests: ${reservation.specialRequests}',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  fontStyle: FontStyle.italic,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      );
+                                    })
+                                    .toList(),
+                              ],
+
+                              // If table is available and user hasn't already reserved it, show reservation form
+                              if (updatedTable.isAvailable &&
+                                  userReservation == null) ...[
+                                const SizedBox(height: 24),
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  child: Text(
+                                    'Make a Reservation',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.meaBlue,
+                                    ),
+                                  ),
+                                ),
+
                                 // Dropdown for selecting number of seats
                                 DropdownButtonFormField<int>(
                                   decoration: InputDecoration(
@@ -669,7 +832,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                                         ),
                                       ),
                                     );
-                                  }),
+                                  }).toList(),
                                 ],
 
                                 // Confirm button
@@ -736,7 +899,9 @@ class EventReservationDetailScreen extends StatelessWidget {
                                                             .submitTableReservation(
                                                               reservationId:
                                                                   event.id,
-                                                              tableId: updatedTable.id,
+                                                              tableId:
+                                                                  updatedTable
+                                                                      .id,
                                                               numberOfGuests:
                                                                   selectedSeats!,
                                                               guestNames:
