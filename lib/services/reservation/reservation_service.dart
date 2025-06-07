@@ -96,4 +96,27 @@ class ReservationService {
       rethrow;
     }
   }
+
+  /// Fetches detailed information for a specific table
+  /// 
+  /// Parameters:
+  /// - tableId: ID of the table to fetch details for
+  /// 
+  /// Returns a Map containing the table details including reservations
+  Future<Map<String, dynamic>> getTableDetails(int tableId) async {
+    try {
+      final response = await _apiService.get('/api/reservation-tables/$tableId');
+      
+      developer.log('Table details response: $response');
+      
+      if (response['success'] == true && response['data'] != null) {
+        return response['data'];
+      } else {
+        throw Exception('Failed to load table details: ${response['message'] ?? 'Unknown error'}');
+      }
+    } catch (e) {
+      developer.log('Error fetching table details: $e');
+      rethrow;
+    }
+  }
 }

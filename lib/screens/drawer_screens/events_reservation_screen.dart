@@ -417,12 +417,47 @@ class EventReservationDetailScreen extends StatelessWidget {
   void _showTableReservationDialog(
     BuildContext context,
     ReservationTableModel table,
-  ) {
+  ) async {
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+    
+    // Initialize variables
     int? selectedSeats;
     List<TextEditingController> guestControllers = [];
     final ReservationService reservationService = ReservationService();
     bool isSubmitting = false;
-
+    ReservationTableModel updatedTable = table;
+    
+    try {
+      // Fetch the latest table details from the API
+      final tableDetails = await reservationService.getTableDetails(table.id);
+      
+      // Update the table model with the latest data
+      updatedTable = ReservationTableModel.fromJson(tableDetails);
+      
+      // Close loading dialog
+      Navigator.of(context).pop();
+    } catch (e) {
+      // Close loading dialog
+      Navigator.of(context).pop();
+      
+      // Show error message
+      showErrorFlushbar(
+        context,
+        'Failed to load table details: ${e.toString()}',
+      );
+      return; // Exit the method
+    }
+    
+    // Show the reservation dialog with updated table data
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -461,7 +496,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            table.name,
+                            updatedTable.name,
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -484,8 +519,8 @@ class EventReservationDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // If table is available and has reservations, show them
-                              if (table.isAvailable &&
-                                  table.reservations.isNotEmpty) ...[
+                              if (updatedTable.isAvailable &&
+                                  updatedTable.reservations.isNotEmpty) ...[
                                 // Text(
                                 //   'Reservations:',
                                 //   style: GoogleFonts.poppins(
@@ -496,7 +531,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                                 // const SizedBox(height: 16),
 
                                 // List all reservations for this table
-                                ...table.reservations.map(
+                                ...updatedTable.reservations.map(
                                   (reservation) => Container(
                                     margin: const EdgeInsets.only(bottom: 16),
                                     padding: const EdgeInsets.all(12),
@@ -572,7 +607,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                               ],
 
                               // If table is available, show reservation form
-                              if (table.isAvailable) ...[
+                              if (updatedTable.isAvailable) ...[
                                 // Dropdown for selecting number of seats
                                 DropdownButtonFormField<int>(
                                   decoration: InputDecoration(
@@ -701,7 +736,7 @@ class EventReservationDetailScreen extends StatelessWidget {
                                                             .submitTableReservation(
                                                               reservationId:
                                                                   event.id,
-                                                              tableId: table.id,
+                                                              tableId: updatedTable.id,
                                                               numberOfGuests:
                                                                   selectedSeats!,
                                                               guestNames:
