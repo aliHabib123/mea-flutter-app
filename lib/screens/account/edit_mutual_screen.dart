@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mea_mobile/widgets/shimmer_image.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
@@ -496,39 +497,12 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                 child: SizedBox(
                                   height: 100,
                                   width: double.infinity,
-                                  child: Image.network(
-                                    widget.mutual.thumbnailUrl ?? widget.mutual.imageUrl!,
-                                    fit: BoxFit.cover,
+                                  child: ShimmerImage(
+                                    imageUrl: widget.mutual.thumbnailUrl ?? widget.mutual.imageUrl!,
                                     width: double.infinity,
                                     height: 100,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Center(
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                              Icons.image,
-                                              color:
-                                                  _canEdit
-                                                      ? Colors.grey
-                                                      : Colors.grey.shade300,
-                                              size: 40,
-                                            ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              'Tap to select image',
-                                              style: TextStyle(
-                                                color:
-                                                    _canEdit
-                                                        ? Colors.grey
-                                                        : Colors.grey.shade300,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
+                                    borderRadius: BorderRadius.circular(8),
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
                               )
