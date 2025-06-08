@@ -351,45 +351,87 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           ),
         ),
 
-        // Schedule image slider
-        Container(
-          height: 300,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: PhotoViewGallery.builder(
-            scrollPhysics: const BouncingScrollPhysics(),
-            builder: (BuildContext context, int index) {
-              final schedule = _schedules[index];
-              return PhotoViewGalleryPageOptions(
-                imageProvider: NetworkImage(schedule.imageUrl),
-                initialScale: PhotoViewComputedScale.contained,
-                minScale: PhotoViewComputedScale.contained * 0.8,
-                maxScale: PhotoViewComputedScale.covered * 2.0,
-                heroAttributes: PhotoViewHeroAttributes(tag: schedule.id),
-              );
-            },
-            itemCount: _schedules.length,
-            loadingBuilder:
-                (context, event) => Center(
-                  child: CircularProgressIndicator(
-                    value:
-                        event == null
+        // Schedule image slider (tappable for fullscreen)
+        GestureDetector(
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (_) => Dialog(
+                insetPadding: EdgeInsets.zero,
+                backgroundColor: Colors.black,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: PhotoViewGallery.builder(
+                    scrollPhysics: const BouncingScrollPhysics(),
+                    builder: (BuildContext context, int index) {
+                      final schedule = _schedules[index];
+                      return PhotoViewGalleryPageOptions(
+                        imageProvider: NetworkImage(schedule.imageUrl),
+                        initialScale: PhotoViewComputedScale.contained,
+                        minScale: PhotoViewComputedScale.contained * 0.8,
+                        maxScale: PhotoViewComputedScale.covered * 2.0,
+                        heroAttributes: PhotoViewHeroAttributes(tag: schedule.id),
+                      );
+                    },
+                    itemCount: _schedules.length,
+                    pageController: PageController(initialPage: _currentIndex),
+                    backgroundDecoration: const BoxDecoration(color: Colors.black),
+                    loadingBuilder: (context, event) => Center(
+                      child: CircularProgressIndicator(
+                        value: event == null
                             ? 0
                             : event.cumulativeBytesLoaded /
                                 (event.expectedTotalBytes ?? 1),
-                    color: AppTheme.meaRed,
+                        color: AppTheme.meaRed,
+                      ),
+                    ),
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentIndex = index;
+                      });
+                    },
                   ),
                 ),
-            backgroundDecoration: const BoxDecoration(color: Colors.white),
-            pageController: _pageController,
-            onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
+              ),
+            );
+          },
+          child: Container(
+            height: 300,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: PhotoViewGallery.builder(
+              scrollPhysics: const BouncingScrollPhysics(),
+              builder: (BuildContext context, int index) {
+                final schedule = _schedules[index];
+                return PhotoViewGalleryPageOptions(
+                  imageProvider: NetworkImage(schedule.imageUrl),
+                  initialScale: PhotoViewComputedScale.contained,
+                  minScale: PhotoViewComputedScale.contained * 0.8,
+                  maxScale: PhotoViewComputedScale.covered * 2.0,
+                  heroAttributes: PhotoViewHeroAttributes(tag: schedule.id),
+                );
+              },
+              itemCount: _schedules.length,
+              backgroundDecoration: const BoxDecoration(color: Colors.white),
+              pageController: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              loadingBuilder: (context, event) => Center(
+                child: CircularProgressIndicator(
+                  value: event == null
+                      ? 0
+                      : event.cumulativeBytesLoaded /
+                          (event.expectedTotalBytes ?? 1),
+                  color: AppTheme.meaRed,
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 8),
