@@ -16,13 +16,22 @@ class FullWidthBanner extends StatefulWidget {
   final double height;
   final Function(String)? onButtonPressed;
   final bool showDots;
+  final bool autoPlay;
+  final Duration autoPlayInterval;
+  final Duration autoPlayAnimationDuration;
 
+  /// [autoPlay]: Whether the banner should auto-slide. Defaults to true.
+  /// [autoPlayInterval]: Duration between slides. Defaults to 2 seconds.
+  /// [autoPlayAnimationDuration]: Slide animation duration. Defaults to 800ms.
   const FullWidthBanner({
     super.key,
     required this.locationSlug,
     this.height = 200.0,
     this.onButtonPressed,
     this.showDots = false,
+    this.autoPlay = true,
+    this.autoPlayInterval = const Duration(seconds: 2),
+    this.autoPlayAnimationDuration = const Duration(milliseconds: 800),
   });
 
   @override
@@ -142,7 +151,9 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
         height: widget.height,
         viewportFraction: 1.0, // Full width
         enlargeCenterPage: false,
-        autoPlay: false, // Disabled auto-slide
+        autoPlay: widget.autoPlay,
+        autoPlayInterval: widget.autoPlayInterval,
+        autoPlayAnimationDuration: widget.autoPlayAnimationDuration,
         scrollPhysics: const BouncingScrollPhysics(),
         pageSnapping: true,
         onPageChanged: widget.showDots

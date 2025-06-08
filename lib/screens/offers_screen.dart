@@ -164,7 +164,14 @@ class _OffersScreenState extends State<OffersScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Full-width banner
-          FullWidthBanner(locationSlug: 'offers', height: 200),
+          FullWidthBanner(
+            locationSlug: 'offers',
+            height: 200,
+            showDots: true,
+            autoPlay: true,
+            autoPlayInterval: const Duration(seconds: 4),
+            autoPlayAnimationDuration: const Duration(milliseconds: 1000),
+          ),
           const SizedBox(height: 20),
 
           // Category filter tabs

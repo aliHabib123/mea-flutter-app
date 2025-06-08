@@ -163,8 +163,11 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
           // Full-width banner at the top (has built-in shimmer effect while loading)
           FullWidthBanner(
             locationSlug: 'salesbox',
-            height: 170,
+            height: 180,
             showDots: true,
+            autoPlay: true,
+            autoPlayInterval: const Duration(seconds: 4),
+            autoPlayAnimationDuration: const Duration(milliseconds: 1000),
             onButtonPressed: (url) {
               // Handle banner button press if needed
               developer.log('Banner button pressed with URL: $url');
