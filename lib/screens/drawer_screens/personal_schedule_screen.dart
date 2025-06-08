@@ -427,32 +427,60 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             const SizedBox(height: 16),
 
             // Image selection
-            GestureDetector(
-              onTap: _pickImage,
-              child: Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(0),
-                ),
-                child:
-                    _selectedImage != null
-                        ? ClipRRect(
-                          borderRadius: BorderRadius.circular(0),
-                          child: Image.file(_selectedImage!, fit: BoxFit.cover),
-                        )
-                        : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // const Icon(Icons.add_photo_alternate, size: 40),
-                            // const SizedBox(height: 8),
-                            Text(
-                              'Choose image',
-                              style: GoogleFonts.poppins(fontSize: 14),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[200], // Light grey background
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(0),
+                      ),
+                      child: _selectedImage != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(0),
+                              child: Image.file(_selectedImage!, fit: BoxFit.cover),
+                            )
+                          : Center(
+                              child: Text(
+                                'Choose image',
+                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
+                              ),
                             ),
-                          ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: 3,
+                  child: SizedBox(
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _isUploading ? null : _uploadSchedule,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRedSecondary,
+                        foregroundColor: Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(4)),
                         ),
-              ),
+                      ),
+                      child: _isUploading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              'SUBMIT SCHEDULE',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -577,30 +605,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             // const SizedBox(height: 24),
             // --- End notes field ---
 
-            // Upload button
-            SizedBox(
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isUploading ? null : _uploadSchedule,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.meaRedSecondary,
-                  foregroundColor: Colors.white,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(4)),
-                  ),
-                ),
-                child:
-                    _isUploading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                          'SUBMIT SCHEDULE',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.normal,
-                          ),
-                        ),
-              ),
-            ),
+
           ],
         ),
       ),
