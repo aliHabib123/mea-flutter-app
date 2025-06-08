@@ -9,16 +9,20 @@ import 'package:transparent_image/transparent_image.dart';
 
 /// A full-width banner component with no rounded corners
 /// Used for displaying banners at the top of screens
+import 'banner_slider_dots.dart';
+
 class FullWidthBanner extends StatefulWidget {
   final String locationSlug;
   final double height;
   final Function(String)? onButtonPressed;
+  final bool showDots;
 
   const FullWidthBanner({
     super.key,
     required this.locationSlug,
     this.height = 200.0,
     this.onButtonPressed,
+    this.showDots = false,
   });
 
   @override
@@ -31,6 +35,7 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
   bool _isLoading = true;
   bool _hasError = false;
   String _errorMessage = '';
+  int _currentIndex = 0; // For dots
 
   @override
   void initState() {
@@ -80,7 +85,26 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
       return SizedBox(height: widget.height);
     }
 
-    return _buildBannerSlider();
+    return _buildBannerSliderWithDots();
+  }
+
+  Widget _buildBannerSliderWithDots() {
+    Widget slider = _buildBannerSlider();
+    if (widget.showDots && _banners.length > 1) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          slider,
+          const SizedBox(height: 12),
+          BannerSliderDots(
+            count: _banners.length,
+            currentIndex: _currentIndex,
+          ),
+        ],
+      );
+    } else {
+      return slider;
+    }
   }
 
   Widget _buildLoadingState() {
@@ -121,6 +145,13 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
         autoPlay: false, // Disabled auto-slide
         scrollPhysics: const BouncingScrollPhysics(),
         pageSnapping: true,
+        onPageChanged: widget.showDots
+            ? (index, reason) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              }
+            : null,
       ),
       itemBuilder: (BuildContext context, int index, int realIndex) {
         return _buildBannerItem(_banners[index]);

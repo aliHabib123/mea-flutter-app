@@ -164,6 +164,7 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
           FullWidthBanner(
             locationSlug: 'salesbox',
             height: 170,
+            showDots: true,
             onButtonPressed: (url) {
               // Handle banner button press if needed
               developer.log('Banner button pressed with URL: $url');
