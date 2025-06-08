@@ -148,7 +148,12 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       };
 
       Map<String, Uint8List>? files;
-      if (_imageFile != null) {
+      // If image is removed and no new image picked, send image as empty string
+      if (_imageFile == null && _removedInitialImage) {
+        fields['image'] = '';
+        fields['remove_image'] = 'true';
+        files = null;
+      } else if (_imageFile != null) {
         files = {'image': await _imageFile!.readAsBytes()};
       }
 
@@ -535,18 +540,20 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                     children: [
                                       Icon(
                                         Icons.image,
-                                        color: _canEdit
-                                            ? Colors.grey
-                                            : Colors.grey.shade300,
+                                        color:
+                                            _canEdit
+                                                ? Colors.grey
+                                                : Colors.grey.shade300,
                                         size: 40,
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
                                         'Tap to select image',
                                         style: TextStyle(
-                                          color: _canEdit
-                                              ? Colors.grey
-                                              : Colors.grey.shade300,
+                                          color:
+                                              _canEdit
+                                                  ? Colors.grey
+                                                  : Colors.grey.shade300,
                                         ),
                                       ),
                                     ],
