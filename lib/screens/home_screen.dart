@@ -125,6 +125,7 @@ class _HomeContentState extends State<HomeContent> {
             child: BannerSlider(
               locationSlug: 'home-page-middle',
               height: 210,
+              showDots: true,
               onButtonPressed: _handleBannerButtonPress,
             ),
           ),

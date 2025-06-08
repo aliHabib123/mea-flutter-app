@@ -6,17 +6,20 @@ import 'package:mea_mobile/services/banners/banners_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:transparent_image/transparent_image.dart';
+import 'banner_slider_dots.dart';
 
 class BannerSlider extends StatefulWidget {
   final String locationSlug;
   final double height;
   final Function(String)? onButtonPressed;
+  final bool showDots;
 
   const BannerSlider({
     super.key,
     required this.locationSlug,
     this.height = 240.0,
     this.onButtonPressed,
+    this.showDots = false,
   });
 
   @override
@@ -30,7 +33,7 @@ class _BannerSliderState extends State<BannerSlider> {
   bool _hasError = false;
   String _errorMessage = '';
 
-  // We don't need to track the current page index anymore
+  int _currentIndex = 0;
 
   @override
   void initState() {
@@ -93,7 +96,7 @@ class _BannerSliderState extends State<BannerSlider> {
       return _buildBannerItem(_banners[0]);
     }
 
-    return CarouselSlider.builder(
+    Widget carousel = CarouselSlider.builder(
       itemCount: _banners.length,
       options: CarouselOptions(
         height: widget.height,
@@ -107,9 +110,13 @@ class _BannerSliderState extends State<BannerSlider> {
         autoPlayCurve: Curves.easeInOut, // Smoother curve
         pauseAutoPlayOnTouch: true,
         aspectRatio: 2.0,
-        // No need to track page changes since we removed the indicators
-        onPageChanged: (index, reason) {},
-        // Add fade effect
+        onPageChanged: widget.showDots
+            ? (index, reason) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              }
+            : null,
         scrollPhysics: const BouncingScrollPhysics(),
         pageSnapping: true,
       ),
@@ -117,6 +124,22 @@ class _BannerSliderState extends State<BannerSlider> {
         return _buildBannerItem(_banners[index]);
       },
     );
+
+    if (widget.showDots) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          carousel,
+          const SizedBox(height: 12),
+          BannerSliderDots(
+            count: _banners.length,
+            currentIndex: _currentIndex,
+          ),
+        ],
+      );
+    } else {
+      return carousel;
+    }
   }
 
   Widget _buildBannerItem(BannerModel banner) {
