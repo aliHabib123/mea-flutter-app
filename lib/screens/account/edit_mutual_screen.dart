@@ -489,7 +489,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                   ),
                                 ),
                               )
-                            else if (widget.mutual.imageUrl != null &&
+                            else if ((widget.mutual.thumbnailUrl != null || widget.mutual.imageUrl != null) &&
                                 !_removedInitialImage)
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
@@ -497,7 +497,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                   height: 100,
                                   width: double.infinity,
                                   child: Image.network(
-                                    widget.mutual.imageUrl!,
+                                    widget.mutual.thumbnailUrl ?? widget.mutual.imageUrl!,
                                     fit: BoxFit.cover,
                                     width: double.infinity,
                                     height: 100,

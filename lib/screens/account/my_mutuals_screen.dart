@@ -62,6 +62,7 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
             flightNo: item['flight_number'] ?? '',
             description: item['description'] ?? '',
             imageUrl: item['image'],
+            thumbnailUrl: item['thumbnail_url'],
             phone: item['phone'],
           ),
         )
@@ -204,6 +205,7 @@ class MutualItem {
   final String flightNo;
   final String description;
   final String? imageUrl;
+  final String? thumbnailUrl;
   final String? phone;
 
   MutualItem({
@@ -216,6 +218,7 @@ class MutualItem {
     required this.flightNo,
     required this.description,
     this.imageUrl,
+    this.thumbnailUrl,
     this.phone,
   });
 }
