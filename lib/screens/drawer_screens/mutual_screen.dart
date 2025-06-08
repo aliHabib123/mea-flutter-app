@@ -381,11 +381,24 @@ class _MutualContentState extends State<MutualContent> {
     final authService = AuthService();
     final user = await authService.getCurrentUser();
     final userType = user?.userTypeString ?? 'cabin-crew';
+    final userPosition = user?.userPosition ?? '';
+    debugPrint('User position: $userPosition');
+    List<String> userPositionsToSend;
+    if (userPosition == 'ccs' || userPosition == 'ilm') {
+      userPositionsToSend = ['ccs', 'ilm'];
+    } else if (userPosition.isNotEmpty) {
+      userPositionsToSend = [userPosition];
+    } else {
+      userPositionsToSend = [];
+    }
 
     final apiService = ApiService();
     final response = await apiService.get(
       '/api/mutuals',
-      queryParams: {'user_type': userType},
+      queryParams: {
+        // 'user_type[]': userType.isNotEmpty ? [userType] : [],
+        'user_position[]': userPositionsToSend,
+      },
     );
 
     final List<dynamic> data = response['data']['data'];
