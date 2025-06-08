@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/service_model.dart';
 import 'package:mea_mobile/models/user_model.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/services/service_details_service.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/flushbar_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
@@ -18,15 +20,21 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   bool _isExpanded = false;
   final int _maxLines = 5;
   bool _showReadMore = false;
+  final ServiceDetailsService _serviceDetailsService = ServiceDetailsService();
+  bool _isSubmittingRating = false;
+  late ServiceModel _service;
 
   @override
   void initState() {
     super.initState();
+    // Initialize service model
+    _service = widget.service;
+    
     // Check if text is likely to need a read more button
     // This is a simple heuristic - if the text is longer than 300 characters
     // or has more than 5 lines, show the read more button
-    if (widget.service.text.length > 300 ||
-        widget.service.text.split('\n').length > _maxLines) {
+    if (_service.text.length > 300 ||
+        _service.text.split('\n').length > _maxLines) {
       setState(() {
         _showReadMore = true;
       });
@@ -39,7 +47,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.meaRed,
         foregroundColor: Colors.white,
-        title: Text(widget.service.title),
+        title: Text(_service.title),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -78,30 +86,29 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ],
                 ),
                 child: ClipOval(
-                  child:
-                      widget.service.imageUrl.isNotEmpty
-                          ? Image.network(
-                            widget.service.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey[300],
-                                child: const Icon(
-                                  Icons.image_not_supported,
-                                  color: Colors.grey,
-                                  size: 50,
-                                ),
-                              );
-                            },
-                          )
-                          : Container(
-                            color: Colors.grey[300],
-                            child: const Icon(
-                              Icons.image_not_supported,
-                              color: Colors.grey,
-                              size: 50,
-                            ),
+                  child: _service.imageUrl.isNotEmpty
+                      ? Image.network(
+                          _service.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 50,
+                              ),
+                            );
+                          },
+                        )
+                      : Container(
+                          color: Colors.grey[300],
+                          child: const Icon(
+                            Icons.image_not_supported,
+                            color: Colors.grey,
+                            size: 50,
                           ),
+                        ),
                 ),
               ),
             ),
@@ -114,23 +121,44 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 children: [
                   ...List.generate(5, (index) {
                     IconData icon;
-                    if (index < widget.service.rating.floor()) {
+                    if (index < _service.rating.floor()) {
                       icon = Icons.star;
-                    } else if (index < widget.service.rating) {
+                    } else if (index < _service.rating) {
                       icon = Icons.star_half;
                     } else {
                       icon = Icons.star_border;
                     }
-                    return Icon(icon, color: Colors.amber, size: 34);
+                    return GestureDetector(
+                      onTap: () => _showRatingDialog(index + 1),
+                      child: Icon(icon, color: Colors.amber, size: 34),
+                    );
                   }),
                   const SizedBox(width: 8),
-                  Text(
-                    widget.service.rating.toString(),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        _service.rating.toStringAsFixed(1),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '(${_service.ratingsCount})',
+                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                    ],
                   ),
+                  if (_isSubmittingRating)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8.0),
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppTheme.meaRed,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -143,7 +171,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 children: [
                   // Service title
                   Text(
-                    widget.service.title,
+                    _service.title,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -164,7 +192,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                         ),
                         TextSpan(
-                          text: widget.service.companyName,
+                          text: _service.companyName,
                           style: const TextStyle(
                             fontSize: 14,
                             color: Colors.black,
@@ -188,7 +216,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                         ),
                         TextSpan(
-                          text: widget.service.companyLocation,
+                          text: _service.companyLocation,
                           style: const TextStyle(
                             fontSize: 14,
                             color: Colors.black,
@@ -199,11 +227,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ),
 
                   // Company phone
-                  if (widget.service.companyPhone.isNotEmpty)
+                  if (_service.companyPhone.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: GestureDetector(
-                        onTap: () => _openWhatsApp(widget.service.companyPhone),
+                        onTap: () => _openWhatsApp(_service.companyPhone),
                         child: RichText(
                           text: TextSpan(
                             children: [
@@ -216,7 +244,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 ),
                               ),
                               TextSpan(
-                                text: widget.service.companyPhone,
+                                text: _service.companyPhone,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   color: Colors.blue,
@@ -231,40 +259,53 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Service text with read more functionality
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.service.text,
-                        style: const TextStyle(fontSize: 14, height: 1.5),
-                        maxLines: _isExpanded ? null : _maxLines,
-                        overflow:
-                            _isExpanded
-                                ? TextOverflow.visible
-                                : TextOverflow.ellipsis,
-                      ),
-                      if (_showReadMore)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8.0),
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _isExpanded = !_isExpanded;
-                              });
-                            },
-                            child: Text(
-                              _isExpanded ? 'Read Less' : 'Read More',
-                              style: TextStyle(
-                                color: AppTheme.meaRed,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                  // Service description
+                  _showReadMore
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 16),
+                            Text(
+                              _isExpanded
+                                  ? _service.text
+                                  : _service.text.split('\n').length >
+                                          _maxLines
+                                      ? _service.text
+                                          .split('\n')
+                                          .take(_maxLines)
+                                          .join('\n')
+                                      : _service.text.length > 300
+                                          ? '${_service.text.substring(0, 300)}...'
+                                          : _service.text,
+                              style: const TextStyle(fontSize: 14, height: 1.5),
+                              maxLines: _isExpanded ? null : _maxLines,
+                              overflow:
+                                  _isExpanded
+                                      ? TextOverflow.visible
+                                      : TextOverflow.ellipsis,
                             ),
-                          ),
-                        ),
-                    ],
-                  ),
+                            if (_showReadMore)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _isExpanded = !_isExpanded;
+                                    });
+                                  },
+                                  child: Text(
+                                    _isExpanded ? 'Read Less' : 'Read More',
+                                    style: TextStyle(
+                                      color: AppTheme.meaRed,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        )
+                      : Container(),
 
                   const SizedBox(height: 16),
                   const Divider(thickness: 1),
@@ -292,7 +333,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed:
-                            () => _openWhatsApp(widget.service.companyPhone),
+                            () => _openWhatsApp(_service.companyPhone),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.meaRedSecondary,
                           foregroundColor: Colors.white,
@@ -318,6 +359,161 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         ),
       ),
     );
+  }
+
+  // Show rating dialog with initial rating value
+  Future<void> _showRatingDialog(int initialRating) async {
+    // Check if user is authenticated
+    final authService = AuthService();
+    final UserModel? currentUser = await authService.getCurrentUser();
+    
+    if (currentUser == null) {
+      if (!mounted) return;
+      await showErrorFlushbar(context, 'Please login to rate this service');
+      return;
+    }
+    
+    // Initialize selected rating with the tapped star value
+    int selectedRating = initialRating;
+    
+    // Show the rating dialog
+    await showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text('Rate ${_service.title}'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Select your rating:'),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      return IconButton(
+                        icon: Icon(
+                          index < selectedRating ? Icons.star : Icons.star_border,
+                          color: Colors.amber,
+                          size: 36,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            selectedRating = index + 1;
+                          });
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('CANCEL'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _submitRating(selectedRating);
+                  },
+                  child: const Text('SUBMIT'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+  
+  // Submit rating to the API
+  Future<void> _submitRating(int rating) async {
+    try {
+      // Check if user is authenticated
+      final authService = AuthService();
+      final String? authToken = await authService.getToken();
+      
+      if (authToken == null || authToken.isEmpty) {
+        if (!mounted) return;
+        await showErrorFlushbar(context, 'Please login to rate this service');
+        return;
+      }
+      
+      setState(() {
+        _isSubmittingRating = true;
+      });
+      
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+      
+      // Submit rating - ApiService will automatically handle authentication
+      final response = await _serviceDetailsService.submitServiceRating(
+        _service.id,
+        rating,
+        null, // No need to pass token as ApiService handles this
+      );
+      
+      // Remove loading indicator
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      
+      // Update service with new rating
+      if (response['success'] == true && response['data'] != null) {
+        setState(() {
+          // Update the service with new rating data
+          _service = ServiceModel(
+            id: _service.id,
+            title: _service.title,
+            text: _service.text,
+            image: _service.image,
+            imageUrl: _service.imageUrl,
+            rating: double.parse(response['data']['average_rating'].toString()),
+            ratingsCount: response['data']['ratings_count'] ?? _service.ratingsCount,
+            companyName: _service.companyName,
+            companyLocation: _service.companyLocation,
+            companyPhone: _service.companyPhone,
+            isActive: _service.isActive,
+            priority: _service.priority,
+            createdAt: _service.createdAt,
+            updatedAt: _service.updatedAt,
+            categories: _service.categories,
+          );
+          _isSubmittingRating = false;
+        });
+        
+        // Show success message
+        if (!mounted) return;
+        await showSuccessFlushbar(context, 'Rating submitted successfully');
+      } else {
+        // Show error message
+        if (!mounted) return;
+        await showErrorFlushbar(context, 'Failed to submit rating: ${response['message']}');
+      }
+    } catch (e) {
+      // Remove loading indicator if still showing
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      
+      setState(() {
+        _isSubmittingRating = false;
+      });
+      
+      debugPrint('Error submitting rating: $e');
+      if (!mounted) return;
+      await showErrorFlushbar(context, 'Error submitting rating: $e');
+    }
   }
 
   void _openWhatsApp(String phoneNumber) async {
@@ -357,8 +553,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       message += "Here are my Info:\n";
       message += "Full Name: ${currentUser?.name ?? 'Not provided'}\n";
       message += "Staff Number: ${currentUser?.staffNumber ?? 'Not provided'}\n\n";
-      message += "Service: ${widget.service.title}\n";
-      message += "Company: ${widget.service.companyName}\n";
+      message += "Service: ${_service.title}\n";
+      message += "Company: ${_service.companyName}\n";
       
       // Create WhatsApp URL with the custom message
       final encodedMessage = Uri.encodeComponent(message);

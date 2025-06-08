@@ -7,6 +7,7 @@ class ServiceModel {
   final String? image;
   final String imageUrl;
   final double rating;
+  final int ratingsCount;
   final String companyName;
   final String companyLocation;
   final String companyPhone;
@@ -23,6 +24,7 @@ class ServiceModel {
     this.image,
     required this.imageUrl,
     required this.rating,
+    required this.ratingsCount,
     required this.companyName,
     required this.companyLocation,
     required this.companyPhone,
@@ -49,7 +51,8 @@ class ServiceModel {
       text: json['text'] ?? '',
       image: json['image'],
       imageUrl: json['image_url'] ?? '',
-      rating: (json['rating'] != null) ? double.parse(json['rating'].toString()) : 0.0,
+      rating: (json['average_rating'] != null) ? double.parse(json['average_rating'].toString()) : 0.0,
+      ratingsCount: json['ratings_count'] ?? 0,
       companyName: json['company_name'] ?? '',
       companyLocation: json['company_location'] ?? '',
       companyPhone: json['company_phone'] ?? '',
