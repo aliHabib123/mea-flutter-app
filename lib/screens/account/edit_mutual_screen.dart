@@ -24,6 +24,7 @@ class EditMutualScreen extends StatefulWidget {
 }
 
 class _EditMutualScreenState extends State<EditMutualScreen> {
+  bool _removedInitialImage = false;
   final _formKey = GlobalKey<FormState>();
   late DateTime? _flightDate;
   late TimeOfDay? _flightTime;
@@ -461,28 +462,40 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                     InkWell(
                       onTap: _canEdit ? _pickImage : null,
                       child: Container(
-                        height: 120,
+                        height: 160,
                         decoration: BoxDecoration(
                           border: Border.all(color: Colors.grey.shade300),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child:
-                            _imageFile != null
-                                ? ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_imageFile != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  height: 100,
+                                  width: double.infinity,
                                   child: Image.file(
                                     _imageFile!,
                                     fit: BoxFit.cover,
                                     width: double.infinity,
+                                    height: 100,
                                   ),
-                                )
-                                : widget.mutual.imageUrl != null
-                                ? ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              )
+                            else if (widget.mutual.imageUrl != null &&
+                                !_removedInitialImage)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  height: 100,
+                                  width: double.infinity,
                                   child: Image.network(
                                     widget.mutual.imageUrl!,
                                     fit: BoxFit.cover,
                                     width: double.infinity,
+                                    height: 100,
                                     errorBuilder: (context, error, stackTrace) {
                                       return Center(
                                         child: Column(
@@ -512,32 +525,68 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                                       );
                                     },
                                   ),
-                                )
-                                : Center(
+                                ),
+                              )
+                            else
+                              Expanded(
+                                child: Center(
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
                                         Icons.image,
-                                        color:
-                                            _canEdit
-                                                ? Colors.grey
-                                                : Colors.grey.shade300,
+                                        color: _canEdit
+                                            ? Colors.grey
+                                            : Colors.grey.shade300,
                                         size: 40,
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
                                         'Tap to select image',
                                         style: TextStyle(
-                                          color:
-                                              _canEdit
-                                                  ? Colors.grey
-                                                  : Colors.grey.shade300,
+                                          color: _canEdit
+                                              ? Colors.grey
+                                              : Colors.grey.shade300,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
+                              ),
+                            if ((_imageFile != null ||
+                                    (widget.mutual.imageUrl != null &&
+                                        !_removedInitialImage)) &&
+                                _canEdit)
+                              const SizedBox(height: 8),
+                            if ((_imageFile != null ||
+                                    (widget.mutual.imageUrl != null &&
+                                        !_removedInitialImage)) &&
+                                _canEdit)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 0.0),
+                                child: TextButton.icon(
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
+                                  label: const Text(
+                                    'Remove Image',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                  onPressed:
+                                      () => setState(() {
+                                        if (_imageFile != null) {
+                                          _imageFile = null;
+                                        } else if (widget.mutual.imageUrl !=
+                                                null &&
+                                            !_removedInitialImage) {
+                                          _removedInitialImage = true;
+                                        }
+                                      }),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
