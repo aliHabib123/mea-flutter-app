@@ -9,19 +9,23 @@ class OffersService {
 
   OffersService() {
     _dio.options.baseUrl = _baseUrl;
-    
+
     // Add default headers
     _dio.options.headers = ApiConstants.headers;
-    
+
     // Add logging interceptor if needed in debug mode
-    _dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-    ));
+    _dio.interceptors.add(
+      LogInterceptor(requestBody: true, responseBody: true),
+    );
   }
 
   // Get all offers with pagination
-  Future<OfferPagination> getOffers({int? page, int? categoryId, bool? featured, int? perPage}) async {
+  Future<OfferPagination> getOffers({
+    int? page,
+    int? categoryId,
+    bool? featured,
+    int? perPage,
+  }) async {
     try {
       final queryParams = <String, dynamic>{};
       if (page != null) {
@@ -36,9 +40,12 @@ class OffersService {
       if (perPage != null) {
         queryParams['per_page'] = perPage;
       }
-      
+
       // Fetch offers with the given parameters
-      final response = await _dio.get('/api/offers', queryParameters: queryParams);
+      final response = await _dio.get(
+        '/api/offers',
+        queryParameters: queryParams,
+      );
 
       if (response.statusCode == 200) {
         final data = response.data;
@@ -55,9 +62,9 @@ class OffersService {
       throw Exception('Failed to load offers: $e');
     }
   }
-  
+
   // Get featured offers
-  Future<OfferPagination> getFeaturedOffers({int perPage = 3}) async {
+  Future<OfferPagination> getFeaturedOffers({int perPage = 20}) async {
     return getOffers(featured: true, perPage: perPage);
   }
 
@@ -65,7 +72,7 @@ class OffersService {
   Future<List<OfferCategory>> getCategories() async {
     try {
       // Fetch all active categories
-      
+
       final response = await _dio.get('/api/offers/categories');
 
       if (response.statusCode == 200) {
