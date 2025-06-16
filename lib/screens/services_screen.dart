@@ -4,6 +4,7 @@ import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -80,12 +81,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner image at the top of scrollable area
-          Image.asset(
-            'assets/images/service.jpg',
-            width: double.infinity,
+          // Dynamic banner at the top of scrollable area
+          FullWidthBanner(
+            locationSlug: 'services',
             height: 200,
-            fit: BoxFit.cover,
+            showDots: true,
+            autoPlay: true,
+            autoPlayInterval: const Duration(seconds: 4),
+            autoPlayAnimationDuration: const Duration(milliseconds: 1000),
           ),
           // Service categories grid
           Padding(

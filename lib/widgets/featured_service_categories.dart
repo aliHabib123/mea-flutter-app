@@ -54,7 +54,7 @@ class _FeaturedServiceCategoriesState extends State<FeaturedServiceCategories>
   Future<void> _loadFeaturedCategories() async {
     try {
       final categories = await _servicesService.getFeaturedServiceCategories(
-        perPage: 10,
+        perPage: 30,
       );
 
       if (mounted) {

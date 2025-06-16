@@ -9,6 +9,7 @@ import 'package:mea_mobile/models/notification_model.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 
 class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
@@ -155,13 +156,14 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: double.infinity,
+          // Dynamic banner for announcements
+          FullWidthBanner(
+            locationSlug: 'announcements',
             height: 170,
-            child: Image.asset(
-              'assets/images/banner-test.webp',
-              fit: BoxFit.cover,
-            ),
+            showDots: true,
+            autoPlay: true,
+            autoPlayInterval: const Duration(seconds: 4),
+            autoPlayAnimationDuration: const Duration(milliseconds: 1000),
           ),
           // Expanded with a SingleChildScrollView to handle overflow
           Expanded(

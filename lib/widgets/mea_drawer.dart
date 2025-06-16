@@ -8,6 +8,7 @@ import 'package:mea_mobile/services/notification_service.dart';
 // ShellScreen import removed as it's no longer used
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 
 /// A full-width drawer that opens when the burger menu icon is tapped.
 ///
@@ -75,14 +76,14 @@ class MEADrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Banner at the top
-              SizedBox(
-                width: double.infinity,
+              // Dynamic banner at the top
+              FullWidthBanner(
+                locationSlug: 'burger-menu',
                 height: 170,
-                child: Image.asset(
-                  'assets/images/banner-test.webp',
-                  fit: BoxFit.cover,
-                ),
+                showDots: true,
+                autoPlay: true,
+                autoPlayInterval: const Duration(seconds: 4),
+                autoPlayAnimationDuration: const Duration(milliseconds: 1000),
               ),
 
               // Microphone button for announcements

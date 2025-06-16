@@ -11,6 +11,7 @@ import 'package:mea_mobile/widgets/mea_bottom_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
+import 'package:mea_mobile/widgets/full_width_banner.dart';
 
 class ServiceDetailsScreen extends StatefulWidget {
   final ServiceCategoryModel category;
@@ -262,11 +263,21 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Banner image at the top of scrollable area
-            Image.asset(
-              'assets/images/service.jpg',
-              width: double.infinity,
+            // Image.asset(
+            //   'assets/images/service.jpg',
+            //   width: double.infinity,
+            //   height: 200,
+            //   fit: BoxFit.cover,
+            // ),
+
+            // Dynamic banner at the top of scrollable area
+            FullWidthBanner(
+              locationSlug: 'services',
               height: 200,
-              fit: BoxFit.cover,
+              showDots: true,
+              autoPlay: true,
+              autoPlayInterval: const Duration(seconds: 4),
+              autoPlayAnimationDuration: const Duration(milliseconds: 1000),
             ),
 
             // Services grid with padding
