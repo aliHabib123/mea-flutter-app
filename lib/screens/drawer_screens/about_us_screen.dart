@@ -82,7 +82,7 @@ class _AboutUsContentState extends State<AboutUsContent> {
           // Full-width banner at the top with no rounded corners
           FullWidthBanner(
             locationSlug: 'about-us',
-            height: 200,
+            height: 240,
             onButtonPressed: _handleBannerButtonPress,
           ),
 
@@ -108,9 +108,9 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
-                    'assets/images/banner-test.webp',
+                    'assets/images/mission.jpg',
                     width: double.infinity,
-                    height: 200,
+                    height: 220,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -128,9 +128,9 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
-                    'assets/images/banner-test.webp',
+                    'assets/images/vision.jpg',
                     width: double.infinity,
-                    height: 200,
+                    height: 220,
                     fit: BoxFit.cover,
                   ),
                 ),

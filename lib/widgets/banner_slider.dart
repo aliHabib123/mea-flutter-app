@@ -110,13 +110,14 @@ class _BannerSliderState extends State<BannerSlider> {
         autoPlayCurve: Curves.easeInOut, // Smoother curve
         pauseAutoPlayOnTouch: true,
         aspectRatio: 2.0,
-        onPageChanged: widget.showDots
-            ? (index, reason) {
-                setState(() {
-                  _currentIndex = index;
-                });
-              }
-            : null,
+        onPageChanged:
+            widget.showDots
+                ? (index, reason) {
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                }
+                : null,
         scrollPhysics: const BouncingScrollPhysics(),
         pageSnapping: true,
       ),
@@ -131,10 +132,7 @@ class _BannerSliderState extends State<BannerSlider> {
         children: [
           carousel,
           const SizedBox(height: 12),
-          BannerSliderDots(
-            count: _banners.length,
-            currentIndex: _currentIndex,
-          ),
+          BannerSliderDots(count: _banners.length, currentIndex: _currentIndex),
         ],
       );
     } else {
@@ -210,9 +208,7 @@ class _BannerSliderState extends State<BannerSlider> {
                     Text(
                       banner.title!,
                       style: GoogleFonts.poppins(
-                        color: const Color(
-                          0xFF313E60,
-                        ), // Dark blue color as requested
+                        color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -223,9 +219,7 @@ class _BannerSliderState extends State<BannerSlider> {
                       child: Text(
                         banner.subtitle!,
                         style: Theme.of(context).textTheme.amalfiCoast(
-                          color: const Color(
-                            0xFF33A93E,
-                          ), // Green color as requested
+                          color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
