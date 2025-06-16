@@ -802,7 +802,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           errorKey: 'address',
                         ),
 
-                        // User Type dropdown
+                        // User Type dropdown - Only show if user is not 'regular' type
+                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
@@ -865,7 +866,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        // User Position dropdown
+                        // User Position dropdown - Only show if user is not 'regular' type
+                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
@@ -1059,17 +1061,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        // Signature Section
-                        _buildSectionHeader('Signature'),
+                        // Signature Section - Only show if user is not 'regular' type
+                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular') ...[  
+                          _buildSectionHeader('Signature'),
 
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            children: [
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Column(
+                              children: [
                               if (_hasSignature && _signatureImage != null)
                                 // Show saved signature
                                 Container(
@@ -1166,8 +1169,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ],
                           ),
                         ),
+                        ],
 
-                        SizedBox(height: 24),
+                        const SizedBox(height: 24),
 
                         // Display validation errors if any
                         if (_validationErrors != null &&

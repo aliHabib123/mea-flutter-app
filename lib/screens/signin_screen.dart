@@ -95,7 +95,9 @@ class _SignInScreenState extends State<SignInScreen>
       bool needsProfileUpdate = false;
       if (user != null) {
         // Check for missing/invalid fields
-        if (user.email.isEmpty ||
+        if (user.userTypeString == 'regular') {
+          needsProfileUpdate = false;
+        } else if (user.email.isEmpty ||
             user.userTypeString.isEmpty ||
             user.gender == null ||
             user.gender!.isEmpty ||
