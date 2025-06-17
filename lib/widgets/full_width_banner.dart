@@ -145,6 +145,12 @@ class _FullWidthBannerState extends State<FullWidthBanner> {
   }
 
   Widget _buildBannerSlider() {
+    // If there's only one banner, just show it without carousel functionality
+    if (_banners.length == 1) {
+      return _buildBannerItem(_banners[0]);
+    }
+    
+    // Otherwise use carousel slider for multiple banners
     return CarouselSlider.builder(
       itemCount: _banners.length,
       options: CarouselOptions(

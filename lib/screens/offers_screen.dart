@@ -166,7 +166,7 @@ class _OffersScreenState extends State<OffersScreen> {
           // Full-width banner
           FullWidthBanner(
             locationSlug: 'offers',
-            height: 200,
+            height: 220,
             showDots: true,
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 4),

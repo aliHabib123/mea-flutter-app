@@ -84,7 +84,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           // Dynamic banner at the top of scrollable area
           FullWidthBanner(
             locationSlug: 'services',
-            height: 200,
+            height: 220,
             showDots: true,
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 4),
