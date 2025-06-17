@@ -2,8 +2,11 @@ class ServiceCategoryModel {
   final int id;
   final String name;
   final String? image;
+  final String? bannerImage;
   final String imageUrl;
+  final String? bannerImageUrl;
   final bool isActive;
+  final bool featured;
   final int priority;
   final String? createdAt;
   final String? updatedAt;
@@ -12,8 +15,11 @@ class ServiceCategoryModel {
     required this.id,
     required this.name,
     required this.image,
+    this.bannerImage,
     required this.imageUrl,
+    this.bannerImageUrl,
     required this.isActive,
+    required this.featured,
     required this.priority,
     required this.createdAt,
     required this.updatedAt,
@@ -24,8 +30,11 @@ class ServiceCategoryModel {
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
       image: json['image'],
+      bannerImage: json['banner_image'],
       imageUrl: json['image_url'] ?? '',
+      bannerImageUrl: json['banner_image_url'],
       isActive: json['is_active'] ?? false,
+      featured: json['featured'] ?? false,
       priority: json['priority'] ?? 0,
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],

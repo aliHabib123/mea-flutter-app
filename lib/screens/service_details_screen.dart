@@ -12,6 +12,7 @@ import 'package:mea_mobile/widgets/mea_drawer.dart';
 import 'package:mea_mobile/widgets/mea_secondary_navigation_bar.dart';
 import 'package:mea_mobile/widgets/mea_top_navigation_bar.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
+import 'package:mea_mobile/widgets/static_banner.dart';
 
 class ServiceDetailsScreen extends StatefulWidget {
   final ServiceCategoryModel category;
@@ -262,23 +263,20 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Banner image at the top of scrollable area
-            // Image.asset(
-            //   'assets/images/service.jpg',
-            //   width: double.infinity,
-            //   height: 200,
-            //   fit: BoxFit.cover,
-            // ),
-
-            // Dynamic banner at the top of scrollable area
-            FullWidthBanner(
-              locationSlug: 'services',
-              height: 200,
-              showDots: true,
-              autoPlay: true,
-              autoPlayInterval: const Duration(seconds: 4),
-              autoPlayAnimationDuration: const Duration(milliseconds: 1000),
-            ),
+            // Banner - either static (if category has banner_image_url) or dynamic
+            widget.category.bannerImageUrl != null && widget.category.bannerImageUrl!.isNotEmpty
+            ? StaticBanner(
+                imageUrl: widget.category.bannerImageUrl!,
+                height: 220,
+              )
+            : FullWidthBanner(
+                locationSlug: 'services',
+                height: 220,
+                showDots: true,
+                autoPlay: true,
+                autoPlayInterval: const Duration(seconds: 4),
+                autoPlayAnimationDuration: const Duration(milliseconds: 1000),
+              ),
 
             // Services grid with padding
             Padding(
