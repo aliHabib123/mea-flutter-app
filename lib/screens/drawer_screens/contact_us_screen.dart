@@ -121,7 +121,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
           setState(() {
             _isSubmitting = false;
           });
-          
+
           // Show error message
           await showErrorFlushbar(context, 'Error: ${e.toString()}');
         }
@@ -196,7 +196,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Airport, Airport Road - Beirut, Lebanon',
+                          'Airport, Beirut - Lebanon',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             color: Colors.black87,
@@ -215,7 +215,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'info@measyndicate.com',
+                          'ibfas@mea.com.lb',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             color: Colors.black87,
@@ -234,7 +234,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          '+961 3 00 00 00',
+                          '+961 76 171 984',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             color: Colors.black87,
