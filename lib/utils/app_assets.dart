@@ -5,7 +5,7 @@ class AppAssets {
   AppAssets._();
 
   // Images
-  static const String logo = 'assets/images/logo.png';
+  static const String logo = 'assets/icons/playstore-icon.png';
   static const String landingBackground = 'assets/images/screen1.png';
   static const String signinBackground = 'assets/images/screen2.jpg';
   static const String signupBackground = 'assets/images/screen3.jpg';

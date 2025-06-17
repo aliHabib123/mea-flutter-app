@@ -115,5 +115,7 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path_android: "assets/icons/playstore-icon.png"
+  image_path_ios: "assets/icons/appstore.png"
+  remove_alpha_ios: true

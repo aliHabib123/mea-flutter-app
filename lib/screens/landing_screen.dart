@@ -36,7 +36,7 @@ class LandingScreen extends StatelessWidget {
                   const Spacer(),
 
                   // MEA Logo
-                  Image.asset(AppAssets.logo, width: 200, height: 200),
+                  Image.asset(AppAssets.logo, width: 170, height: 170),
                   const SizedBox(height: 0),
 
                   // Welcome text

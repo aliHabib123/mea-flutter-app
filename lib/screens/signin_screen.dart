@@ -805,12 +805,12 @@ class _SignInScreenState extends State<SignInScreen>
                                           ).animate(_fadeAnimation),
                                           axisAlignment: 0.0,
                                           child: SizedBox(
-                                            height: 200,
+                                            height: 170,
                                             child: Center(
                                               child: Image.asset(
                                                 AppAssets.logo,
-                                                width: 200,
-                                                height: 200,
+                                                width: 170,
+                                                height: 170,
                                               ),
                                             ),
                                           ),
