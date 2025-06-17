@@ -116,4 +116,4 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path_android: "assets/icons/playstore.png"
+  image_path_android: "assets/icons/playstore-icon.png"
