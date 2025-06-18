@@ -5,6 +5,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class OfferDetailsScreen extends StatefulWidget {
   final OfferModel offer;
@@ -324,6 +325,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       ),
                     ),
 
+                  // Instagram field removed from here - will be added as an icon below
+
                   const SizedBox(height: 16),
 
                   // Offer description with read more functionality
@@ -366,6 +369,45 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                   ),
 
                   const SizedBox(height: 16),
+                  
+                  // Instagram button - only show if available
+                  if (widget.offer.instagram != null && widget.offer.instagram!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: InkWell(
+                        onTap: () => _openInstagram(widget.offer.instagram!),
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          decoration: BoxDecoration(
+                            color: AppTheme.meaBlue,
+                            borderRadius: BorderRadius.circular(20), // Rounded pill-shaped button
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Instagram icon
+                              const FaIcon(
+                                FontAwesomeIcons.instagram,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              // Text is now inside the button
+                              const Text(
+                                'Follow on Instagram',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  
                   const Divider(thickness: 1),
                   const SizedBox(height: 16),
 
@@ -384,13 +426,13 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
 
                   const SizedBox(height: 16),
 
+                  // WhatsApp button
                   Align(
                     alignment: Alignment.centerLeft,
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed:
-                            () => _openWhatsApp(widget.offer.companyPhone),
+                        onPressed: () => _openWhatsApp(widget.offer.companyPhone),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.meaRedSecondary,
                           foregroundColor: Colors.white,
@@ -501,5 +543,55 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
       hexColor = 'FF$hexColor';
     }
     return Color(int.parse(hexColor, radix: 16));
+  }
+  
+  // Open Instagram profile
+  void _openInstagram(String username) async {
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(child: CircularProgressIndicator());
+        },
+      );
+      
+      // Clean the username (remove @ if present)
+      final cleanUsername = username.startsWith('@') ? username.substring(1) : username;
+      
+      // First try to open in Instagram app
+      final Uri instagramUri = Uri.parse('instagram://user?username=$cleanUsername');
+      bool launched = await launchUrl(instagramUri, mode: LaunchMode.externalApplication);
+      
+      if (!launched) {
+        // If Instagram app isn't installed, open in browser
+        final Uri webUri = Uri.parse('https://www.instagram.com/$cleanUsername/');
+        launched = await launchUrl(webUri, mode: LaunchMode.externalApplication);
+        
+        if (!launched && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not open Instagram profile')),
+          );
+        }
+      }
+      
+      // Remove loading indicator
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      // Remove loading indicator if still showing
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      
+      debugPrint('Error opening Instagram: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error opening Instagram: $e')),
+        );
+      }
+    }
   }
 }

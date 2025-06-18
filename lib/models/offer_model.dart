@@ -12,6 +12,7 @@ class OfferModel {
   final String companyPhone;
   final String companyLocation;
   final String? companyMapUrl;
+  final String? instagram; // Instagram handle, can be null or empty
   final bool isActive;
   final int priority;
   final String createdAt;
@@ -34,6 +35,7 @@ class OfferModel {
     required this.companyPhone,
     required this.companyLocation,
     this.companyMapUrl,
+    this.instagram,
     required this.isActive,
     required this.priority,
     required this.createdAt,
@@ -58,6 +60,7 @@ class OfferModel {
       companyPhone: json['company_phone'],
       companyLocation: json['company_location'],
       companyMapUrl: json['company_map_url'], // Already nullable in model
+      instagram: json['instagram'], // Nullable field
       isActive: json['is_active'],
       priority: json['priority'],
       createdAt: json['created_at'],
