@@ -29,15 +29,15 @@ class ServiceCategoryModel {
     return ServiceCategoryModel(
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
-      image: json['image'],
-      bannerImage: json['banner_image'],
-      imageUrl: json['image_url'] ?? '',
-      bannerImageUrl: json['banner_image_url'],
+      image: json['image'], // Already nullable in model definition
+      bannerImage: json['banner_image'], // Already nullable in model definition
+      imageUrl: json['image_url'] ?? '', // Provide empty string default for null
+      bannerImageUrl: json['banner_image_url'], // Already nullable in model definition
       isActive: json['is_active'] ?? false,
       featured: json['featured'] ?? false,
       priority: json['priority'] ?? 0,
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
+      createdAt: json['created_at'], // Already nullable in model definition
+      updatedAt: json['updated_at'], // Already nullable in model definition
     );
   }
 }

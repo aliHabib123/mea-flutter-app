@@ -46,7 +46,7 @@ class OfferModel {
       id: json['id'],
       title: json['title'],
       text: json['text'],
-      image: json['image'],
+      image: json['image'] ?? '', // Handle null with empty string
       badgeText: json['badge_text'] ?? '',
       badgeTextColor: json['badge_text_color'] ?? '#000000',
       badgeBgColor: json['badge_bg_color'] ?? '#FFFFFF',
@@ -54,13 +54,13 @@ class OfferModel {
       companyLogo: json['company_logo'],
       companyPhone: json['company_phone'],
       companyLocation: json['company_location'],
-      companyMapUrl: json['company_map_url'],
+      companyMapUrl: json['company_map_url'], // Already nullable in model
       isActive: json['is_active'],
       priority: json['priority'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      imageUrl: json['image_url'],
-      companyLogoUrl: json['company_logo_url'],
+      imageUrl: json['image_url'] ?? '', // Handle null with empty string
+      companyLogoUrl: json['company_logo_url'] ?? '', // Handle null with empty string
       categories: (json['categories'] as List)
           .map((category) => OfferCategory.fromJson(category))
           .toList(),

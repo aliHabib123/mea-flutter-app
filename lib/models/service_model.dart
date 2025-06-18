@@ -45,21 +45,31 @@ class ServiceModel {
       );
     }
 
+    // Safely handle rating conversion
+    double rating = 0.0;
+    if (json['average_rating'] != null) {
+      try {
+        rating = double.parse(json['average_rating'].toString());
+      } catch (e) {
+        // If parsing fails, default to 0.0
+      }
+    }
+
     return ServiceModel(
       id: json['id'] ?? 0,
       title: json['title'] ?? '',
       text: json['text'] ?? '',
-      image: json['image'],
+      image: json['image'], // Already nullable in model definition
       imageUrl: json['image_url'] ?? '',
-      rating: (json['average_rating'] != null) ? double.parse(json['average_rating'].toString()) : 0.0,
+      rating: rating,
       ratingsCount: json['ratings_count'] ?? 0,
       companyName: json['company_name'] ?? '',
       companyLocation: json['company_location'] ?? '',
       companyPhone: json['company_phone'] ?? '',
       isActive: json['is_active'] ?? true,
       priority: json['priority'] ?? 0,
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
+      createdAt: json['created_at'], // Already nullable in model definition
+      updatedAt: json['updated_at'], // Already nullable in model definition
       categories: categories,
     );
   }
