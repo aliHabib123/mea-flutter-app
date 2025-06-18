@@ -6,10 +6,12 @@ import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/models/reservation_model.dart';
 import 'package:mea_mobile/models/sale_item_model.dart';
+import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
 import 'package:mea_mobile/screens/media_details_screen.dart';
 import 'package:mea_mobile/screens/drawer_screens/events_reservation_screen.dart';
 import 'package:mea_mobile/screens/sale_item_detail_screen.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/search/search_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -25,12 +27,35 @@ class SearchResultsScreen extends StatefulWidget {
 
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
   final SearchService _searchService = SearchService();
+  final AuthService _authService = AuthService();
   late Future<SearchResultModel> _searchResultsFuture;
+  UserModel? _user;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _performSearch();
+    _loadUserData();
+  }
+  
+  Future<void> _loadUserData() async {
+    try {
+      final user = await _authService.getCurrentUser();
+      if (mounted) {
+        setState(() {
+          _user = user;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading user data: $e');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -53,6 +78,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     return MEAScreenWrapper(
       title: 'SEARCH RESULTS',
       selectedIndex: 0,
+      user: _user, // Pass the user data to ensure drawer filter works
       onBottomNavItemTapped: (index) {
         Navigator.pushReplacementNamed(
           context,
