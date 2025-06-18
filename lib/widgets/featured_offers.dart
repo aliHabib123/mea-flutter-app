@@ -520,9 +520,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       },
                     ),
                     // Black overlay with 30% opacity
-                    Container(
-                      color: Colors.black.withOpacity(0.3),
-                    ),
+                    Container(color: Colors.black.withOpacity(0.3)),
                   ],
                 ),
               ),
@@ -648,31 +646,38 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                             alignment: WrapAlignment.start,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(
-                                'Up to ',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  shadows: [
-                                    Shadow(
-                                      color: Colors.black.withValues(
-                                        red: 0,
-                                        green: 0,
-                                        blue: 0,
-                                        alpha: 128,
+                              // Only show "Up to" text when using percentage from title (not subtitle)
+                              if (offer.subtitle == null ||
+                                  offer.subtitle!.isEmpty)
+                                Text(
+                                  'Up to ',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black.withValues(
+                                          red: 0,
+                                          green: 0,
+                                          blue: 0,
+                                          alpha: 128,
+                                        ),
+                                        offset: const Offset(0, 1),
+                                        blurRadius: 3,
                                       ),
-                                      offset: const Offset(0, 1),
-                                      blurRadius: 3,
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
                               Text(
-                                // Extract just the number from the title
-                                '${_extractPercentage(offer.title)}%',
+                                // Use subtitle if available, otherwise extract percentage from title
+                                offer.subtitle != null &&
+                                        offer.subtitle!.isNotEmpty
+                                    ? offer.subtitle!
+                                    : '${_extractPercentage(offer.title)}%',
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
-                                  fontSize: 32,
+                                  fontSize:
+                                      offer.subtitle!.isNotEmpty ? 26 : 32,
                                   fontWeight: FontWeight.bold,
                                   shadows: [
                                     Shadow(

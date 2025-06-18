@@ -1,6 +1,7 @@
 class OfferModel {
   final int id;
   final String title;
+  final String? subtitle; // Added subtitle field, nullable
   final String text;
   final String image;
   final String badgeText;
@@ -22,6 +23,7 @@ class OfferModel {
   OfferModel({
     required this.id,
     required this.title,
+    this.subtitle,
     required this.text,
     required this.image,
     required this.badgeText,
@@ -45,6 +47,7 @@ class OfferModel {
     return OfferModel(
       id: json['id'],
       title: json['title'],
+      subtitle: json['subtitle'],
       text: json['text'],
       image: json['image'] ?? '', // Handle null with empty string
       badgeText: json['badge_text'] ?? '',
