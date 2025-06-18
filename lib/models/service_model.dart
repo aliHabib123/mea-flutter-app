@@ -11,6 +11,7 @@ class ServiceModel {
   final String companyName;
   final String companyLocation;
   final String companyPhone;
+  final String? instagram; // Instagram handle or profile URL
   final bool isActive;
   final int priority;
   final String? createdAt;
@@ -28,6 +29,7 @@ class ServiceModel {
     required this.companyName,
     required this.companyLocation,
     required this.companyPhone,
+    this.instagram,
     required this.isActive,
     required this.priority,
     this.createdAt,
@@ -66,6 +68,7 @@ class ServiceModel {
       companyName: json['company_name'] ?? '',
       companyLocation: json['company_location'] ?? '',
       companyPhone: json['company_phone'] ?? '',
+      instagram: json['instagram'],
       isActive: json['is_active'] ?? true,
       priority: json['priority'] ?? 0,
       createdAt: json['created_at'], // Already nullable in model definition
