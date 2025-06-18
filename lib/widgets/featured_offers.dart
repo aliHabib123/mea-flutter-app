@@ -519,6 +519,10 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                         );
                       },
                     ),
+                    // Black overlay with 30% opacity
+                    Container(
+                      color: Colors.black.withOpacity(0.3),
+                    ),
                   ],
                 ),
               ),

@@ -250,9 +250,9 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.8, // Slightly increased but still providing enough height
         crossAxisSpacing: 16,
-        mainAxisSpacing: 40,
+        mainAxisSpacing: 24, // Reduced vertical spacing between rows
       ),
       itemCount: items.length > 6 ? 6 : items.length, // Limit to 6 items
       itemBuilder: (context, index) {
@@ -304,17 +304,21 @@ class _CrewSalesBoxState extends State<CrewSalesBox> {
 
             // Item title outside the white container
             Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Text(
-                item.title,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.normal,
-                  color: Colors.black,
+              padding: const EdgeInsets.only(top: 8.0), // More spacing between image and text
+              child: SizedBox(
+                height: 32, // Reduced height for more compact layout
+                child: Text(
+                  item.title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13, // Slightly smaller font size
+                    fontWeight: FontWeight.normal,
+                    color: Colors.black,
+                    height: 1.1, // Even tighter line height
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
