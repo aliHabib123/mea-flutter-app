@@ -31,7 +31,7 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
       );
       return;
     }
-    
+
     final whatsappUrl = "https://wa.me/$phoneNumber";
     final uri = Uri.parse(whatsappUrl);
     if (await canLaunchUrl(uri)) {
@@ -67,7 +67,7 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
                   Container(
                     height: 300,
                     width: double.infinity,
-                    decoration: BoxDecoration(color: Colors.grey[200]),
+                    decoration: BoxDecoration(color: Colors.white),
                     child: PageView.builder(
                       itemCount: item.imageUrls.length,
                       onPageChanged: (index) {
@@ -78,7 +78,7 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
                       itemBuilder: (context, index) {
                         return Image.network(
                           item.imageUrls[index],
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
                             return Center(
                               child: Icon(
@@ -237,10 +237,7 @@ class _SaleItemDetailScreenState extends State<SaleItemDetailScreen> {
             ),
 
             // Loyalty banner at the bottom
-            BlueInfoBanner(
-              type: BannerType.loyalty,
-
-            ),
+            BlueInfoBanner(type: BannerType.loyalty),
 
             // Bottom padding to avoid overlap with navigation bar
             //const SizedBox(height: 90),
