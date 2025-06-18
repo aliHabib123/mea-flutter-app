@@ -106,47 +106,34 @@ class _ShellScreenState extends State<ShellScreen>
     debugPrint(
       'DEBUG: Bottom nav item tapped with index: $index, current selectedIndex: $_selectedIndex',
     );
-
-    // Check if we're in a drawer screen (selectedIndex == -1) or if tapping the same tab
-    bool isDrawerScreen = _selectedIndex == -1;
-    bool isSameTab = _selectedIndex == index;
-
-    // If we're in a drawer screen or tapping the same tab, navigate directly
-    if (isDrawerScreen || isSameTab) {
-      debugPrint(
-        'DEBUG: In drawer screen or tapping same tab, navigating directly',
-      );
-      switch (index) {
-        case 0:
-          _navigateTo('/home');
-          break;
-        case 1:
-          _navigateTo('/cabin-crew-sales');
-          break;
-        case 2:
-          _navigateTo('/offers');
-          break;
-        case 3:
-          _navigateTo('/services');
-          break;
-        case 4:
-          _navigateTo('/account');
-          break;
-      }
-      return;
+    
+    // Always navigate using _navigateTo to ensure consistent route handling
+    // This prevents "Screen not found" errors by maintaining a consistent navigation pattern
+    switch (index) {
+      case 0:
+        _navigateTo('/home');
+        break;
+      case 1:
+        _navigateTo('/cabin-crew-sales');
+        break;
+      case 2:
+        _navigateTo('/offers');
+        break;
+      case 3:
+        _navigateTo('/services');
+        break;
+      case 4:
+        _navigateTo('/account');
+        break;
     }
-
-    // Otherwise, just update the selected index
-    setState(() {
-      _selectedIndex = index;
-      debugPrint('DEBUG: Setting _selectedIndex to $index');
-
-      // Close drawer if open for any tab selection
-      if (_isMenuOpen) {
+    
+    // Close drawer if open for any tab selection
+    if (_isMenuOpen) {
+      setState(() {
         _isMenuOpen = false;
         _animationController.reverse();
-      }
-    });
+      });
+    }
   }
 
   // Handle logout
