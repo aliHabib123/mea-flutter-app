@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/models/user_model.dart';
+import 'package:mea_mobile/screens/qr_scanner_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/notification_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -26,6 +27,7 @@ class MEATopNavigationBar extends StatefulWidget
   final bool showNotification;
   final bool showProfilePicture;
   final int notificationCount;
+  final bool showScanIconForVendor; // New property for scan icon
 
   const MEATopNavigationBar({
     super.key,
@@ -39,6 +41,7 @@ class MEATopNavigationBar extends StatefulWidget
     this.showNotification = true,
     this.showProfilePicture = true,
     this.notificationCount = 0,
+    this.showScanIconForVendor = true,
   });
 
   @override
@@ -128,6 +131,42 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
     }
   }
 
+  // Check if the current user is a vendor (dummy implementation for now)
+  bool _isVendor() {
+    return true;
+    // TODO: Replace with actual implementation that checks user role/permissions
+    // For now, we'll return true if the user ID contains 'vendor' or user type contains 'vendor'
+    if (widget.user == null) {
+      return false;
+    }
+
+    // Check user ID
+    String idStr = widget.user!.id.toString();
+    if (idStr.toLowerCase().contains('vendor')) {
+      return true;
+    }
+
+    // Check user type
+    String userType = '';
+
+    if (widget.user!.userType != null &&
+        widget.user!.userType!.name.isNotEmpty) {
+      userType = widget.user!.userType!.name.toLowerCase();
+    } else if (widget.user!.userTypeString.isNotEmpty) {
+      userType = widget.user!.userTypeString.toLowerCase();
+    }
+
+    return userType.contains('vendor');
+  }
+
+  // Navigate to QR code scanner screen
+  void _navigateToQRScanner() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+    );
+  }
+
   Widget _buildProfilePicture() {
     const String heroTag = 'profile_picture_hero';
     return GestureDetector(
@@ -139,38 +178,47 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
           heroTag: heroTag,
         );
       },
-      child: _localProfilePicturePath != null
-          ? Hero(
-              tag: heroTag,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(25),
-                child: Image.file(
-                  File(_localProfilePicturePath!),
-                  key: ValueKey('profile_image_$_localProfilePicturePath'),
-                  width: 50,
-                  height: 50,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
-                  },
-                ),
-              ),
-            )
-          : (widget.user?.profilePictureUrl != null
+      child:
+          _localProfilePicturePath != null
               ? Hero(
-                  tag: heroTag,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(25),
-                    child: Image.network(
-                      widget.user!.profilePictureUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(Icons.person, color: AppTheme.meaRed, size: 28);
-                      },
-                    ),
+                tag: heroTag,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: Image.file(
+                    File(_localProfilePicturePath!),
+                    key: ValueKey('profile_image_$_localProfilePicturePath'),
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Icon(
+                        Icons.person,
+                        color: AppTheme.meaRed,
+                        size: 28,
+                      );
+                    },
                   ),
-                )
-              : Icon(Icons.person, color: AppTheme.meaRed, size: 28)),
+                ),
+              )
+              : (widget.user?.profilePictureUrl != null
+                  ? Hero(
+                    tag: heroTag,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Image.network(
+                        widget.user!.profilePictureUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.person,
+                            color: AppTheme.meaRed,
+                            size: 28,
+                          );
+                        },
+                      ),
+                    ),
+                  )
+                  : Icon(Icons.person, color: AppTheme.meaRed, size: 28)),
     );
   }
 
@@ -280,6 +328,20 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                         ),
                       ),
                   ],
+                ),
+
+              // Scan QR Code icon for vendors
+              if (widget.showScanIconForVendor && _isVendor())
+                IconButton(
+                  icon: const Icon(
+                    Icons.qr_code_scanner,
+                    color: AppTheme.meaRed,
+                    size: 26,
+                  ),
+                  onPressed: () {
+                    // Navigate to QR code scanner page (will implement later)
+                    _navigateToQRScanner();
+                  },
                 ),
 
               // Profile picture
