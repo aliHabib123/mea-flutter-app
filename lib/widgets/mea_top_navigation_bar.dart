@@ -331,18 +331,18 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
                 ),
 
               // Scan QR Code icon for vendors
-              if (widget.showScanIconForVendor && _isVendor())
-                IconButton(
-                  icon: const Icon(
-                    Icons.qr_code_scanner,
-                    color: AppTheme.meaRed,
-                    size: 26,
-                  ),
-                  onPressed: () {
-                    // Navigate to QR code scanner page (will implement later)
-                    _navigateToQRScanner();
-                  },
-                ),
+              // if (widget.showScanIconForVendor && _isVendor())
+              //   IconButton(
+              //     icon: const Icon(
+              //       Icons.qr_code_scanner,
+              //       color: AppTheme.meaRed,
+              //       size: 26,
+              //     ),
+              //     onPressed: () {
+              //       // Navigate to QR code scanner page (will implement later)
+              //       _navigateToQRScanner();
+              //     },
+              //   ),
 
               // Profile picture
               if (widget.showProfilePicture)

@@ -171,8 +171,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             ),
           ),
           
-          // Scan Result
-          if (_scanResult != null) 
+          // Processing Indicator
+          if (_hasScanned && _isProcessing)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -182,31 +182,21 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   topRight: Radius.circular(4.0),
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      const Text(
-                        "Scan Result",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      if (_isProcessing)
-                        const SizedBox(
-                          width: 20, 
-                          height: 20, 
-                          child: CircularProgressIndicator(strokeWidth: 2.0),
-                        ),
-                    ],
+                  SizedBox(
+                    width: 24, 
+                    height: 24, 
+                    child: CircularProgressIndicator(strokeWidth: 2.0),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(width: 16),
                   Text(
-                    _scanResult!,
-                    style: const TextStyle(fontSize: 14),
+                    "Processing scan...",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ],
               ),
@@ -261,27 +251,22 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
   
-  void _showSuccessMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
+  // Success messages are now handled on the vendor home screen
   
   Future<void> _logVendorScan(int userId) async {
     try {
       await _vendorService.logVendorScan(userId); // Call API without storing unused response
       setState(() => _isProcessing = false);
       
-      _showSuccessMessage("User ID: $userId verified and logged successfully");
-      
-      // Optional: Navigate back after successful scan
-      // Future.delayed(const Duration(seconds: 2), () {
-      //   if (mounted) Navigator.of(context).pop();
-      // });
+      // Navigate back to vendor home screen with success message
+      if (mounted) {
+        // Pop back to vendor home screen
+        Navigator.of(context).pop({
+          'success': true,
+          'message': 'User ID: $userId verified successfully',
+          'userId': userId
+        });
+      }
       
     } catch (e) {
       setState(() => _isProcessing = false);

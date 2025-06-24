@@ -57,11 +57,51 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
     }
   }
 
-  void _navigateToQRScanner() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const QRScannerScreen()),
-    );
+  Future<void> _navigateToQRScanner() async {
+    try {
+      // Navigate to QR scanner and await result
+      final result = await Navigator.push<Map<String, dynamic>>(
+        context,
+        MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+      );
+      
+      // Make sure we're still mounted before showing any UI
+      if (!mounted) return;
+      
+      // Check if we got a success result
+      if (result != null && result['success'] == true) {
+        // Clear any existing snackbars first
+        ScaffoldMessenger.of(context).clearSnackBars();
+        
+        // Add a slight delay to ensure the navigation has completed
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (!mounted) return;
+          
+          // Show success message with guaranteed visibility
+          final message = "User verified successfully";
+          
+          // Use a more prominent success message
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text("Success"),
+              content: Text(message),
+              backgroundColor: Colors.white,
+              icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      debugPrint('Error in QR scan navigation: $e');
+    }
   }
 
   @override
