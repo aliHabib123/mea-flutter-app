@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
@@ -8,6 +9,7 @@ import 'package:mea_mobile/screens/account/my_reservations_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/profile_picture_helper.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class AccountScreen extends StatefulWidget {
   final UserModel? user;
@@ -82,6 +84,110 @@ class _AccountScreenState extends State<AccountScreen> {
         'ACCOUNT SCREEN: No profile picture found or widget unmounted',
       );
     }
+  }
+
+  // Build QR code icon on the right side of user info
+  Widget _buildQRCodeIcon() {
+    return GestureDetector(
+      onTap: () {
+        _showQRCodeDialog();
+      },
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppTheme.meaGrey.withOpacity(0.2),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.qr_code,
+          size: 24,
+          color: AppTheme.meaRed,
+        ),
+      ),
+    );
+  }
+
+  // Show QR code in a dialog
+  void _showQRCodeDialog() {
+    if (widget.user?.id == null) {
+      // Show error if user ID is not available
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User ID not available')),
+      );
+      return;
+    }
+
+    // Create QR code data with user ID and timestamp
+    final qrData = jsonEncode({
+      'userId': widget.user!.id,
+      'timestamp': DateTime.now().toIso8601String(),
+    });
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Title
+              const Text(
+                'My QR Code',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 20),
+              
+              // QR Code
+              Container(
+                padding: const EdgeInsets.all(10.0),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppTheme.meaGrey),
+                ),
+                child: QrImageView(
+                  data: qrData,
+                  version: QrVersions.auto,
+                  size: 200.0,
+                  backgroundColor: Colors.white,
+                  errorStateBuilder: (context, error) => Center(
+                    child: Text(
+                      'Error generating QR code: ${error.toString()}',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              
+              // Caption
+              const Text(
+                'Scan this code for user verification',
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              
+              // Close button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.meaRed,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('CLOSE'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildProfilePicture() {
@@ -184,7 +290,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
                 const SizedBox(width: 16),
 
-                // User info (right column)
+                // User info (middle column)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,6 +319,9 @@ class _AccountScreenState extends State<AccountScreen> {
                     ],
                   ),
                 ),
+                
+                // QR Code (right column)
+                _buildQRCodeIcon(),
               ],
             ),
 
