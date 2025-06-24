@@ -4,6 +4,7 @@ import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 // import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/syndicate_registration_screen.dart';
+import 'package:mea_mobile/screens/vendor/vendor_login_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 
@@ -160,6 +161,39 @@ class LandingScreen extends StatelessWidget {
                     ),
                     child: Text(
                       'REGISTER TO THE SYNDICATE',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Login as Business Button
+                  ElevatedButton(
+                    onPressed: () {
+                      // Navigate to vendor login screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const VendorLoginScreen(),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.meaBlue.withOpacity(0.8),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 50),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 15,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'LOGIN AS BUSINESS',
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         color: Colors.white,
