@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:mea_mobile/services/api/vendor_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 
@@ -15,10 +16,12 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _isScanning = true;
   bool _hasScanned = false;
   bool _isTorchOn = false;
+  bool _isProcessing = false;
   String? _scanResult;
   
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   QRViewController? controller;
+  final VendorService _vendorService = VendorService();
   
   // In order to get hot reload to work we need to pause the camera if the platform
   // is android, or resume the camera if the platform is iOS.
@@ -182,12 +185,23 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Scan Result",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                  Row(
+                    children: [
+                      const Text(
+                        "Scan Result",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      if (_isProcessing)
+                        const SizedBox(
+                          width: 20, 
+                          height: 20, 
+                          child: CircularProgressIndicator(strokeWidth: 2.0),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -210,38 +224,69 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       setState(() {
         _isScanning = false;
         _hasScanned = true;
+        _isProcessing = true;
         _scanResult = scanData.code;
       });
       
       try {
         final Map<String, dynamic> data = jsonDecode(_scanResult!);
         if (data.containsKey('userId')) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("User ID: ${data['userId']} verified successfully"),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
-            ),
-          );
+          // Extract user ID from QR code
+          final userId = data['userId'];
+          if (userId is int || userId is String) {
+            // Call vendor scan API
+            _logVendorScan(int.parse(userId.toString()));
+          } else {
+            _showErrorMessage("Invalid user ID format");
+            setState(() => _isProcessing = false);
+          }
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Invalid QR Code: Missing user ID"),
-              backgroundColor: Colors.red,
-              duration: Duration(seconds: 2),
-            ),
-          );
+          _showErrorMessage("Invalid QR Code: Missing user ID");
+          setState(() => _isProcessing = false);
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Invalid QR Code format"),
-            backgroundColor: Colors.red,
-            duration: Duration(seconds: 2),
-          ),
-        );
+        _showErrorMessage("Invalid QR Code format");
+        setState(() => _isProcessing = false);
       }
     });
+  }
+  
+  void _showErrorMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+  
+  void _showSuccessMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+  
+  Future<void> _logVendorScan(int userId) async {
+    try {
+      await _vendorService.logVendorScan(userId); // Call API without storing unused response
+      setState(() => _isProcessing = false);
+      
+      _showSuccessMessage("User ID: $userId verified and logged successfully");
+      
+      // Optional: Navigate back after successful scan
+      // Future.delayed(const Duration(seconds: 2), () {
+      //   if (mounted) Navigator.of(context).pop();
+      // });
+      
+    } catch (e) {
+      setState(() => _isProcessing = false);
+      _showErrorMessage("Error logging scan: ${e.toString()}");
+    }
   }
   
   void _toggleTorch() async {
