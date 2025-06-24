@@ -66,39 +66,39 @@ class LandingScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       // Create Account Button
-                      ElevatedButton(
-                        onPressed: () {
-                          // Navigate to account creation
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              // builder: (context) => const SignUpTypeScreen(),
-                              builder: (context) => const OthersSignUpScreen(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.meaBlue,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 50),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 15,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: Text(
-                          'CREATE ACCOUNT',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                      // ElevatedButton(
+                      //   onPressed: () {
+                      //     // Navigate to account creation
+                      //     Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(
+                      //         // builder: (context) => const SignUpTypeScreen(),
+                      //         builder: (context) => const OthersSignUpScreen(),
+                      //       ),
+                      //     );
+                      //   },
+                      //   style: ElevatedButton.styleFrom(
+                      //     backgroundColor: AppTheme.meaBlue,
+                      //     foregroundColor: Colors.white,
+                      //     minimumSize: const Size(0, 50),
+                      //     padding: const EdgeInsets.symmetric(
+                      //       horizontal: 20,
+                      //       vertical: 15,
+                      //     ),
+                      //     shape: RoundedRectangleBorder(
+                      //       borderRadius: BorderRadius.circular(8),
+                      //     ),
+                      //   ),
+                      //   child: Text(
+                      //     'CREATE ACCOUNT',
+                      //     style: GoogleFonts.poppins(
+                      //       fontSize: 16,
+                      //       color: Colors.white,
+                      //     ),
+                      //   ),
+                      // ),
 
-                      const SizedBox(width: 16),
+                      // const SizedBox(width: 16),
 
                       // Sign In Button
                       ElevatedButton(
@@ -168,7 +168,7 @@ class LandingScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Login as Business Button
                   ElevatedButton(
                     onPressed: () {

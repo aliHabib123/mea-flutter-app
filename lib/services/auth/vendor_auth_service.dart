@@ -105,7 +105,11 @@ class VendorAuthService {
       // If token exists, make logout request
       if (token != null) {
         try {
+          // Make call to the vendor logout API
+          // The Authorization header is automatically added by the API service
+          // via the interceptor or the setAuthToken method we called earlier
           await _apiService.post('/api/vendors/logout');
+          debugPrint('Vendor logged out successfully from API');
         } catch (e) {
           debugPrint('Error during vendor logout API call: $e');
           // Continue with local logout even if API call fails

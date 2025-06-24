@@ -16,7 +16,6 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
   final VendorAuthService _vendorAuthService = VendorAuthService();
   VendorModel? _vendor;
   bool _isLoading = true;
-  int _currentIndex = 0;
 
   @override
   void initState() {
@@ -75,12 +74,16 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
       );
     }
 
-    return Scaffold(
+    // Wrap with WillPopScope to disable back gesture
+    return WillPopScope(
+      onWillPop: () async => false, // Prevent back gesture navigation
+      child: Scaffold(
       appBar: AppBar(
         title: Text(_vendor != null ? 'Welcome, ${_vendor!.companyName}' : 'Business Portal'),
         backgroundColor: Colors.white,
         foregroundColor: AppTheme.meaBlue,
         elevation: 1,
+        automaticallyImplyLeading: false, // Remove back button
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -89,101 +92,65 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          // Home tab content
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  AppAssets.logo,
-                  width: 120,
-                  height: 120,
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'Business Portal',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.meaBlue,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (_vendor != null) ...[
-                  Text(
-                    'Company: ${_vendor!.companyName}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Contact: ${_vendor!.fullName}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Email: ${_vendor!.email}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 32),
-                ElevatedButton.icon(
-                  onPressed: _navigateToQRScanner,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.meaRed,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('SCAN QR CODE'),
-                ),
-              ],
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              AppAssets.logo,
+              width: 120,
+              height: 120,
             ),
-          ),
-          
-          // Scan tab content (placeholder, actual scanning happens in QRScannerScreen)
-          const Center(
-            child: Text('Tap the scan button below to start scanning'),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Text(
+              'Business Portal',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.meaBlue,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_vendor != null) ...[
+              Text(
+                'Company: ${_vendor!.companyName}',
+                style: const TextStyle(
+                  fontSize: 18,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Contact: ${_vendor!.fullName}',
+                style: const TextStyle(
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Email: ${_vendor!.email}',
+                style: const TextStyle(
+                  fontSize: 16,
+                ),
+              ),
+            ],
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: _navigateToQRScanner,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.meaRed,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('SCAN QR CODE'),
+            ),
+          ],
+        ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          if (index == 1) {
-            // Directly navigate to QR scanner when scan tab is tapped
-            _navigateToQRScanner();
-          } else {
-            setState(() {
-              _currentIndex = index;
-            });
-          }
-        },
-        backgroundColor: Colors.white,
-        selectedItemColor: AppTheme.meaRed,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.qr_code_scanner),
-            label: 'Scan',
-          ),
-        ],
-      ),
+    ),
     );
   }
 }
