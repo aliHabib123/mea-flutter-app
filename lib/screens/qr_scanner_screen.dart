@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 class QRScannerScreen extends StatefulWidget {
   const QRScannerScreen({super.key});
@@ -16,11 +17,24 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _isTorchOn = false;
   String? _scanResult;
   
-  final MobileScannerController _scannerController = MobileScannerController();
+  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+  QRViewController? controller;
+  
+  // In order to get hot reload to work we need to pause the camera if the platform
+  // is android, or resume the camera if the platform is iOS.
+  @override
+  void reassemble() {
+    super.reassemble();
+    if (Platform.isAndroid) {
+      controller?.pauseCamera();
+    } else if (Platform.isIOS) {
+      controller?.resumeCamera();
+    }
+  }
   
   @override
   void dispose() {
-    _scannerController.dispose();
+    controller?.dispose();
     super.dispose();
   }
   
@@ -78,18 +92,15 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
               alignment: Alignment.center,
               children: [
                 // Camera Scanner
-                MobileScanner(
-                  controller: _scannerController,
-                  onDetect: _onQRCodeDetected,
-                ),
-                
-                // Scan Target Frame
-                Container(
-                  width: 250,
-                  height: 250,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.white, width: 3),
-                    borderRadius: BorderRadius.circular(4.0),
+                QRView(
+                  key: qrKey,
+                  onQRViewCreated: _onQRViewCreated,
+                  overlay: QrScannerOverlayShape(
+                    borderColor: Colors.white,
+                    borderRadius: 10,
+                    borderLength: 30,
+                    borderWidth: 10,
+                    cutOutSize: 250,
                   ),
                 ),
                 
@@ -191,52 +202,53 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
   
-  void _onQRCodeDetected(BarcodeCapture capture) {
-    if (_hasScanned || capture.barcodes.isEmpty) return;
-    
-    final barcode = capture.barcodes.first;
-    if (barcode.rawValue == null) return;
-    
-    setState(() {
-      _isScanning = false;
-      _hasScanned = true;
-      _scanResult = barcode.rawValue;
-    });
-    
-    try {
-      final Map<String, dynamic> data = jsonDecode(_scanResult!);
-      if (data.containsKey('userId')) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("User ID: ${data['userId']} verified successfully"),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      } else {
+  void _onQRViewCreated(QRViewController controller) {
+    this.controller = controller;
+    controller.scannedDataStream.listen((scanData) {
+      if (_hasScanned || scanData.code == null) return;
+      
+      setState(() {
+        _isScanning = false;
+        _hasScanned = true;
+        _scanResult = scanData.code;
+      });
+      
+      try {
+        final Map<String, dynamic> data = jsonDecode(_scanResult!);
+        if (data.containsKey('userId')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("User ID: ${data['userId']} verified successfully"),
+              backgroundColor: Colors.green,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Invalid QR Code: Missing user ID"),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+      } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Invalid QR Code: Missing user ID"),
+            content: Text("Invalid QR Code format"),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 2),
           ),
         );
       }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid QR Code format"),
-          backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
+    });
   }
   
   void _toggleTorch() async {
-    await _scannerController.toggleTorch();
+    await controller?.toggleFlash();
+    final flashStatus = await controller?.getFlashStatus() ?? false;
     setState(() {
-      _isTorchOn = !_isTorchOn;
+      _isTorchOn = flashStatus;
     });
   }
   
@@ -246,5 +258,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       _isScanning = true;
       _scanResult = null;
     });
+    // Resume scanning
+    controller?.resumeCamera();
   }
 }

@@ -29,6 +29,8 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks! :linkage => :static
+  # Ensure we use the correct nanopb version for Firebase
+  pod 'nanopb', '3.30910.0'  # Exact version required by Firebase
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
