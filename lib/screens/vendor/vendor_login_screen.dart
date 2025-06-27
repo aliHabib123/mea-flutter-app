@@ -59,12 +59,13 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
       // Hide loading dialog
       if (mounted) LoadingDialog.hide(context);
 
-      // Navigate to vendor home screen
+      // Navigate to vendor home screen and clear navigation stack
       if (mounted) {
-        Navigator.of(context).pushReplacement(
+        Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => const VendorHomeScreen(),
           ),
+          (route) => false, // Clear all previous routes
         );
       }
     } catch (e) {

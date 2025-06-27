@@ -4,7 +4,6 @@ import 'package:mea_mobile/screens/signin_screen.dart';
 import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 // import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/syndicate_registration_screen.dart';
-import 'package:mea_mobile/screens/vendor/vendor_login_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 
@@ -172,12 +171,10 @@ class LandingScreen extends StatelessWidget {
                   // Login as Business Button
                   ElevatedButton(
                     onPressed: () {
-                      // Navigate to vendor login screen
-                      Navigator.push(
+                      // Navigate to vendor auth check screen
+                      Navigator.pushNamed(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const VendorLoginScreen(),
-                        ),
+                        '/vendor-auth-check',
                       );
                     },
                     style: ElevatedButton.styleFrom(

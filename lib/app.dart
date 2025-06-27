@@ -7,6 +7,9 @@ import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
 import 'package:mea_mobile/screens/shell_screen.dart';
 import 'package:mea_mobile/screens/edit_profile_screen.dart';
+
+import 'package:mea_mobile/screens/vendor/vendor_auth_check_screen.dart';
+import 'package:mea_mobile/screens/vendor/vendor_home_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 
 class App extends StatelessWidget {
@@ -22,6 +25,9 @@ class App extends StatelessWidget {
       theme: AppTheme.theme,
       initialRoute: '/auth-check',
       routes: {
+        // Add vendor routes
+        '/vendor-auth-check': (context) => const VendorAuthCheckScreen(),
+        '/vendor-home': (context) => const VendorHomeScreen(),
         '/auth-check': (context) => const AuthCheckScreen(),
         '/': (context) => const LandingScreen(),
         '/signin': (context) => const SignInScreen(),

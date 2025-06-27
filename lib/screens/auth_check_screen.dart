@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/auth/vendor_auth_service.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A screen that checks if the user is already logged in
@@ -13,6 +14,7 @@ class AuthCheckScreen extends StatefulWidget {
 
 class _AuthCheckScreenState extends State<AuthCheckScreen> {
   final AuthService _authService = AuthService();
+  final VendorAuthService _vendorAuthService = VendorAuthService();
 
   @override
   void initState() {
@@ -25,16 +27,28 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     await Future.delayed(const Duration(milliseconds: 500));
 
     try {
-      // Check if we have a token and if it's valid (not expired)
-      final isValid = await _authService.isTokenValid();
+      // First check if vendor is logged in
+      final isVendorLoggedIn = await _vendorAuthService.isLoggedIn();
+      
+      if (isVendorLoggedIn && mounted) {
+        // Vendor is logged in, go directly to vendor home screen
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          '/vendor-home',
+          (route) => false,
+        );
+        return; // Exit early
+      }
+      
+      // If not logged in as vendor, check regular user login
+      final isUserValid = await _authService.isTokenValid();
 
       if (!mounted) return;
 
-      if (isValid) {
-        // Token exists and is valid (not expired), go to home screen
+      if (isUserValid) {
+        // User token exists and is valid, go to home screen
         Navigator.of(context).pushReplacementNamed('/home');
       } else {
-        // No token or token is invalid/expired, go to landing screen
+        // No valid tokens found, go to landing screen
         Navigator.of(context).pushReplacementNamed('/');
       }
     } catch (e) {
