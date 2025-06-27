@@ -81,9 +81,14 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
           
           // Extract user data from the response
           final userData = result['data']?['user'];
-          final userName = userData?['full_name'] ?? 'Unknown';
-          final userEmail = userData?['email'] ?? 'Not provided';
-          final userPhone = userData?['phone_number'] ?? 'Not provided';
+          
+          // Debug the received user data
+          debugPrint('User data from scan: $userData');
+          
+          // Properly extract user information
+          final userName = userData != null && userData['full_name'] != null ? userData['full_name'] : 'Unknown';
+          final userEmail = userData != null && userData['email'] != null ? userData['email'] : 'Not provided';
+          final userPhone = userData != null && userData['phone_number'] != null ? userData['phone_number'] : 'Not provided';
 
           // Use a more prominent success message with user details
           showDialog(

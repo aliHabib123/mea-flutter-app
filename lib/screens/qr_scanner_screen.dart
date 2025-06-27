@@ -255,16 +255,20 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   
   Future<void> _logVendorScan(int userId) async {
     try {
-      await _vendorService.logVendorScan(userId); // Call API without storing unused response
+      // Call API and store the response
+      final response = await _vendorService.logVendorScan(userId); 
       setState(() => _isProcessing = false);
       
-      // Navigate back to vendor home screen with success message
+      // Debug log the response
+      debugPrint('Vendor scan logged successfully: $response');
+      
+      // Navigate back to vendor home screen with full API response
       if (mounted) {
-        // Pop back to vendor home screen
+        // Pop back to vendor home screen with complete data
         Navigator.of(context).pop({
           'success': true,
-          'message': 'User ID: $userId verified successfully',
-          'userId': userId
+          'data': response['data'], // Pass the full data object
+          'message': response['message'] ?? 'User verified successfully',
         });
       }
       
