@@ -520,7 +520,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       },
                     ),
                     // Black overlay with 30% opacity
-                    Container(color: Colors.black.withOpacity(0.3)),
+                    Container(color: Colors.black.withAlpha(70)),
                   ],
                 ),
               ),
@@ -529,8 +529,8 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             // Limited time badge
             if (offer.badgeText.isNotEmpty)
               Positioned(
-                top: 16,
-                left: 16,
+                top: 10,
+                left: 10,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -550,7 +550,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                           offer.badgeTextColor.replaceFirst('#', '0xFF'),
                         ),
                       ),
-                      fontSize: 12,
+                      fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -560,7 +560,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             // Company logo on top right, half outside with shimmer effect
             if (offer.companyLogoUrl.isNotEmpty)
               Positioned(
-                top: -15, // Adjusted to move logo lower
+                top: -30, // Adjusted to move logo lower
                 right: 12,
                 child: SizedBox(
                   width: 60, // Smaller width to match skeleton
@@ -634,7 +634,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                               'Get Special Discount',
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
-                                fontSize: 18,
+                                fontSize: 15,
                                 fontWeight: FontWeight.normal, // Regular weight
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -653,7 +653,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                                   'Up to ',
                                   style: GoogleFonts.poppins(
                                     color: Colors.white,
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     shadows: [
                                       Shadow(
                                         color: Colors.black.withValues(
@@ -677,7 +677,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize:
-                                      offer.subtitle!.isNotEmpty ? 26 : 32,
+                                      offer.subtitle!.isNotEmpty ? 24 : 28,
                                   fontWeight: FontWeight.bold,
                                   shadows: [
                                     Shadow(
@@ -701,34 +701,34 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                   ),
 
                   // Button in the bottom right corner
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (widget.onOfferTap != null) {
-                          widget.onOfferTap!(offer);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.meaRed,
-                        foregroundColor: Colors.white,
-                        textStyle: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 0,
-                        ),
-                        minimumSize: const Size(80, 36),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      child: const Text('BOOK'),
-                    ),
-                  ),
+                  // Positioned(
+                  //   right: 0,
+                  //   bottom: 0,
+                  //   child: ElevatedButton(
+                  //     onPressed: () {
+                  //       if (widget.onOfferTap != null) {
+                  //         widget.onOfferTap!(offer);
+                  //       }
+                  //     },
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: AppTheme.meaRed,
+                  //       foregroundColor: Colors.white,
+                  //       textStyle: const TextStyle(
+                  //         fontWeight: FontWeight.bold,
+                  //         fontSize: 12,
+                  //       ),
+                  //       padding: const EdgeInsets.symmetric(
+                  //         horizontal: 16,
+                  //         vertical: 0,
+                  //       ),
+                  //       minimumSize: const Size(80, 36),
+                  //       shape: RoundedRectangleBorder(
+                  //         borderRadius: BorderRadius.circular(4),
+                  //       ),
+                  //     ),
+                  //     child: const Text('BOOK'),
+                  //   ),
+                  // ),
                 ],
               ),
             ),

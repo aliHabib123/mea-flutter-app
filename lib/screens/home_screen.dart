@@ -110,6 +110,7 @@ class _HomeContentState extends State<HomeContent> {
             ),
           ),
 
+          const SizedBox(height: 20),
           // Featured Offers Section
           FeaturedOffers(onOfferTap: _handleOfferTap),
 

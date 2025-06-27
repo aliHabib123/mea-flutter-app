@@ -136,7 +136,13 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        // Redirect to home screen
+                        setState(() {
+                          _selectedIndex = 0;
+                        });
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.meaRed,
                         foregroundColor: Colors.white,
