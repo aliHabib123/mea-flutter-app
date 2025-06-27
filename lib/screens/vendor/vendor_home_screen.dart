@@ -78,30 +78,71 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
         // Add a slight delay to ensure the navigation has completed
         Future.delayed(const Duration(milliseconds: 300), () {
           if (!mounted) return;
+          
+          // Extract user data from the response
+          final userData = result['data']?['user'];
+          final userName = userData?['full_name'] ?? 'Unknown';
+          final userEmail = userData?['email'] ?? 'Not provided';
+          final userPhone = userData?['phone_number'] ?? 'Not provided';
 
-          // Show success message with guaranteed visibility
-          final message = "User verified successfully";
-
-          // Use a more prominent success message
+          // Use a more prominent success message with user details
           showDialog(
             context: context,
-            builder:
-                (context) => AlertDialog(
-                  title: const Text("Success"),
-                  content: Text(message),
-                  backgroundColor: Colors.white,
-                  icon: const Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: 48,
-                  ),
-                  actions: [
-                    TextButton(
+            builder: (context) => Dialog(
+              // Remove rounded corners by setting zero border radius
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              // Make dialog bigger
+              insetPadding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.check_circle,
+                      color: Colors.green,
+                      size: 64,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "User Verified Successfully",
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 24),
+                    // User details
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Name: $userName", style: const TextStyle(fontSize: 16)),
+                          const SizedBox(height: 8),
+                          Text("Email: $userEmail", style: const TextStyle(fontSize: 16)),
+                          const SizedBox(height: 8),
+                          Text("Phone: $userPhone", style: const TextStyle(fontSize: 16)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
                       child: const Text("OK"),
                     ),
                   ],
                 ),
+              ),
+            ),
           );
         });
       }
