@@ -17,18 +17,12 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
   final VendorAuthService _vendorAuthService = VendorAuthService();
   VendorModel? _vendor;
   bool _isLoading = true;
-  int _selectedIndex = 0;
-
-  // List of screens to show in the body
-  late final List<Widget> _screens;
+  int _selectedIndex = 0; // Selected index for bottom navigation
 
   @override
   void initState() {
     super.initState();
     _loadVendorData();
-
-    // Initialize screens
-    _screens = [_buildHomeContent(), const VendorVisitsScreen()];
   }
 
   Future<void> _loadVendorData() async {
@@ -145,7 +139,9 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
             ),
           ],
         ),
-        body: _screens[_selectedIndex],
+        body: _selectedIndex == 0
+            ? _buildHomeContent()
+            : const VendorVisitsScreen(),
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
