@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/models/vendor_model.dart';
 import 'package:mea_mobile/screens/qr_scanner_screen.dart';
+import 'package:mea_mobile/screens/vendor/vendor_visits_screen.dart';
 import 'package:mea_mobile/services/auth/vendor_auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
@@ -16,11 +17,18 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
   final VendorAuthService _vendorAuthService = VendorAuthService();
   VendorModel? _vendor;
   bool _isLoading = true;
+  int _selectedIndex = 0;
+
+  // List of screens to show in the body
+  late final List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
     _loadVendorData();
+
+    // Initialize screens
+    _screens = [_buildHomeContent(), const VendorVisitsScreen()];
   }
 
   Future<void> _loadVendorData() async {
@@ -64,37 +72,42 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
         context,
         MaterialPageRoute(builder: (context) => const QRScannerScreen()),
       );
-      
+
       // Make sure we're still mounted before showing any UI
       if (!mounted) return;
-      
+
       // Check if we got a success result
       if (result != null && result['success'] == true) {
         // Clear any existing snackbars first
         ScaffoldMessenger.of(context).clearSnackBars();
-        
+
         // Add a slight delay to ensure the navigation has completed
         Future.delayed(const Duration(milliseconds: 300), () {
           if (!mounted) return;
-          
+
           // Show success message with guaranteed visibility
           final message = "User verified successfully";
-          
+
           // Use a more prominent success message
           showDialog(
             context: context,
-            builder: (context) => AlertDialog(
-              title: const Text("Success"),
-              content: Text(message),
-              backgroundColor: Colors.white,
-              icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text("OK"),
+            builder:
+                (context) => AlertDialog(
+                  title: const Text("Success"),
+                  content: Text(message),
+                  backgroundColor: Colors.white,
+                  icon: const Icon(
+                    Icons.check_circle,
+                    color: Colors.green,
+                    size: 48,
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text("OK"),
+                    ),
+                  ],
                 ),
-              ],
-            ),
           );
         });
       }
@@ -107,40 +120,69 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     // Wrap with WillPopScope to disable back gesture
     return WillPopScope(
       onWillPop: () async => false, // Prevent back gesture navigation
       child: Scaffold(
-      appBar: AppBar(
-        title: Text(_vendor != null ? 'Welcome, ${_vendor!.companyName}' : 'Business Portal'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.meaBlue,
-        elevation: 1,
-        automaticallyImplyLeading: false, // Remove back button
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-            tooltip: 'Logout',
+        appBar: AppBar(
+          title: Text(
+            _vendor != null
+                ? 'Welcome, ${_vendor!.companyName}'
+                : 'Business Portal',
           ),
-        ],
+          backgroundColor: Colors.white,
+          foregroundColor: AppTheme.meaBlue,
+          elevation: 1,
+          automaticallyImplyLeading: false, // Remove back button
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              onPressed: _logout,
+              tooltip: 'Logout',
+            ),
+          ],
+        ),
+        body: _screens[_selectedIndex],
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          backgroundColor: Colors.white,
+          selectedItemColor: AppTheme.meaRed,
+          unselectedItemColor: Colors.grey,
+          type: BottomNavigationBarType.fixed,
+          elevation: 8,
+          items: const [
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+            BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Visits'),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _navigateToQRScanner,
+          backgroundColor: AppTheme.meaRed,
+          child: const Icon(Icons.qr_code_scanner),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       ),
-      body: Center(
+    );
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  Widget _buildHomeContent() {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              AppAssets.logo,
-              width: 120,
-              height: 120,
-            ),
+            Image.asset(AppAssets.logo, width: 120, height: 120),
             const SizedBox(height: 24),
             Text(
               'Business Portal',
@@ -154,43 +196,40 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
             if (_vendor != null) ...[
               Text(
                 'Company: ${_vendor!.companyName}',
-                style: const TextStyle(
-                  fontSize: 18,
-                ),
+                style: const TextStyle(fontSize: 18, color: Colors.black),
               ),
               const SizedBox(height: 8),
               Text(
                 'Contact: ${_vendor!.fullName}',
-                style: const TextStyle(
-                  fontSize: 16,
-                ),
+                style: const TextStyle(fontSize: 16),
               ),
               const SizedBox(height: 8),
               Text(
                 'Email: ${_vendor!.email}',
-                style: const TextStyle(
-                  fontSize: 16,
-                ),
+                style: const TextStyle(fontSize: 16),
               ),
             ],
             const SizedBox(height: 32),
-            ElevatedButton.icon(
-              onPressed: _navigateToQRScanner,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.meaRed,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('SCAN QR CODE'),
+            const Text(
+              'Welcome to LCCA Business Portal',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Use the QR scanner button below to verify customer identities',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Check the Visits tab to view customer history',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
           ],
         ),
       ),
-    ),
     );
   }
 }
