@@ -189,7 +189,7 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
             ? _buildHomeContent()
             : const VendorVisitsScreen(),
         bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _selectedIndex,
+          currentIndex: _selectedIndex == 0 ? 0 : 2, // Highlight Home or Visits tab
           onTap: _onItemTapped,
           backgroundColor: Colors.white,
           selectedItemColor: AppTheme.meaRed,
@@ -198,22 +198,25 @@ class _VendorHomeScreenState extends State<VendorHomeScreen> {
           elevation: 8,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+            BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
             BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Visits'),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: _navigateToQRScanner,
-          backgroundColor: AppTheme.meaRed,
-          child: const Icon(Icons.qr_code_scanner),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       ),
     );
   }
 
   void _onItemTapped(int index) {
+    // If scan button is tapped, don't change the selected index
+    if (index == 1) {
+      _navigateToQRScanner();
+      return;
+    }
+    
+    // Otherwise, update the selected index
     setState(() {
-      _selectedIndex = index;
+      // Adjust index for proper navigation (0=Home, 2=Visits → 0=Home, 1=Visits)
+      _selectedIndex = index > 1 ? index - 1 : index;
     });
   }
 

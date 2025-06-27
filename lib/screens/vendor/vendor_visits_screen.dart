@@ -197,10 +197,10 @@ class _VendorVisitsScreenState extends State<VendorVisitsScreen> {
           ),
         ),
         
-        // Show pagination info at the bottom with extra padding to avoid FAB overlap
+        // Show pagination info at the bottom
         if (_visits.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 70.0), // Added extra bottom padding
+            padding: const EdgeInsets.all(8.0), // Standard padding now that we don't have a FAB
             child: Text(
               'Page $_currentPage of $_totalPages',
               style: TextStyle(color: Colors.grey.shade600),
