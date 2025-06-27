@@ -16,6 +16,11 @@ class _VendorVisitsScreenState extends State<VendorVisitsScreen> {
   bool _isLoading = true;
   List<VisitModel> _visits = [];
   String? _error;
+  
+  // Pagination variables
+  int _currentPage = 1;
+  int _totalPages = 1;
+  bool _hasMorePages = false;
 
   @override
   void initState() {
@@ -23,18 +28,39 @@ class _VendorVisitsScreenState extends State<VendorVisitsScreen> {
     _loadVisits();
   }
 
-  Future<void> _loadVisits() async {
+  Future<void> _loadVisits({int page = 1, bool resetList = true}) async {
     try {
       setState(() {
         _isLoading = true;
         _error = null;
+        if (resetList) {
+          _visits = [];
+        }
       });
 
-      final visits = await _vendorService.getVendorVisits();
+      final response = await _vendorService.getVendorVisits(page: page);
       
       if (mounted) {
+        // Extract visits from response
+        final List<VisitModel> newVisits = response['visits'] ?? [];
+        
+        // Extract pagination info
+        final pagination = response['pagination'] ?? {};
+        final currentPage = pagination['current_page'] ?? 1;
+        final lastPage = pagination['last_page'] ?? 1;
+        
         setState(() {
-          _visits = visits;
+          // If loading more data, append to existing list
+          if (resetList) {
+            _visits = newVisits;
+          } else {
+            _visits.addAll(newVisits);
+          }
+          
+          // Update pagination state
+          _currentPage = currentPage;
+          _totalPages = lastPage;
+          _hasMorePages = currentPage < lastPage;
           _isLoading = false;
         });
       }
@@ -66,13 +92,13 @@ class _VendorVisitsScreenState extends State<VendorVisitsScreen> {
   }
 
   Widget _buildContent() {
-    if (_isLoading) {
+    if (_isLoading && _visits.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(),
       );
     }
 
-    if (_error != null) {
+    if (_error != null && _visits.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -119,128 +145,138 @@ class _VendorVisitsScreenState extends State<VendorVisitsScreen> {
     }
 
     if (_visits.isEmpty) {
-      return Center(
+      return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.people_outline,
-              color: Colors.grey[400],
-              size: 80,
+              size: 60,
+              color: Colors.grey,
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'No Visits Yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Customer visits will appear here',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+            SizedBox(height: 16),
+            Text(
+              'No visits recorded yet',
+              style: TextStyle(fontSize: 18),
             ),
           ],
         ),
       );
     }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _visits.length,
-      itemBuilder: (context, index) {
-        final visit = _visits[index];
-        return _buildVisitCard(visit);
-      },
+    
+    // Show visits with pagination controls
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: _visits.length + (_hasMorePages ? 1 : 0),
+            itemBuilder: (context, index) {
+              // If we're at the last item and there are more pages, show loading indicator
+              if (index == _visits.length && _hasMorePages) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  child: Center(
+                    child: _isLoading 
+                      ? const CircularProgressIndicator() 
+                      : ElevatedButton(
+                          onPressed: _loadMoreVisits,
+                          child: const Text('Load More'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaBlue,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                  ),
+                );
+              }
+              
+              // Otherwise show visit item
+              return _buildVisitCard(_visits[index]);
+            },
+          ),
+        ),
+        
+        // Show pagination info at the bottom with extra padding to avoid FAB overlap
+        if (_visits.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 70.0), // Added extra bottom padding
+            child: Text(
+              'Page $_currentPage of $_totalPages',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _buildVisitCard(VisitModel visit) {
-    // Format the date
-    final dateFormat = DateFormat('MMM dd, yyyy - HH:mm');
-    final formattedDate = dateFormat.format(visit.visitDate);
+  // Add missing method for loading more visits
+  Future<void> _loadMoreVisits() async {
+    if (_hasMorePages && !_isLoading) {
+      await _loadVisits(page: _currentPage + 1, resetList: false);
+    }
+  }
 
+  Widget _buildVisitCard(VisitModel visit) {
+    // Format the date for display
+    final formattedDate = DateFormat('MMM d, yyyy - h:mm a').format(visit.visitDate.toLocal());
+    
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: Colors.grey.shade300,
-          width: 1,
-        ),
-      ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              visit.fullName,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppTheme.meaBlue.withOpacity(0.1),
-                  child: Icon(
-                    Icons.person,
-                    color: AppTheme.meaBlue,
-                  ),
-                ),
-                const SizedBox(width: 12),
+                const Icon(Icons.email_outlined, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        visit.fullName,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        formattedDate,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    visit.email,
+                    style: TextStyle(color: Colors.grey.shade700),
                   ),
                 ),
               ],
             ),
-            const Divider(height: 24),
-            _buildInfoRow(Icons.email, visit.email),
-            const SizedBox(height: 10),
-            _buildInfoRow(Icons.phone, visit.phoneNumber),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.phone_outlined, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text(
+                  visit.phoneNumber,
+                  style: TextStyle(color: Colors.grey.shade700),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text(
+                  formattedDate,
+                  style: TextStyle(
+                    color: Colors.grey.shade700,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 18,
-          color: Colors.grey[600],
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 16,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

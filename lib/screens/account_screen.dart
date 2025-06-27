@@ -99,11 +99,7 @@ class _AccountScreenState extends State<AccountScreen> {
           color: AppTheme.meaGrey.withOpacity(0.2),
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.qr_code,
-          size: 24,
-          color: AppTheme.meaRed,
-        ),
+        child: const Icon(Icons.qr_code, size: 40, color: AppTheme.meaRed),
       ),
     );
   }
@@ -112,9 +108,9 @@ class _AccountScreenState extends State<AccountScreen> {
   void _showQRCodeDialog() {
     if (widget.user?.id == null) {
       // Show error if user ID is not available
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User ID not available')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('User ID not available')));
       return;
     }
 
@@ -126,67 +122,68 @@ class _AccountScreenState extends State<AccountScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Title
-              const Text(
-                'My QR Code',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 20),
-              
-              // QR Code
-              Container(
-                padding: const EdgeInsets.all(10.0),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppTheme.meaGrey),
-                ),
-                child: QrImageView(
-                  data: qrData,
-                  version: QrVersions.auto,
-                  size: 200.0,
-                  backgroundColor: Colors.white,
-                  errorStateBuilder: (context, error) => Center(
-                    child: Text(
-                      'Error generating QR code: ${error.toString()}',
-                      textAlign: TextAlign.center,
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(0),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Title
+                  const Text(
+                    'My QR Code',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // QR Code
+                  Container(
+                    padding: const EdgeInsets.all(10.0),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppTheme.meaGrey),
+                    ),
+                    child: QrImageView(
+                      data: qrData,
+                      version: QrVersions.auto,
+                      size: 200.0,
+                      backgroundColor: Colors.white,
+                      errorStateBuilder:
+                          (context, error) => Center(
+                            child: Text(
+                              'Error generating QR code: ${error.toString()}',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              
-              // Caption
-              const Text(
-                'Scan this code for user verification',
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-              const SizedBox(height: 16),
-              
-              // Close button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.meaRed,
-                    foregroundColor: Colors.white,
+                  const SizedBox(height: 10),
+
+                  // Caption
+                  const Text(
+                    'Scan this code for user verification',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
-                  child: const Text('CLOSE'),
-                ),
+                  const SizedBox(height: 16),
+
+                  // Close button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.meaRed,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('CLOSE'),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -319,7 +316,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     ],
                   ),
                 ),
-                
+
                 // QR Code (right column)
                 _buildQRCodeIcon(),
               ],

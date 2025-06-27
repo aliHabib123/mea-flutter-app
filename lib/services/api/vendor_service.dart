@@ -51,62 +51,82 @@ class VendorService {
 
   /// Get the list of visits for the current vendor
   ///
-  /// Returns a list of [VisitModel] objects
-  Future<List<VisitModel>> getVendorVisits() async {
+  /// Returns a list of [VisitModel] objects and pagination info
+  Future<Map<String, dynamic>> getVendorVisits({int page = 1}) async {
     try {
-      // Get current vendor from auth service
-      final vendor = await _authService.getCurrentVendor();
+      // Get vendor token for authorization
+      final token = await _authService.getToken();
       
-      if (vendor == null) {
-        throw Exception('Vendor not found or not authenticated');
+      if (token == null || token.isEmpty) {
+        throw Exception('Vendor not authenticated');
       }
       
-      // For now, return dummy data
-      // In a real implementation, this would call:
-      // final response = await _apiService.get('/api/vendor/${vendor.id}/visits');
+      // Temporarily set the auth token for this request
+      _apiService.setAuthToken(token);
       
-      // Dummy data for development
-      final List<VisitModel> dummyVisits = [
-        VisitModel(
-          id: 1,
-          fullName: 'John Doe',
-          phoneNumber: '+961 71 123 456',
-          email: 'johndoe@example.com',
-          visitDate: DateTime.now().subtract(const Duration(days: 2)),
-        ),
-        VisitModel(
-          id: 2,
-          fullName: 'Jane Smith',
-          phoneNumber: '+961 70 987 654',
-          email: 'janesmith@example.com',
-          visitDate: DateTime.now().subtract(const Duration(days: 1)),
-        ),
-        VisitModel(
-          id: 3,
-          fullName: 'Ahmed Hassan',
-          phoneNumber: '+961 76 555 444',
-          email: 'ahmed.h@example.com',
-          visitDate: DateTime.now(),
-        ),
-        VisitModel(
-          id: 4,
-          fullName: 'Sarah Johnson',
-          phoneNumber: '+961 03 222 333',
-          email: 'sarah.j@example.com',
-          visitDate: DateTime.now().subtract(const Duration(days: 3)),
-        ),
-        VisitModel(
-          id: 5,
-          fullName: 'Michael Brown',
-          phoneNumber: '+961 71 888 999',
-          email: 'michael.b@example.com',
-          visitDate: DateTime.now().subtract(const Duration(days: 4)),
-        ),
-      ];
+      // Make API call to get visits
+      final response = await _apiService.get(
+        '/api/vendors/visits',
+        queryParams: {'page': page.toString()},
+      );
       
-      return dummyVisits;
+      // Reset token if we're in a mixed auth environment
+      // This prevents vendor token from affecting user API calls
+      _apiService.clearAuthToken();
+      
+      // Parse response data
+      if (response['status'] == true && response.containsKey('data')) {
+        // Parse visits data
+        final List<dynamic> visitsJson = response['data'];
+        final List<VisitModel> visits = visitsJson
+            .map((visitJson) => VisitModel.fromJson(visitJson))
+            .toList();
+            
+        // Get pagination info
+        final pagination = response['pagination'] ?? {};
+        
+        return {
+          'visits': visits,
+          'pagination': pagination,
+        };
+      } else {
+        throw Exception('Failed to fetch visits: ${response['message'] ?? 'Unknown error'}');
+      }
     } catch (e) {
-      debugPrint('Error getting vendor visits: $e');
+      debugPrint('Error fetching vendor visits: $e');
+      
+      // Return dummy data for development/testing if API fails
+      if (kDebugMode) {
+        debugPrint('Returning dummy visit data for development');
+        
+        final List<VisitModel> dummyVisits = [
+          VisitModel(
+            id: 123,
+            fullName: 'Test User',
+            phoneNumber: '1234567890',
+            email: 'user@example.com',
+            visitDate: DateTime.now().subtract(const Duration(days: 1)),
+          ),
+          VisitModel(
+            id: 124,
+            fullName: 'John Doe',
+            phoneNumber: '9876543210',
+            email: 'john@example.com',
+            visitDate: DateTime.now(),
+          ),
+        ];
+        
+        return {
+          'visits': dummyVisits,
+          'pagination': {
+            'total': 2,
+            'per_page': 15,
+            'current_page': 1,
+            'last_page': 1,
+          }
+        };
+      }
+      
       rethrow;
     }
   }
