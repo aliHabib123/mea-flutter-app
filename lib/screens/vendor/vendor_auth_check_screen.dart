@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mea_mobile/screens/vendor/vendor_login_screen.dart';
 import 'package:mea_mobile/services/auth/vendor_auth_service.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
@@ -38,13 +39,17 @@ class _VendorAuthCheckScreenState extends State<VendorAuthCheckScreen> {
           (route) => false, // Remove all previous routes
         );
       } else {
-        // No token or token is invalid, go to landing screen
-        Navigator.of(context).pushReplacementNamed('/');
+        // No token or token is invalid, go to vendor login screen
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const VendorLoginScreen()),
+        );
       }
     } catch (e) {
-      // Error occurred, go to landing screen
+      // Error occurred, go to vendor login screen
       if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/');
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const VendorLoginScreen()),
+        );
       }
     }
   }
