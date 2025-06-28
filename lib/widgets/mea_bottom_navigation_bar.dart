@@ -176,7 +176,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
     // Create a taller container to ensure the overflow area is included in the touch area
     // The extendBody: true flag must be set on the Scaffold that uses this widget
     return SizedBox(
-      height: 140, // Increased height to include the overflowed button
+      height: 125, // Increased height to include the overflowed button
       child: Stack(
         clipBehavior: Clip.none, // Allow overflow
         children: [
@@ -186,7 +186,7 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 90, // Navigation bar height
+              height: 75, // Navigation bar height
               decoration: BoxDecoration(
                 color:
                     AppTheme.meaGrey, // More transparent to see content behind

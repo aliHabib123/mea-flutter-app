@@ -29,15 +29,36 @@ class _OffersScreenState extends State<OffersScreen> {
   int? _activeCategoryId;
   int _currentPage = 1;
   int _lastPage = 1;
-  String? _nextPageUrl;
 
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _loadData();
     _scrollController.addListener(_scrollListener);
+    // Add periodic check for scroll position to debug
+    Timer.periodic(Duration(seconds: 2), (timer) {
+      if (_scrollController.hasClients && mounted) {
+        final position = _scrollController.position;
+        final maxScroll = position.maxScrollExtent;
+        final currentScroll = position.pixels;
+        final screenHeight = MediaQuery.of(context).size.height;
+        debugPrint(
+          '📏 Scroll: current=$currentScroll, max=$maxScroll, viewport=${screenHeight}',
+        );
+
+        // Check if we're near the bottom
+        if (currentScroll >= maxScroll - 300 &&
+            _currentPage < _lastPage &&
+            !_isLoadingMore) {
+          debugPrint(
+            '🔄 Timer triggered load more check: page $_currentPage of $_lastPage',
+          );
+          _loadMoreOffers();
+        }
+      }
+    });
+    _loadData();
   }
 
   @override
@@ -48,8 +69,14 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   void _scrollListener() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
+    // Add a threshold of 300 pixels from the bottom to trigger loading more
+    if (!_isLoadingMore &&
+        _scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 300 &&
+        _currentPage < _lastPage) {
+      debugPrint(
+        '🔄 Scroll triggered load more: page $_currentPage of $_lastPage',
+      );
       _loadMoreOffers();
     }
   }
@@ -78,7 +105,6 @@ class _OffersScreenState extends State<OffersScreen> {
           _offers = offersPagination.offers;
           _currentPage = offersPagination.currentPage;
           _lastPage = offersPagination.lastPage;
-          _nextPageUrl = offersPagination.nextPageUrl;
           _isLoading = false;
         });
       }
@@ -95,9 +121,15 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Future<void> _loadMoreOffers() async {
-    if (_isLoadingMore || _currentPage >= _lastPage || _nextPageUrl == null) {
+    // Check if we're already loading more or at the last page
+    if (_isLoadingMore || _currentPage >= _lastPage) {
+      debugPrint(
+        '🛑 Skip loading more: isLoading=$_isLoadingMore, page=$_currentPage, lastPage=$_lastPage',
+      );
       return;
     }
+
+    debugPrint('📥 Loading more offers: page=${_currentPage + 1}');
 
     setState(() {
       _isLoadingMore = true;
@@ -109,17 +141,30 @@ class _OffersScreenState extends State<OffersScreen> {
         categoryId: _activeCategoryId,
       );
 
-      setState(() {
-        _offers.addAll(offersPagination.offers);
-        _currentPage = offersPagination.currentPage;
-        _lastPage = offersPagination.lastPage;
-        _nextPageUrl = offersPagination.nextPageUrl;
-        _isLoadingMore = false;
-      });
+      // Verify the API returned data
+      debugPrint(
+        '📦 Received ${offersPagination.offers.length} offers for page ${offersPagination.currentPage}',
+      );
+
+      if (mounted) {
+        setState(() {
+          _offers.addAll(offersPagination.offers);
+          _currentPage = offersPagination.currentPage;
+          _lastPage = offersPagination.lastPage;
+          _isLoadingMore = false;
+
+          debugPrint(
+            '✅ Updated offers list: ${_offers.length} total items, now on page $_currentPage of $_lastPage',
+          );
+        });
+      }
     } catch (e) {
-      setState(() {
-        _isLoadingMore = false;
-      });
+      debugPrint('❌ Error loading more offers: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingMore = false;
+        });
+      }
     }
   }
 
@@ -160,6 +205,7 @@ class _OffersScreenState extends State<OffersScreen> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      controller: _scrollController, // Attach the scroll controller here
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -186,17 +232,38 @@ class _OffersScreenState extends State<OffersScreen> {
           else if (_offers.isEmpty)
             _buildEmptyState()
           else
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: _offers.length,
-                itemBuilder: (context, index) {
-                  final offer = _offers[index];
-                  return _buildOfferCard(offer);
-                },
-              ),
+            Column(
+              children: [
+                // Offers list
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: _offers.length,
+                    itemBuilder: (context, index) {
+                      final offer = _offers[index];
+                      return _buildOfferCard(offer);
+                    },
+                  ),
+                ),
+
+                // Loading indicator at bottom
+                if (_isLoadingMore)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20.0),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Theme.of(context).primaryColor,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Add extra padding at the bottom to ensure scroll listener triggers
+                SizedBox(height: 100),
+              ],
             ),
         ],
       ),
@@ -371,14 +438,14 @@ class _OffersScreenState extends State<OffersScreen> {
               // Badge on top left
               if (offer.badgeText.isNotEmpty)
                 Positioned(
-                  top: 20, // Moved lower
-                  left: 20, // Moved more to the right
+                  top: 10, // Moved lower
+                  left: 10, // Moved more to the right
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal:
-                          20, // Further increased horizontal padding for pill shape
+                          10, // Further increased horizontal padding for pill shape
                       vertical:
-                          10, // Further increased vertical padding for pill shape
+                          5, // Further increased vertical padding for pill shape
                     ),
                     decoration: BoxDecoration(
                       color: _hexToColor(offer.badgeBgColor),
@@ -390,7 +457,7 @@ class _OffersScreenState extends State<OffersScreen> {
                       offer.badgeText,
                       style: TextStyle(
                         color: _hexToColor(offer.badgeTextColor),
-                        fontSize: 12,
+                        fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -402,8 +469,8 @@ class _OffersScreenState extends State<OffersScreen> {
                 top: -15, // Lowered the position of the company logo
                 right: 12,
                 child: SizedBox(
-                  width: 80, // Increased width
-                  height: 80, // Increased height
+                  width: 60, // Increased width
+                  height: 60, // Increased height
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -560,8 +627,8 @@ class _OffersScreenState extends State<OffersScreen> {
 
                     // Badge skeleton
                     Positioned(
-                      top: 20, // Moved lower
-                      left: 20, // Moved more to the right
+                      top: 10, // Moved lower
+                      left: 10, // Moved more to the right
                       child: Container(
                         width: 100, // Increased width for pill shape
                         height: 40, // Increased height for pill shape
