@@ -127,8 +127,16 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               schedulesJson
                   .map((json) => PersonalSchedule.fromJson(json))
                   .toList();
+          // Reset _currentIndex if out of bounds
+          if (_currentIndex >= _schedules.length) {
+            _currentIndex = _schedules.isEmpty ? 0 : _schedules.length - 1;
+          }
           _isLoading = false;
         });
+        // Only jumpToPage if there are schedules and controller is attached
+        if (_schedules.isNotEmpty && _pageController.hasClients) {
+          _pageController.jumpToPage(_currentIndex);
+        }
       } else {
         setState(() {
           _errorMessage =
