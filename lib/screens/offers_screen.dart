@@ -222,7 +222,7 @@ class _OffersScreenState extends State<OffersScreen> {
 
           // Category filter tabs
           _buildCategoryFilters(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 25),
 
           // Offers list
           if (_isLoading)
@@ -466,30 +466,46 @@ class _OffersScreenState extends State<OffersScreen> {
 
               // Company logo on top right, half outside
               Positioned(
-                top: -15, // Lowered the position of the company logo
+                top: -25, // Lowered the position of the company logo
                 right: 12,
-                child: SizedBox(
-                  width: 60, // Increased width
-                  height: 60, // Increased height
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Shimmer.fromColors(
-                        baseColor: Colors.grey.shade300,
-                        highlightColor: Colors.grey.shade100,
-                        child: Container(color: Colors.grey.shade300),
-                      ),
-                      FadeInImage.memoryNetwork(
-                        placeholder: kTransparentImage,
-                        image: offer.companyLogoUrl,
-                        fit: BoxFit.contain,
-                        fadeInDuration: const Duration(milliseconds: 500),
-                        imageErrorBuilder:
-                            (context, error, stackTrace) => const Center(
-                              child: Icon(Icons.business, size: 36),
-                            ),
+                child: Container(
+                  // Add shadow around the logo
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.25),
+                        spreadRadius: 1,
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
                       ),
                     ],
+                  ),
+                  width: 60,
+                  height: 60,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Shimmer.fromColors(
+                          baseColor: Colors.grey.shade300,
+                          highlightColor: Colors.grey.shade100,
+                          child: Container(color: Colors.grey.shade300),
+                        ),
+                        FadeInImage.memoryNetwork(
+                          placeholder: kTransparentImage,
+                          image: offer.companyLogoUrl,
+                          fit: BoxFit.contain,
+                          fadeInDuration: const Duration(milliseconds: 500),
+                          imageErrorBuilder:
+                              (context, error, stackTrace) => const Center(
+                                child: Icon(Icons.business, size: 36),
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -647,17 +663,28 @@ class _OffersScreenState extends State<OffersScreen> {
                       top:
                           -15, // Lowered the position of the company logo to match
                       right: 12,
-                      child: SizedBox(
-                        width: 80, // Increased width
-                        height: 80, // Increased height
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color:
-                                Colors
-                                    .grey[400], // Darker than the offer image (grey[300])
-                            borderRadius: BorderRadius.zero, // Straight edges
+                      child: Container(
+                        // Add shadow around the skeleton logo
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(4),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.25),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        width: 60, // Match the actual logo size
+                        height: 60, // Match the actual logo size
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: Container(
+                            color: Colors.grey[400],
+                            child: _buildShimmerEffect(),
                           ),
-                          child: _buildShimmerEffect(),
                         ),
                       ),
                     ),

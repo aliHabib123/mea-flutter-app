@@ -1,8 +1,7 @@
 /// Constants for API endpoints and configuration
 class ApiConstants {
   // Base URL for API requestsgit add
-  // static const String baseUrl =
-  //     'https://cb7e-2001-8f8-193d-b53-f939-afe6-7f2-d424.ngrok-free.app';
+  // static const String baseUrl = 'https://5613-94-204-181-145.ngrok-free.app';
   static const String baseUrl = 'https://mea.thirteencube.com';
 
   // API Key

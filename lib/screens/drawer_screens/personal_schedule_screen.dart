@@ -2,13 +2,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:photo_view/photo_view_gallery.dart';
+import 'package:file_picker/file_picker.dart';
+import 'pdf_viewer_screen.dart';
 
 class PersonalScheduleScreen extends StatelessWidget {
   const PersonalScheduleScreen({super.key});
@@ -88,12 +87,12 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   bool _isUploading = false;
   String? _errorMessage;
   int _currentIndex = 0;
-  File? _selectedImage;
+  File? _selectedPdf;
   // int _selectedMonth = DateTime.now().month;
   // int _selectedYear = DateTime.now().year;
+  // Removed: final ImagePicker _imagePicker = ImagePicker();
 
   final PageController _pageController = PageController();
-  final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
@@ -150,23 +149,17 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
     }
   }
 
-  Future<void> _pickImage() async {
-    final XFile? image = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1200,
-      maxHeight: 1200,
-      imageQuality: 85,
-    );
-
-    if (image != null) {
+  Future<void> _pickPdf() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
+    if (result != null && result.files.single.path != null) {
       setState(() {
-        _selectedImage = File(image.path);
+        _selectedPdf = File(result.files.single.path!);
       });
     }
   }
 
   Future<void> _uploadSchedule() async {
-    if (_formKey.currentState!.validate() && _selectedImage != null) {
+    if (_formKey.currentState!.validate() && _selectedPdf != null) {
       setState(() {
         _isUploading = true;
       });
@@ -175,7 +168,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
         // Create form data
         final formData = FormData.fromMap({
           // 'title': _titleController.text,
-          'image': await MultipartFile.fromFile(_selectedImage!.path),
+          'image': await MultipartFile.fromFile(_selectedPdf!.path),
           // 'month': _selectedMonth,
           // 'year': _selectedYear,
           //'notes': _notesController.text,
@@ -195,7 +188,7 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           // _titleController.clear();
           // _notesController.clear();
           setState(() {
-            _selectedImage = null;
+            _selectedPdf = null;
             _isUploading = false;
           });
 
@@ -351,87 +344,27 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
           ),
         ),
 
-        // Schedule image slider (tappable for fullscreen)
-        GestureDetector(
-          onTap: () {
-            showDialog(
-              context: context,
-              builder: (_) => Dialog(
-                insetPadding: EdgeInsets.zero,
-                backgroundColor: Colors.black,
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: PhotoViewGallery.builder(
-                    scrollPhysics: const BouncingScrollPhysics(),
-                    builder: (BuildContext context, int index) {
-                      final schedule = _schedules[index];
-                      return PhotoViewGalleryPageOptions(
-                        imageProvider: NetworkImage(schedule.imageUrl),
-                        initialScale: PhotoViewComputedScale.contained,
-                        minScale: PhotoViewComputedScale.contained * 0.8,
-                        maxScale: PhotoViewComputedScale.covered * 2.0,
-                        heroAttributes: PhotoViewHeroAttributes(tag: schedule.id),
-                      );
-                    },
-                    itemCount: _schedules.length,
-                    pageController: PageController(initialPage: _currentIndex),
-                    backgroundDecoration: const BoxDecoration(color: Colors.black),
-                    loadingBuilder: (context, event) => Center(
-                      child: CircularProgressIndicator(
-                        value: event == null
-                            ? 0
-                            : event.cumulativeBytesLoaded /
-                                (event.expectedTotalBytes ?? 1),
-                        color: AppTheme.meaRed,
-                      ),
-                    ),
-                    onPageChanged: (index) {
-                      setState(() {
-                        _currentIndex = index;
-                      });
-                    },
+        // Schedule PDF filename display
+        Card(
+          margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          child: ListTile(
+            leading: Icon(Icons.picture_as_pdf, color: AppTheme.meaRed),
+            title: Text(
+              _schedules[_currentIndex].imageUrl.split('/').last,
+              style: GoogleFonts.poppins(fontSize: 16),
+            ),
+            subtitle: Text('Tap to view PDF'),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PdfViewerScreen(
+                    filePath: _schedules[_currentIndex].imageUrl,
+                    title: _schedules[_currentIndex].title ?? 'Schedule PDF',
+                    isNetwork: true,
                   ),
                 ),
-              ),
-            );
-          },
-          child: Container(
-            height: 300,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: PhotoViewGallery.builder(
-              scrollPhysics: const BouncingScrollPhysics(),
-              builder: (BuildContext context, int index) {
-                final schedule = _schedules[index];
-                return PhotoViewGalleryPageOptions(
-                  imageProvider: NetworkImage(schedule.imageUrl),
-                  initialScale: PhotoViewComputedScale.contained,
-                  minScale: PhotoViewComputedScale.contained * 0.8,
-                  maxScale: PhotoViewComputedScale.covered * 2.0,
-                  heroAttributes: PhotoViewHeroAttributes(tag: schedule.id),
-                );
-              },
-              itemCount: _schedules.length,
-              backgroundDecoration: const BoxDecoration(color: Colors.white),
-              pageController: _pageController,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
-              },
-              loadingBuilder: (context, event) => Center(
-                child: CircularProgressIndicator(
-                  value: event == null
-                      ? 0
-                      : event.cumulativeBytesLoaded /
-                          (event.expectedTotalBytes ?? 1),
-                  color: AppTheme.meaRed,
-                ),
-              ),
-            ),
+              );
+            },
           ),
         ),
         const SizedBox(height: 8),
@@ -474,26 +407,28 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                 Expanded(
                   flex: 2,
                   child: GestureDetector(
-                    onTap: _pickImage,
+                    onTap: _pickPdf,
                     child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200], // Light grey background
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(0),
-                      ),
-                      child: _selectedImage != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(0),
-                              child: Image.file(_selectedImage!, fit: BoxFit.cover),
-                            )
-                          : Center(
-                              child: Text(
-                                'Choose image',
-                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
-                              ),
-                            ),
-                    ),
+  height: 50,
+  decoration: BoxDecoration(
+    color: Colors.grey[200],
+    border: Border.all(color: Colors.grey),
+    borderRadius: BorderRadius.circular(0),
+  ),
+  child: _selectedPdf != null
+      ? Center(
+          child: Text(
+            _selectedPdf!.path.split('/').last,
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
+          ),
+        )
+      : Center(
+          child: Text(
+            'Choose PDF',
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
+          ),
+        ),
+),
                   ),
                 ),
                 const SizedBox(width: 16),
