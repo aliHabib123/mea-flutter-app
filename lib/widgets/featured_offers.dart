@@ -126,7 +126,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             16,
             24,
             16,
-            4,
+            10,
           ), // Reduced bottom padding even further
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -520,7 +520,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       },
                     ),
                     // Black overlay with 30% opacity
-                    Container(color: Colors.black.withAlpha(70)),
+                    Container(color: Colors.black.withAlpha(75)),
                   ],
                 ),
               ),
@@ -537,19 +537,14 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Color(
-                      int.parse(offer.badgeBgColor.replaceFirst('#', '0xFF')),
-                    ),
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white, width: 1.0),
                   ),
                   child: Text(
                     offer.badgeText,
                     style: GoogleFonts.poppins(
-                      color: Color(
-                        int.parse(
-                          offer.badgeTextColor.replaceFirst('#', '0xFF'),
-                        ),
-                      ),
+                      color: Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
@@ -560,9 +555,22 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             // Company logo on top right, half outside with shimmer effect
             if (offer.companyLogoUrl.isNotEmpty)
               Positioned(
-                top: -30, // Adjusted to move logo lower
+                top: -20, // Adjusted to move logo lower
                 right: 12,
-                child: SizedBox(
+                child: Container(
+                  // Add shadow around the logo
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.25),
+                        spreadRadius: 1,
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
                   width: 60, // Smaller width to match skeleton
                   height: 60, // Smaller height, keeping it square
                   child: ClipRRect(
@@ -677,7 +685,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize:
-                                      offer.subtitle!.isNotEmpty ? 24 : 28,
+                                      offer.subtitle!.isNotEmpty ? 20 : 24,
                                   fontWeight: FontWeight.bold,
                                   shadows: [
                                     Shadow(
