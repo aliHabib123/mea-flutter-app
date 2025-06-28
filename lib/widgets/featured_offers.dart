@@ -539,14 +539,14 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white, width: 1.0),
+                    border: Border.all(color: Colors.white, width: 2.0),
                   ),
                   child: Text(
                     offer.badgeText,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 10,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -621,8 +621,8 @@ class _FeaturedOffersState extends State<FeaturedOffers>
             Positioned(
               left: 16,
               right: 16,
-              bottom: 16,
-              top: 50, // Make it fill the height for vertical centering
+              bottom: 0,
+              top: 100, // Make it fill the height for vertical centering
               child: Stack(
                 children: [
                   // Text content vertically centered and left aligned

@@ -128,40 +128,41 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                 ),
 
                 // Badge on top left
-                if (widget.offer.badgeText.isNotEmpty)
-                  Positioned(
-                    top: 30,
-                    left: 30,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _hexToColor(widget.offer.badgeBgColor),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        widget.offer.badgeText,
-                        style: TextStyle(
-                          color: _hexToColor(widget.offer.badgeTextColor),
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
+                // if (widget.offer.badgeText.isNotEmpty)
+                //   Positioned(
+                //     top: 10,
+                //     left: 10,
+                //     child: Container(
+                //       padding: const EdgeInsets.symmetric(
+                //         horizontal: 8 ,
+                //         vertical: 8,
+                //       ),
+                //       decoration: BoxDecoration(
+                //         color: _hexToColor(widget.offer.badgeBgColor),
+                //         borderRadius: BorderRadius.circular(12),
+                //       ),
+                //       child: Text(
+                //         widget.offer.badgeText,
+                //         style: TextStyle(
+                //           color: _hexToColor(widget.offer.badgeTextColor),
+                //           fontSize: 12,
+                //           fontWeight: FontWeight.bold,
+                //         ),
+                //       ),
+                //     ),
+                //   ),
 
                 // Company logo on top right with shimmer loading effect
                 Positioned(
                   top: -20,
                   right: 30,
                   child: Container(
-                    width: 80,
-                    height: 80,
+                    width: 60,
+                    height: 60,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      shape: BoxShape.circle,
+                      shape: BoxShape.rectangle,
+                      borderRadius: BorderRadius.circular(0),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withAlpha(25),
@@ -253,7 +254,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 20),
 
                   // Company name and location
                   RichText(
@@ -277,7 +278,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   RichText(
                     text: TextSpan(
                       children: [
@@ -299,6 +300,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
                   if (widget.offer.companyPhone.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -326,8 +328,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                     ),
 
                   // Instagram field removed from here - will be added as an icon below
-
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 30),
 
                   // Offer description with read more functionality
                   Column(
@@ -369,9 +370,10 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                   ),
 
                   const SizedBox(height: 16),
-                  
+
                   // Instagram button - only show if available
-                  if (widget.offer.instagram != null && widget.offer.instagram!.isNotEmpty)
+                  if (widget.offer.instagram != null &&
+                      widget.offer.instagram!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: InkWell(
@@ -381,7 +383,9 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16.0),
                           decoration: BoxDecoration(
                             color: AppTheme.meaBlue,
-                            borderRadius: BorderRadius.circular(20), // Rounded pill-shaped button
+                            borderRadius: BorderRadius.circular(
+                              20,
+                            ), // Rounded pill-shaped button
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -407,7 +411,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                         ),
                       ),
                     ),
-                  
+
                   const Divider(thickness: 1),
                   const SizedBox(height: 16),
 
@@ -432,7 +436,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () => _openWhatsApp(widget.offer.companyPhone),
+                        onPressed:
+                            () => _openWhatsApp(widget.offer.companyPhone),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.meaRedSecondary,
                           foregroundColor: Colors.white,
@@ -544,7 +549,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
     }
     return Color(int.parse(hexColor, radix: 16));
   }
-  
+
   // Open Instagram profile
   void _openInstagram(String username) async {
     try {
@@ -556,26 +561,37 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
           return const Center(child: CircularProgressIndicator());
         },
       );
-      
+
       // Clean the username (remove @ if present)
-      final cleanUsername = username.startsWith('@') ? username.substring(1) : username;
-      
+      final cleanUsername =
+          username.startsWith('@') ? username.substring(1) : username;
+
       // First try to open in Instagram app
-      final Uri instagramUri = Uri.parse('instagram://user?username=$cleanUsername');
-      bool launched = await launchUrl(instagramUri, mode: LaunchMode.externalApplication);
-      
+      final Uri instagramUri = Uri.parse(
+        'instagram://user?username=$cleanUsername',
+      );
+      bool launched = await launchUrl(
+        instagramUri,
+        mode: LaunchMode.externalApplication,
+      );
+
       if (!launched) {
         // If Instagram app isn't installed, open in browser
-        final Uri webUri = Uri.parse('https://www.instagram.com/$cleanUsername/');
-        launched = await launchUrl(webUri, mode: LaunchMode.externalApplication);
-        
+        final Uri webUri = Uri.parse(
+          'https://www.instagram.com/$cleanUsername/',
+        );
+        launched = await launchUrl(
+          webUri,
+          mode: LaunchMode.externalApplication,
+        );
+
         if (!launched && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Could not open Instagram profile')),
           );
         }
       }
-      
+
       // Remove loading indicator
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -585,12 +601,12 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
-      
+
       debugPrint('Error opening Instagram: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error opening Instagram: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error opening Instagram: $e')));
       }
     }
   }
