@@ -354,16 +354,20 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
               style: GoogleFonts.poppins(fontSize: 16),
             ),
             subtitle: Text('Tap to view PDF'),
-            onTap: () {
-              Navigator.of(context).push(
+            onTap: () async {
+              final deleted = await Navigator.of(context).push<bool>(
                 MaterialPageRoute(
                   builder: (_) => PdfViewerScreen(
                     filePath: _schedules[_currentIndex].imageUrl,
                     title: _schedules[_currentIndex].title ?? 'Schedule PDF',
                     isNetwork: true,
+                    scheduleId: _schedules[_currentIndex].id,
                   ),
                 ),
               );
+              if (deleted == true) {
+                _fetchSchedules();
+              }
             },
           ),
         ),
