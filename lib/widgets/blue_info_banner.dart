@@ -130,35 +130,35 @@ class _BlueInfoBannerState extends State<BlueInfoBanner> {
                   color: Colors.white,
                 ),
               ),
-              if (widget.showButton)
-                Transform.translate(
-                  offset: const Offset(0, 0), // Move up to reduce space
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoyaltyPointsScreen(),
-                        ),
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      'START COLLECTING POINTS',
-                      style: GoogleFonts.poppins(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        decoration: TextDecoration.underline,
-                        decorationColor: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
+              // if (widget.showButton)
+              //   Transform.translate(
+              //     offset: const Offset(0, 0), // Move up to reduce space
+              //     child: TextButton(
+              //       onPressed: () {
+              //         Navigator.push(
+              //           context,
+              //           MaterialPageRoute(
+              //             builder: (context) => const LoyaltyPointsScreen(),
+              //           ),
+              //         );
+              //       },
+              //       style: TextButton.styleFrom(
+              //         padding: EdgeInsets.zero,
+              //         minimumSize: Size.zero,
+              //         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              //       ),
+              //       child: Text(
+              //         'START COLLECTING POINTS',
+              //         style: GoogleFonts.poppins(
+              //           fontSize: 9,
+              //           fontWeight: FontWeight.w600,
+              //           color: Colors.white,
+              //           decoration: TextDecoration.underline,
+              //           decorationColor: Colors.white,
+              //         ),
+              //       ),
+              //     ),
+              //   ),
             ],
           ),
         ),

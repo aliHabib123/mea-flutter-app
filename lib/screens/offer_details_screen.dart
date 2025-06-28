@@ -157,8 +157,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                   top: -20,
                   right: 30,
                   child: Container(
-                    width: 60,
-                    height: 60,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.rectangle,
@@ -179,8 +179,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                             baseColor: Colors.grey[300]!,
                             highlightColor: Colors.grey[100]!,
                             child: Container(
-                              width: 80,
-                              height: 80,
+                              width: 50,
+                              height: 50,
                               decoration: const BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
@@ -192,8 +192,8 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                         ClipOval(
                           child: Image.network(
                             widget.offer.companyLogoUrl,
-                            width: 80,
-                            height: 80,
+                            width: 50,
+                            height: 50,
                             fit: BoxFit.contain,
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) {
@@ -369,7 +369,7 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
                   // Instagram button - only show if available
                   if (widget.offer.instagram != null &&

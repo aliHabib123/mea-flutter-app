@@ -15,7 +15,7 @@ import 'package:mea_mobile/widgets/profile_picture_helper.dart';
 class MEATopNavigationBar extends StatefulWidget
     implements PreferredSizeWidget {
   @override
-  Size get preferredSize => const Size.fromHeight(80);
+  Size get preferredSize => const Size.fromHeight(70);
 
   final String title;
   final VoidCallback? onBackPressed;
@@ -254,7 +254,7 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
             children: [
               // Logo on the left
               if (widget.showLogo)
-                Image.asset(AppAssets.logo, width: 100, height: 100),
+                Image.asset(AppAssets.logo, width: 60, height: 60),
               const SizedBox(width: 8),
 
               // Welcome text and user name
