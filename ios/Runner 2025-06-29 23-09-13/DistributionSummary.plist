@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LCCA.ipa</key>
+	<array>
+		<dict>
+			<key>architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>buildNumber</key>
+			<string>33</string>
+			<key>certificate</key>
+			<dict>
+				<key>SHA1</key>
+				<string>EF32B5ECCF0DFC93D9F3C3ED26CFFACDABF43425</string>
+				<key>dateExpires</key>
+				<string>29/06/2026</string>
+				<key>type</key>
+				<string>Cloud Managed Apple Distribution</string>
+			</dict>
+			<key>embeddedBinaries</key>
+			<array>
+				<dict>
+					<key>architectures</key>
+					<array>
+						<string>arm64</string>
+					</array>
+					<key>buildNumber</key>
+					<string>1.0</string>
+					<key>certificate</key>
+					<dict>
+						<key>SHA1</key>
+						<string>EF32B5ECCF0DFC93D9F3C3ED26CFFACDABF43425</string>
+						<key>dateExpires</key>
+						<string>29/06/2026</string>
+						<key>type</key>
+						<string>Cloud Managed Apple Distribution</string>
+					</dict>
+					<key>name</key>
+					<string>App.framework</string>
+					<key>symbols</key>
+					<true/>
+					<key>team</key>
+					<dict>
+						<key>id</key>
+						<string>K5D59UZW3K</string>
+						<key>name</key>
+						<string>Sarah Jurdi</string>
+					</dict>
+					<key>versionNumber</key>
+					<string>1.0</string>
+				</dict>
+				<dict>
+					<key>architectures</key>
+					<array>
+						<string>arm64</string>
+					</array>
+					<key>buildNumber</key>
+					<string>1.0</string>
+					<key>certificate</key>
+					<dict>
+						<key>SHA1</key>
+						<string>EF32B5ECCF0DFC93D9F3C3ED26CFFACDABF43425</string>
+						<key>dateExpires</key>
+						<string>29/06/2026</string>
+						<key>type</key>
+						<string>Cloud Managed Apple Distribution</string>
+					</dict>
+					<key>name</key>
+					<string>Flutter.framework</string>
+					<key>symbols</key>
+					<true/>
+					<key>team</key>
+					<dict>
+						<key>id</key>
+						<string>K5D59UZW3K</string>
+						<key>name</key>
+						<string>Sarah Jurdi</string>
+					</dict>
+					<key>versionNumber</key>
+					<string>1.0</string>
+				</dict>
+			</array>
+			<key>entitlements</key>
+			<dict>
+				<key>application-identifier</key>
+				<string>K5D59UZW3K.com.mea.crewapp</string>
+				<key>aps-environment</key>
+				<string>production</string>
+				<key>beta-reports-active</key>
+				<true/>
+				<key>com.apple.developer.team-identifier</key>
+				<string>K5D59UZW3K</string>
+				<key>get-task-allow</key>
+				<false/>
+			</dict>
+			<key>name</key>
+			<string>Runner.app</string>
+			<key>profile</key>
+			<dict>
+				<key>UUID</key>
+				<string>0503159e-09b7-49d7-88b5-f61412bc6980</string>
+				<key>dateExpires</key>
+				<string>29/06/2026</string>
+				<key>name</key>
+				<string>iOS Team Store Provisioning Profile: com.mea.crewapp</string>
+			</dict>
+			<key>symbols</key>
+			<true/>
+			<key>team</key>
+			<dict>
+				<key>id</key>
+				<string>K5D59UZW3K</string>
+				<key>name</key>
+				<string>Sarah Jurdi</string>
+			</dict>
+			<key>versionNumber</key>
+			<string>1.2.1</string>
+		</dict>
+	</array>
+</dict>
+</plist>
