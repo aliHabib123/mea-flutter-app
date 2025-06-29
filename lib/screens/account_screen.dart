@@ -270,143 +270,148 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 24),
+    return PopScope(
+      canPop: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              const SizedBox(height: 24),
 
-            // Profile picture and user info in a row
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Profile picture (left column)
-                _buildProfilePicture(),
+              // Profile picture and user info in a row
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Profile picture (left column)
+                  _buildProfilePicture(),
 
-                const SizedBox(width: 16),
+                  const SizedBox(width: 16),
 
-                // User info (middle column)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // User name
-                      Text(
-                        widget.user?.name ?? 'User',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                  // User info (middle column)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // User name
+                        Text(
+                          widget.user?.name ?? 'User',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
 
-                      const SizedBox(height: 4),
+                        const SizedBox(height: 4),
 
-                      // User email
-                      Text(
-                        widget.user?.email ?? 'No email',
-                        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                        // User email
+                        Text(
+                          widget.user?.email ?? 'No email',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                // QR Code (right column)
-                _buildQRCodeIcon(),
-              ],
-            ),
+                  // QR Code (right column)
+                  _buildQRCodeIcon(),
+                ],
+              ),
 
-            const SizedBox(height: 32),
+              const SizedBox(height: 32),
 
-            // Account options
-            _buildAccountOption(
-              icon: Icons.person,
-              title: 'Edit Profile',
-              onTap: () {
-                // Navigate to edit profile screen
-                Navigator.pushNamed(context, '/edit-profile');
-              },
-            ),
-
-            _buildAccountOption(
-              icon: Icons.calendar_today,
-              title: 'My Reservations',
-              onTap: () {
-                // Navigate to my reservations screen
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MyReservationsScreen(),
-                  ),
-                );
-              },
-            ),
-
-            // Only show My Sales Box and My Mutuals for specific user types
-            if (_isValidUserTypeForFeatures())
+              // Account options
               _buildAccountOption(
-                icon: Icons.shopping_bag,
-                title: 'My Sales Box',
+                icon: Icons.person,
+                title: 'Edit Profile',
                 onTap: () {
-                  // Navigate to my sales box screen using the ShellScreen route
-                  Navigator.of(context).pushReplacementNamed('/my-sales-box');
+                  // Navigate to edit profile screen
+                  Navigator.pushNamed(context, '/edit-profile');
                 },
               ),
 
-            if (_isValidUserTypeForFeatures())
               _buildAccountOption(
-                icon: Icons.people,
-                title: 'My Mutuals',
+                icon: Icons.calendar_today,
+                title: 'My Reservations',
                 onTap: () {
-                  // Navigate to my mutuals screen
+                  // Navigate to my reservations screen
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const MyMutualsScreen(),
+                      builder: (context) => const MyReservationsScreen(),
                     ),
                   );
                 },
               ),
 
-            _buildAccountOption(
-              icon: Icons.logout,
-              title: 'Logout',
-              onTap: widget.onLogout,
-              isDestructive: true,
-            ),
+              // Only show My Sales Box and My Mutuals for specific user types
+              if (_isValidUserTypeForFeatures())
+                _buildAccountOption(
+                  icon: Icons.shopping_bag,
+                  title: 'My Sales Box',
+                  onTap: () {
+                    // Navigate to my sales box screen using the ShellScreen route
+                    Navigator.of(context).pushReplacementNamed('/my-sales-box');
+                  },
+                ),
 
-            const SizedBox(height: 50),
+              if (_isValidUserTypeForFeatures())
+                _buildAccountOption(
+                  icon: Icons.people,
+                  title: 'My Mutuals',
+                  onTap: () {
+                    // Navigate to my mutuals screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MyMutualsScreen(),
+                      ),
+                    );
+                  },
+                ),
 
-            // Delete Account text link
-            Center(
-              child: GestureDetector(
-                onTap: _showDeleteAccountConfirmation,
-                child: Text(
-                  'Delete Account',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    // decoration: TextDecoration.underline,
+              _buildAccountOption(
+                icon: Icons.logout,
+                title: 'Logout',
+                onTap: widget.onLogout,
+                isDestructive: true,
+              ),
+
+              const SizedBox(height: 50),
+
+              // Delete Account text link
+              Center(
+                child: GestureDetector(
+                  onTap: _showDeleteAccountConfirmation,
+                  child: Text(
+                    'Delete Account',
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      // decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            // Add adaptive padding to ensure the delete button is visible above the navigation bar on all device sizes
-            SizedBox(
-              height:
-                  MediaQuery.of(context).viewInsets.bottom > 0
-                      ? 16
-                      : MediaQuery.of(context).padding.bottom + 80,
-            ),
-          ],
+              // Add adaptive padding to ensure the delete button is visible above the navigation bar on all device sizes
+              SizedBox(
+                height:
+                    MediaQuery.of(context).viewInsets.bottom > 0
+                        ? 16
+                        : MediaQuery.of(context).padding.bottom + 80,
+              ),
+            ],
+          ),
         ),
       ),
     );
