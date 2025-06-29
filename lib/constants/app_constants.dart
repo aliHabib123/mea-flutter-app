@@ -23,11 +23,11 @@ const List<Map<String, String>> pilotTitleOptions = [
 ];
 
 const List<Map<String, String>> userPositionOptions = [
-  {'display': 'Y/C', 'value': 'y/c'},
-  {'display': 'J/C', 'value': 'j/c'},
-  {'display': 'EG', 'value': 'eg'},
-  {'display': 'CCS', 'value': 'ccs'},
-  {'display': 'ILM', 'value': 'ilm'},
+  {'display': 'Y/C', 'value': 'y/c', 'id': '1'},
+  {'display': 'J/C', 'value': 'j/c', 'id': '2'},
+  {'display': 'EG', 'value': 'eg', 'id': '3'},
+  {'display': 'CCS', 'value': 'ccs', 'id': '4'},
+  {'display': 'ILM', 'value': 'ilm', 'id': '5'},
 ];
 
 /// MEA Request Form URL

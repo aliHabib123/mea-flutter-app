@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+// import '../../constants/app_constants.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
 import 'package:another_flushbar/flushbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:shimmer/shimmer.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -83,6 +85,8 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
   File? _imageFile;
   bool _isLoading = false;
 
+  String? _selectedPositionId;
+
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
@@ -119,6 +123,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
               : '';
 
       final fields = {
+        'user_position_id': _selectedPositionId,
         'flight_date': dateStr,
         'flight_time': timeStr,
         'flight_number': _flightNumberController.text.trim(),
@@ -178,6 +183,40 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Position Dropdown
+                Text(
+                  'Position *',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  value: _selectedPositionId,
+                  items:
+                      userPositionOptions.map((option) {
+                        return DropdownMenuItem<String>(
+                          value: option['id'],
+                          child: Text(option['display'] ?? ''),
+                        );
+                      }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedPositionId = value;
+                    });
+                  },
+                  validator:
+                      (value) =>
+                          value == null || value.isEmpty ? 'Required' : null,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 12,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 // Flight Date
                 Text(
                   'Flight Date *',
@@ -349,6 +388,7 @@ class MutualItem {
   final String name;
   final String staffNo;
   final String title;
+  final String? positionId; // The id (as string) of the position
   final String date;
   final String time;
   final String flightNo;
@@ -360,6 +400,7 @@ class MutualItem {
     required this.name,
     required this.staffNo,
     required this.title,
+    required this.positionId,
     required this.date,
     required this.time,
     required this.flightNo,
@@ -380,7 +421,6 @@ class _MutualContentState extends State<MutualContent> {
   Future<List<MutualItem>> _fetchMutuals() async {
     final authService = AuthService();
     final user = await authService.getCurrentUser();
-    final userType = user?.userTypeString ?? 'cabin-crew';
     final userPosition = user?.userPosition ?? '';
     debugPrint('User position: $userPosition');
     List<String> userPositionsToSend;
@@ -408,6 +448,7 @@ class _MutualContentState extends State<MutualContent> {
             name: item['user_name'] ?? '',
             staffNo: item['staff_no'] ?? '',
             title: item['user_type'] ?? '',
+            positionId: item['user_position_id']?.toString(),
             date:
                 item['flight_date'] != null
                     ? item['flight_date'].toString().split('T').first
@@ -515,6 +556,15 @@ class _MutualContentState extends State<MutualContent> {
     }
   }
 
+  String _getPositionDisplay(String? positionId) {
+    if (positionId == null) return '';
+    final position = userPositionOptions.firstWhere(
+      (element) => element['id'] == positionId,
+      orElse: () => {'display': '', 'value': '', 'id': ''},
+    );
+    return position['display'] ?? '';
+  }
+
   Widget _buildMutualCard(int index, MutualItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
@@ -555,6 +605,10 @@ class _MutualContentState extends State<MutualContent> {
 
                 // Title row
                 _buildInfoRow('TITLE', _mapUserType(item.title)),
+                const SizedBox(height: 8),
+
+                // Position row
+                _buildInfoRow('POSITION', _getPositionDisplay(item.positionId)),
                 const SizedBox(height: 8),
 
                 // Date row
