@@ -74,6 +74,17 @@ class PersonalScheduleContent extends StatefulWidget {
 }
 
 class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
+  String _getDisplayNameFromFilename(String fileName) {
+    // Remove extension
+    String nameWithoutExt = fileName.replaceAll(RegExp(r'\.pdf', caseSensitive: false), '');
+    // Find last underscore
+    int lastUnderscore = nameWithoutExt.lastIndexOf('_');
+    if (lastUnderscore > 0) {
+      return nameWithoutExt.substring(0, lastUnderscore);
+    }
+    return nameWithoutExt;
+  }
+
   final ApiService _apiService = ApiService();
   final _formKey = GlobalKey<FormState>();
 
@@ -353,12 +364,13 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
         ),
 
         // Schedule PDF filename display
+
         Card(
           margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           child: ListTile(
             leading: Icon(Icons.picture_as_pdf, color: AppTheme.meaRed),
             title: Text(
-              _schedules[_currentIndex].imageUrl.split('/').last,
+              _getDisplayNameFromFilename(_schedules[_currentIndex].imageUrl.split('/').last),
               style: GoogleFonts.poppins(fontSize: 16),
             ),
             subtitle: Text('Tap to view PDF'),
