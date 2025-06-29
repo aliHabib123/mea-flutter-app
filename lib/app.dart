@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mea_mobile/config/app_config.dart';
 import 'package:mea_mobile/screens/auth_check_screen.dart';
@@ -11,19 +12,29 @@ import 'package:mea_mobile/screens/edit_profile_screen.dart';
 import 'package:mea_mobile/screens/vendor/vendor_auth_check_screen.dart';
 import 'package:mea_mobile/screens/vendor/vendor_home_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/screens/drawer_screens/personal_schedule_screen.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  final GlobalKey<NavigatorState>? navigatorKey;
+  final File? initialSharedPdf;
+  
+  const App({super.key, this.navigatorKey, this.initialSharedPdf});
 
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)),
       child: MaterialApp(
+      navigatorKey: navigatorKey,
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
-      initialRoute: '/auth-check',
+      // If there's a shared PDF, use home instead of initialRoute to avoid navigation issues
+      home: initialSharedPdf != null
+          ? PersonalScheduleScreen(sharedPdf: initialSharedPdf)
+          : null,
+      // Only use initialRoute if no shared PDF is provided
+      initialRoute: initialSharedPdf == null ? '/auth-check' : null,
       routes: {
         // Add vendor routes
         '/vendor-auth-check': (context) => const VendorAuthCheckScreen(),

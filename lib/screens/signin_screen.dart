@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/utils/app_icons.dart';
-import 'package:flutter/gestures.dart';
-// import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/force_profile_update_panel.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/auth/password_reset_service.dart';
@@ -1162,51 +1159,51 @@ class _SignInScreenState extends State<SignInScreen>
                 ),
 
                 // Don't have an account - positioned at bottom
-                Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: 15.0,
-                    // left: 24.0,
-                    // right: 24.0,
-                  ),
-                  child: RichText(
-                    text: TextSpan(
-                      text: "Don't have an account? ",
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: 'Sign Up',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.meaRed,
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  // Dismiss keyboard when sign up is tapped
-                                  _dismissKeyboard();
+                // Padding(
+                //   padding: const EdgeInsets.only(
+                //     bottom: 15.0,
+                //     // left: 24.0,
+                //     // right: 24.0,
+                //   ),
+                //   child: RichText(
+                //     text: TextSpan(
+                //       text: "Don't have an account? ",
+                //       style: GoogleFonts.poppins(
+                //         fontSize: 14,
+                //         color: Colors.white,
+                //       ),
+                //       children: [
+                //         TextSpan(
+                //           text: 'Sign Up',
+                //           style: GoogleFonts.poppins(
+                //             fontSize: 14,
+                //             fontWeight: FontWeight.bold,
+                //             color: AppTheme.meaRed,
+                //             decoration: TextDecoration.underline,
+                //           ),
+                //           recognizer:
+                //               TapGestureRecognizer()
+                //                 ..onTap = () {
+                //                   // Dismiss keyboard when sign up is tapped
+                //                   _dismissKeyboard();
 
-                                  // Navigate to sign up screen
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              const OthersSignUpScreen(),
-                                      // builder:
-                                      //     (context) => const SignUpTypeScreen(),
-                                    ),
-                                  );
-                                },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                //                   // Navigate to sign up screen
+                //                   Navigator.push(
+                //                     context,
+                //                     MaterialPageRoute(
+                //                       builder:
+                //                           (context) =>
+                //                               const OthersSignUpScreen(),
+                //                       // builder:
+                //                       //     (context) => const SignUpTypeScreen(),
+                //                     ),
+                //                   );
+                //                 },
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           ),

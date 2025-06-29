@@ -44,7 +44,7 @@ class _OffersScreenState extends State<OffersScreen> {
         final currentScroll = position.pixels;
         final screenHeight = MediaQuery.of(context).size.height;
         debugPrint(
-          '📏 Scroll: current=$currentScroll, max=$maxScroll, viewport=${screenHeight}',
+          '📏 Scroll: current=$currentScroll, max=$maxScroll, viewport=$screenHeight',
         );
 
         // Check if we're near the bottom
@@ -475,7 +475,7 @@ class _OffersScreenState extends State<OffersScreen> {
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.25),
+                        color: Colors.black.withAlpha(63),
                         spreadRadius: 1,
                         blurRadius: 4,
                         offset: const Offset(0, 1),

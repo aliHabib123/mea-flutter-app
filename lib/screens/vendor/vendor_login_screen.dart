@@ -62,9 +62,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
       // Navigate to vendor home screen and clear navigation stack
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => const VendorHomeScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const VendorHomeScreen()),
           (route) => false, // Clear all previous routes
         );
       }
@@ -108,10 +106,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.meaBlue,
-              Colors.white,
-            ],
+            colors: [AppTheme.meaBlue, Colors.white],
             stops: const [0.0, 0.3],
           ),
         ),
@@ -124,14 +119,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                 children: [
                   // Logo
                   Center(
-                    child: Image.asset(
-                      AppAssets.logo,
-                      width: 120,
-                      height: 120,
-                    ),
+                    child: Image.asset(AppAssets.logo, width: 120, height: 120),
                   ),
                   const SizedBox(height: 24),
-                  
+
                   // Title
                   Text(
                     'Business Portal',
@@ -143,18 +134,18 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
-                  
+
                   // Subtitle
                   Text(
                     'Login to access your business account',
                     style: GoogleFonts.poppins(
                       fontSize: 16,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withAlpha(220),
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // Login Form
                   Card(
                     elevation: 4,
@@ -189,7 +180,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            
+
                             // Email field
                             TextFormField(
                               controller: _emailController,
@@ -204,9 +195,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: _emailHasError
-                                        ? Colors.red
-                                        : Colors.grey.shade400,
+                                    color:
+                                        _emailHasError
+                                            ? Colors.red
+                                            : Colors.grey.shade400,
                                   ),
                                 ),
                               ),
@@ -221,7 +213,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                               },
                             ),
                             const SizedBox(height: 16),
-                            
+
                             // Password field
                             TextFormField(
                               controller: _passwordController,
@@ -248,9 +240,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: _passwordHasError
-                                        ? Colors.red
-                                        : Colors.grey.shade400,
+                                    color:
+                                        _passwordHasError
+                                            ? Colors.red
+                                            : Colors.grey.shade400,
                                   ),
                                 ),
                               ),
@@ -262,14 +255,16 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                               },
                             ),
                             const SizedBox(height: 24),
-                            
+
                             // Login button
                             ElevatedButton(
                               onPressed: _login,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.meaRed,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),

@@ -542,13 +542,13 @@ class _OfferDetailsScreenState extends State<OfferDetailsScreen> {
   }
 
   // Helper function to convert hex color string to Color
-  Color _hexToColor(String hexColor) {
-    hexColor = hexColor.replaceAll('#', '');
-    if (hexColor.length == 6) {
-      hexColor = 'FF$hexColor';
-    }
-    return Color(int.parse(hexColor, radix: 16));
-  }
+  // Color _hexToColor(String hexColor) {
+  //   hexColor = hexColor.replaceAll('#', '');
+  //   if (hexColor.length == 6) {
+  //     hexColor = 'FF$hexColor';
+  //   }
+  //   return Color(int.parse(hexColor, radix: 16));
+  // }
 
   // Open Instagram profile
   void _openInstagram(String username) async {

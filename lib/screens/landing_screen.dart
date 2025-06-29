@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/signin_screen.dart';
-import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
+// import 'package:mea_mobile/screens/signup/others_signup_screen.dart';
 // import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/syndicate_registration_screen.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -172,13 +172,10 @@ class LandingScreen extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () {
                       // Navigate to vendor auth check screen
-                      Navigator.pushNamed(
-                        context,
-                        '/vendor-auth-check',
-                      );
+                      Navigator.pushNamed(context, '/vendor-auth-check');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.meaBlue.withOpacity(0.8),
+                      backgroundColor: AppTheme.meaBlue.withAlpha(200),
                       foregroundColor: Colors.white,
                       minimumSize: const Size(0, 50),
                       padding: const EdgeInsets.symmetric(

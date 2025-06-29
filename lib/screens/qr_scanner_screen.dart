@@ -18,11 +18,11 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _isTorchOn = false;
   bool _isProcessing = false;
   String? _scanResult;
-  
+
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   QRViewController? controller;
   final VendorService _vendorService = VendorService();
-  
+
   // In order to get hot reload to work we need to pause the camera if the platform
   // is android, or resume the camera if the platform is iOS.
   @override
@@ -34,19 +34,19 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       controller?.resumeCamera();
     }
   }
-  
+
   @override
   void dispose() {
     controller?.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Scan QR Code"),
-        backgroundColor: AppTheme.meaGrey.withOpacity(0.3),
+        backgroundColor: AppTheme.meaGrey.withAlpha(75),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -58,7 +58,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(
+              vertical: 16.0,
+              horizontal: 16.0,
+            ),
             decoration: BoxDecoration(
               color: AppTheme.meaBlue,
               borderRadius: const BorderRadius.only(
@@ -88,7 +91,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
               ],
             ),
           ),
-          
+
           // QR Scanner
           Expanded(
             child: Stack(
@@ -106,13 +109,16 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                     cutOutSize: 250,
                   ),
                 ),
-                
+
                 // Scanning Indicator
                 if (_isScanning && !_hasScanned)
                   Positioned(
                     bottom: 20,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.6),
                         borderRadius: BorderRadius.circular(20),
@@ -125,7 +131,9 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.meaRed),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppTheme.meaRed,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -137,7 +145,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                       ),
                     ),
                   ),
-                
+
                 // Controls
                 Positioned(
                   top: 20,
@@ -147,7 +155,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                       // Torch toggle
                       FloatingActionButton.small(
                         onPressed: _toggleTorch,
-                        backgroundColor: _isTorchOn ? AppTheme.meaRed : Colors.white,
+                        backgroundColor:
+                            _isTorchOn ? AppTheme.meaRed : Colors.white,
                         child: Icon(
                           _isTorchOn ? Icons.flash_on : Icons.flash_off,
                           color: _isTorchOn ? Colors.white : Colors.black54,
@@ -170,7 +179,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
               ],
             ),
           ),
-          
+
           // Processing Indicator
           if (_hasScanned && _isProcessing)
             Container(
@@ -186,17 +195,14 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 24, 
-                    height: 24, 
+                    width: 24,
+                    height: 24,
                     child: CircularProgressIndicator(strokeWidth: 2.0),
                   ),
                   SizedBox(width: 16),
                   Text(
                     "Processing scan...",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ],
               ),
@@ -205,19 +211,19 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       ),
     );
   }
-  
+
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
     controller.scannedDataStream.listen((scanData) {
       if (_hasScanned || scanData.code == null) return;
-      
+
       setState(() {
         _isScanning = false;
         _hasScanned = true;
         _isProcessing = true;
         _scanResult = scanData.code;
       });
-      
+
       try {
         final Map<String, dynamic> data = jsonDecode(_scanResult!);
         if (data.containsKey('userId')) {
@@ -240,7 +246,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       }
     });
   }
-  
+
   void _showErrorMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -250,18 +256,18 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       ),
     );
   }
-  
+
   // Success messages are now handled on the vendor home screen
-  
+
   Future<void> _logVendorScan(int userId) async {
     try {
       // Call API and store the response
-      final response = await _vendorService.logVendorScan(userId); 
+      final response = await _vendorService.logVendorScan(userId);
       setState(() => _isProcessing = false);
-      
+
       // Debug log the response
       debugPrint('Vendor scan logged successfully: $response');
-      
+
       // Navigate back to vendor home screen with full API response
       if (mounted) {
         // Pop back to vendor home screen with complete data
@@ -271,13 +277,12 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           'message': response['message'] ?? 'User verified successfully',
         });
       }
-      
     } catch (e) {
       setState(() => _isProcessing = false);
       _showErrorMessage("Error logging scan: ${e.toString()}");
     }
   }
-  
+
   void _toggleTorch() async {
     await controller?.toggleFlash();
     final flashStatus = await controller?.getFlashStatus() ?? false;
@@ -285,7 +290,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       _isTorchOn = flashStatus;
     });
   }
-  
+
   void _resetScan() {
     setState(() {
       _hasScanned = false;

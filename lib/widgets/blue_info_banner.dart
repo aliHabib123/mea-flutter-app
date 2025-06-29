@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mea_mobile/screens/loyalty_points_screen.dart';
 
 enum BannerType { loyalty, social }
 

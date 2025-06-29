@@ -10,12 +10,13 @@ import 'package:file_picker/file_picker.dart';
 import 'pdf_viewer_screen.dart';
 
 class PersonalScheduleScreen extends StatelessWidget {
-  const PersonalScheduleScreen({super.key});
+  final File? sharedPdf;
+  const PersonalScheduleScreen({Key? key, this.sharedPdf}) : super(key: key);
 
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements
-  static Widget getContent() {
-    return const PersonalScheduleContent();
+  static Widget getContent({File? sharedPdf}) {
+    return PersonalScheduleContent(sharedPdf: sharedPdf);
   }
 
   @override
@@ -24,7 +25,7 @@ class PersonalScheduleScreen extends StatelessWidget {
       title: 'PERSONAL SCHEDULE',
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
-      child: getContent(),
+      child: getContent(sharedPdf: sharedPdf),
       // Optionally, you can pass user and onSearch if needed
     );
   }
@@ -66,11 +67,11 @@ class PersonalSchedule {
 }
 
 class PersonalScheduleContent extends StatefulWidget {
-  const PersonalScheduleContent({super.key});
+  final File? sharedPdf;
+  const PersonalScheduleContent({Key? key, this.sharedPdf}) : super(key: key);
 
   @override
-  State<PersonalScheduleContent> createState() =>
-      _PersonalScheduleContentState();
+  State<PersonalScheduleContent> createState() => _PersonalScheduleContentState();
 }
 
 class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
@@ -108,6 +109,10 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   @override
   void initState() {
     super.initState();
+    // If a PDF was shared to the app, pre-select it for upload
+    if (widget.sharedPdf != null) {
+      _selectedPdf = widget.sharedPdf;
+    }
     _fetchSchedules();
   }
 
