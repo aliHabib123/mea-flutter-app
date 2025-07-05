@@ -24,7 +24,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final AuthService _authService = AuthService();
 
   // Form controllers
-  // Staff number field removed
+  final _staffNumberController = TextEditingController();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
@@ -74,7 +74,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   void dispose() {
-    // Staff number field removed
+    _staffNumberController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _mobileController.dispose();
@@ -103,7 +103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _user = response;
 
         // Populate form fields with user data
-        // Staff number field removed
+        _staffNumberController.text = _user?.staffNumber ?? '';
         _nameController.text = _user?.name ?? '';
         _emailController.text = _user?.email ?? '';
         _mobileController.text = _user?.mobile ?? '';
@@ -761,13 +761,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Personal Information Section
                         _buildSectionHeader('Personal Information'),
 
-                        // Full Name field
-                        _buildTextField(
-                          controller: _nameController,
-                          label: 'Full Name',
-                          isRequired: true,
-                          errorKey: 'name',
-                        ),
+                        // Staff Number (only for non-regular users) & Full Name field
+                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _staffNumberController,
+                                  label: 'Staff Number',
+                                  isRequired: false,
+                                  errorKey: 'staffNumber',
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _nameController,
+                                  label: 'Full Name',
+                                  isRequired: true,
+                                  errorKey: 'name',
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          // Regular users only see Full Name field
+                          _buildTextField(
+                            controller: _nameController,
+                            label: 'Full Name',
+                            isRequired: true,
+                            errorKey: 'name',
+                          ),
 
                         // Email & Mobile Number in one row
                         Row(
@@ -1246,7 +1270,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
                                                 staffNumber:
-                                                    null, // Staff number field removed
+                                                    _user?.userTypeString != 'regular' && _user?.userType?.name != 'regular' ? 
+                                                    _staffNumberController.text.isEmpty ? null : _staffNumberController.text : 
+                                                    null,
                                                 address:
                                                     _addressController.text,
                                                 gender: _selectedGender,

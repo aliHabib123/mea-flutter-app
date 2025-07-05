@@ -198,9 +198,12 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
 
     // Validate all fields and set error states
     final isSpecialTitle = _isSpecialTitle;
+    // Check if user is a non-regular type
+    final isNonRegularUser = _selectedUserType != 'regular';
+    
     final fieldChecks = {
       'name': _nameController.text.trim().isNotEmpty,
-      'staffNumber': _staffNumberController.text.trim().isNotEmpty,
+      'staffNumber': !isNonRegularUser || _staffNumberController.text.trim().isNotEmpty, // Optional for non-regular users, not checked for regular users
       'email': _emailController.text.trim().isNotEmpty,
       'mobile': _mobileController.text.trim().isNotEmpty,
       'address': _addressController.text.trim().isNotEmpty,
@@ -380,27 +383,37 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildTextField(
-                              _nameController,
-                              'Full Name',
-                              true,
-                              fieldKey: 'name',
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildTextField(
-                              _staffNumberController,
-                              'Staff Number',
-                              true,
-                              fieldKey: 'staffNumber',
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Only show staff number field for non-regular user types
+      if (_selectedUserType != 'regular')
+        Row(
+          children: [
+            Expanded(
+              child: _buildTextField(
+                _nameController,
+                'Full Name',
+                true,
+                fieldKey: 'name',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildTextField(
+                _staffNumberController,
+                'Staff Number',
+                false, // Make it optional
+                fieldKey: 'staffNumber',
+              ),
+            ),
+          ],
+        )
+      else
+        // Regular users only see the full name field
+        _buildTextField(
+          _nameController,
+          'Full Name',
+          true,
+          fieldKey: 'name',
+        ),
                       Row(
                         children: [
                           Expanded(
