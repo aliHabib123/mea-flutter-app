@@ -50,6 +50,18 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
     _lastLifecycleState = state;
   }
 
+  /// Clear user data from SharedPreferences
+  /// This ensures we don't have stale or invalid data when a token refresh fails
+  Future<void> _clearUserData() async {
+    try {
+      // Use the AuthService's internal methods to clear user data
+      await _authService.logout();
+      developer.log('User data cleared successfully');
+    } catch (e) {
+      developer.log('Error clearing user data: $e');
+    }
+  }
+
   /// Navigate to landing screen
   void _navigateToLandingScreen() {
     // Use a post-frame callback to avoid navigation during build
@@ -76,6 +88,13 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   Future<void> _runStartupLogic() async {
     developer.log('Running startup logic');
     
+    // Skip authentication check if user is already logged out
+    // This means they're either on an auth screen or have explicitly logged out
+    if (await _isUserLoggedOut()) {
+      developer.log('User is already logged out, skipping auth check on startup');
+      return;
+    }
+    
     try {
       // Check if token is valid
       final isTokenValid = await _authService.isTokenValid();
@@ -86,8 +105,9 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
         final refreshResult = await _authService.refreshToken();
         
         if (refreshResult == null) {
-          // Token refresh failed, redirect to landing screen
-          developer.log('Token refresh failed on startup, redirecting to landing');
+          // Token refresh failed, clear user data and redirect to landing screen
+          developer.log('Token refresh failed on startup, clearing user data and redirecting to landing');
+          await _clearUserData();
           _navigateToLandingScreen();
           return;
         }
@@ -106,9 +126,28 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
     }
   }
   
+  /// Check if the user is already logged out
+  /// This is more reliable than checking routes, as it directly checks
+  /// the authentication state
+  Future<bool> _isUserLoggedOut() async {
+    // Check if the user is already logged in
+    // If they're not logged in, we don't need to redirect them
+    final bool isLoggedIn = await _authService.isLoggedIn();
+    
+    developer.log('User logged in status: $isLoggedIn');
+    return !isLoggedIn;
+  }
+
   /// Logic to run when app resumes from background
   Future<void> _runResumeLogic() async {
     developer.log('Running resume logic');
+    
+    // Skip authentication check if user is already logged out
+    // This means they're either on an auth screen or have explicitly logged out
+    if (await _isUserLoggedOut()) {
+      developer.log('User is already logged out, skipping auth check on resume');
+      return;
+    }
     
     try {
       // Check if token is valid
@@ -120,8 +159,9 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
         final refreshResult = await _authService.refreshToken();
         
         if (refreshResult == null) {
-          // Token refresh failed, redirect to landing screen
-          developer.log('Token refresh failed on resume, redirecting to landing');
+          // Token refresh failed, clear user data and redirect to landing screen
+          developer.log('Token refresh failed on resume, clearing user data and redirecting to landing');
+          await _clearUserData();
           _navigateToLandingScreen();
           return;
         }
