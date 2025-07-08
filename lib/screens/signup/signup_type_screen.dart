@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/utils/app_assets.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
-import 'package:mea_mobile/screens/signup/pilot_signup_screen.dart';
+// import 'package:mea_mobile/screens/signup/pilot_signup_screen.dart';
 // Commented out organization imports
 // import 'package:mea_mobile/screens/signup/organization1_signup_screen.dart';
 // import 'package:mea_mobile/screens/signup/organization2_signup_screen.dart';
@@ -181,11 +181,11 @@ class SignUpTypeScreen extends StatelessWidget {
                             'PILOT',
                             AppAssets.pilotIcon,
                             () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => const PilotSignUpScreen(),
+                              // Show coming soon message
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Pilot signup coming soon!'),
+                                  duration: Duration(seconds: 2),
                                 ),
                               );
                             },

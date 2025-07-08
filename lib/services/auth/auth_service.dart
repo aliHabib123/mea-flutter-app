@@ -363,6 +363,12 @@ class AuthService {
           response['can_access'] is List) {
         mergedData['can_access'] = response['can_access'];
       }
+      
+      // Add loyalty_points to the merged data if it exists in the response
+      if (response.containsKey('loyalty_points')) {
+        mergedData['loyalty_points'] = response['loyalty_points'];
+        debugPrint('Loyalty points loaded: ${response['loyalty_points']}');
+      }
 
       // Parse the user data with the user_type object and can_access array
       final user = UserModel.fromJson(mergedData);

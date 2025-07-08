@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/models/user_model.dart';
-import 'package:mea_mobile/screens/qr_scanner_screen.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/notification_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
@@ -131,41 +130,13 @@ class _MEATopNavigationBarState extends State<MEATopNavigationBar> {
     }
   }
 
-  // Check if the current user is a vendor (dummy implementation for now)
-  bool _isVendor() {
-    return true;
-    // TODO: Replace with actual implementation that checks user role/permissions
-    // For now, we'll return true if the user ID contains 'vendor' or user type contains 'vendor'
-    if (widget.user == null) {
-      return false;
-    }
-
-    // Check user ID
-    String idStr = widget.user!.id.toString();
-    if (idStr.toLowerCase().contains('vendor')) {
-      return true;
-    }
-
-    // Check user type
-    String userType = '';
-
-    if (widget.user!.userType != null &&
-        widget.user!.userType!.name.isNotEmpty) {
-      userType = widget.user!.userType!.name.toLowerCase();
-    } else if (widget.user!.userTypeString.isNotEmpty) {
-      userType = widget.user!.userTypeString.toLowerCase();
-    }
-
-    return userType.contains('vendor');
-  }
-
   // Navigate to QR code scanner screen
-  void _navigateToQRScanner() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const QRScannerScreen()),
-    );
-  }
+  // void _navigateToQRScanner() {
+  //   Navigator.push(
+  //     context,
+  //     MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+  //   );
+  // }
 
   Widget _buildProfilePicture() {
     const String heroTag = 'profile_picture_hero';

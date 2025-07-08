@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:io' show Platform;
 import 'dart:async';
 import 'package:mea_mobile/app.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart'; // Use static methods only, do not instantiate

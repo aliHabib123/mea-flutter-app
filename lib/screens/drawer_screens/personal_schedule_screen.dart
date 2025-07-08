@@ -11,7 +11,7 @@ import 'pdf_viewer_screen.dart';
 
 class PersonalScheduleScreen extends StatelessWidget {
   final File? sharedPdf;
-  const PersonalScheduleScreen({Key? key, this.sharedPdf}) : super(key: key);
+  const PersonalScheduleScreen({super.key, this.sharedPdf});
 
   // Static method to get just the content without the wrapper
   // This is used by the ShellScreen to avoid duplicate navigation elements

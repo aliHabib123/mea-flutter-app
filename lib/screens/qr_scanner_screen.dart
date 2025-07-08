@@ -84,7 +84,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   "Scan the user's QR code to verify their identity",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withAlpha(200),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -120,7 +120,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
+                        color: Colors.black.withAlpha(150),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(

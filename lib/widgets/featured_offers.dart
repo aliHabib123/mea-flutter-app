@@ -564,7 +564,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.25),
+                        color: Colors.black.withAlpha(60),
                         spreadRadius: 1,
                         blurRadius: 4,
                         offset: const Offset(0, 1),

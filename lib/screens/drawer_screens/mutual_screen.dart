@@ -121,7 +121,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
           "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
       // Set a default value for time since the field is hidden but API might still require it
       const timeStr = '00:00';
-      
+
       // Extract hours and minutes from duration
       final durationHours = _duration.inHours;
       final durationMinutes = _duration.inMinutes % 60;
@@ -264,7 +264,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                 const SizedBox(height: 18),
                 // Flight Time field removed
                 const SizedBox(height: 0),
-                
+
                 // Duration
                 Text(
                   'Duration',
@@ -451,8 +451,14 @@ class _MutualContentState extends State<MutualContent> {
             description: item['description'] ?? '',
             imageUrl: item['image'],
             phone: item['phone'],
-            hours: item['hours'] != null ? int.tryParse(item['hours'].toString()) : null,
-            minutes: item['minutes'] != null ? int.tryParse(item['minutes'].toString()) : null,
+            hours:
+                item['hours'] != null
+                    ? int.tryParse(item['hours'].toString())
+                    : null,
+            minutes:
+                item['minutes'] != null
+                    ? int.tryParse(item['minutes'].toString())
+                    : null,
           ),
         )
         .toList();
@@ -559,20 +565,20 @@ class _MutualContentState extends State<MutualContent> {
     );
     return position['display'] ?? '';
   }
-  
+
   String _formatDuration(int? hours, int? minutes) {
     if (hours == null && minutes == null) {
       return 'Not specified';
     }
-    
+
     List<String> parts = [];
     if (hours != null && hours > 0) {
-      parts.add('${hours} ${hours == 1 ? 'hour' : 'hours'}');
+      parts.add('$hours ${hours == 1 ? 'hour' : 'hours'}');
     }
     if (minutes != null && minutes > 0) {
-      parts.add('${minutes} ${minutes == 1 ? 'minute' : 'minutes'}');
+      parts.add('$minutes ${minutes == 1 ? 'minute' : 'minutes'}');
     }
-    
+
     return parts.isEmpty ? 'Not specified' : parts.join(' ');
   }
 
@@ -633,9 +639,12 @@ class _MutualContentState extends State<MutualContent> {
                 // Flight No row
                 _buildInfoRow('FLIGHT NO.', item.flightNo),
                 const SizedBox(height: 8),
-                
+
                 // Duration row
-                _buildInfoRow('DURATION', _formatDuration(item.hours, item.minutes)),
+                _buildInfoRow(
+                  'DURATION',
+                  _formatDuration(item.hours, item.minutes),
+                ),
                 const SizedBox(height: 8),
 
                 // Description row

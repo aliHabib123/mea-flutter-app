@@ -12,12 +12,12 @@ class PdfViewerScreen extends StatefulWidget {
   final int scheduleId;
 
   const PdfViewerScreen({
-    Key? key,
+    super.key,
     required this.filePath,
     this.title,
     this.isNetwork = false,
     required this.scheduleId,
-  }) : super(key: key);
+  });
 
   @override
   State<PdfViewerScreen> createState() => _PdfViewerScreenState();

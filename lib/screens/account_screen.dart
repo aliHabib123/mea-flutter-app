@@ -97,7 +97,7 @@ class _AccountScreenState extends State<AccountScreen> {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppTheme.meaGrey.withOpacity(0.2),
+          color: AppTheme.meaGrey.withAlpha(50),
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.qr_code, size: 40, color: AppTheme.meaRed),
