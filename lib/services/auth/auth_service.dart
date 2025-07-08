@@ -104,6 +104,43 @@ class AuthService {
     }
   }
 
+  /// Refresh the authentication token using the /api/auth/refresh endpoint
+  /// Returns a Map containing response data if successful
+  /// Returns null if token refresh fails
+  Future<Map<String, dynamic>?> refreshToken() async {
+    try {
+      debugPrint('Attempting to refresh token');
+      final apiService = ApiService();
+      final response = await apiService.post('/api/auth/refresh');
+      
+      // Check if response was successful (has access_token)
+      if (response.containsKey('access_token')) {
+        // Save the new token
+        await _saveToken(response['access_token']);
+        
+        // If response contains user data, update it
+        if (response.containsKey('user')) {
+          final user = UserModel.fromJson(response['user']);
+          await _saveUser(user);
+          
+          // If user has a profile picture, download and save it
+          if (user.profilePictureUrl != null) {
+            await _downloadAndSaveProfilePicture(user.profilePictureUrl!);
+          }
+        }
+        
+        debugPrint('Token refreshed successfully');
+        return response;
+      } else {
+        debugPrint('Token refresh failed: Invalid response format');
+        return null;
+      }
+    } catch (e) {
+      debugPrint('Token refresh failed with error: $e');
+      return null;
+    }
+  }
+
   /// Get locally saved profile picture path
   Future<String?> getProfilePicturePath() async {
     final prefs = await SharedPreferences.getInstance();

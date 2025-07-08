@@ -8,6 +8,7 @@ import 'package:mea_mobile/screens/signup/signup_type_screen.dart';
 import 'package:mea_mobile/screens/signup/cabin_crew_signup_screen.dart';
 import 'package:mea_mobile/screens/shell_screen.dart';
 import 'package:mea_mobile/screens/edit_profile_screen.dart';
+import 'package:mea_mobile/services/app_lifecycle_manager.dart';
 
 import 'package:mea_mobile/screens/vendor/vendor_auth_check_screen.dart';
 import 'package:mea_mobile/screens/vendor/vendor_home_screen.dart';
@@ -22,20 +23,21 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)),
-      child: MaterialApp(
-      navigatorKey: navigatorKey,
-      title: AppConfig.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      // If there's a shared PDF, use home instead of initialRoute to avoid navigation issues
-      home: initialSharedPdf != null
-          ? PersonalScheduleScreen(sharedPdf: initialSharedPdf)
-          : null,
-      // Only use initialRoute if no shared PDF is provided
-      initialRoute: initialSharedPdf == null ? '/auth-check' : null,
-      routes: {
+    return AppLifecycleManager(
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)),
+        child: MaterialApp(
+          navigatorKey: navigatorKey,
+          title: AppConfig.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.theme,
+          // If there's a shared PDF, use home instead of initialRoute to avoid navigation issues
+          home: initialSharedPdf != null
+              ? PersonalScheduleScreen(sharedPdf: initialSharedPdf)
+              : null,
+          // Only use initialRoute if no shared PDF is provided
+          initialRoute: initialSharedPdf == null ? '/auth-check' : null,
+          routes: {
         // Add vendor routes
         '/vendor-auth-check': (context) => const VendorAuthCheckScreen(),
         '/vendor-home': (context) => const VendorHomeScreen(),
@@ -63,6 +65,8 @@ class App extends StatelessWidget {
         '/my-sales-box': (context) => const ShellScreen(initialRoute: '/my-sales-box'),
         '/edit-profile': (context) => const EditProfileScreen(),
       },
-    ));
+        ),
+      ),
+    );
   }
 }

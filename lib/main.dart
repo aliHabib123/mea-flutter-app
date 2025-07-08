@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:mea_mobile/app.dart';
+import 'package:mea_mobile/services/navigation_service.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart'; // Use static methods only, do not instantiate
 import 'dart:io';
 import 'package:mea_mobile/screens/drawer_screens/personal_schedule_screen.dart';
@@ -344,6 +345,6 @@ class _ShareHandlerAppState extends State<ShareHandlerApp> {
     //print(
     //  'DEBUG: ShareHandlerApp build called, sharedPdf: ${_sharedPdfFile?.path}',
     //);
-    return App(navigatorKey: _navigatorKey, initialSharedPdf: _sharedPdfFile);
+    return App(navigatorKey: NavigationService.navigatorKey, initialSharedPdf: _sharedPdfFile);
   }
 }
