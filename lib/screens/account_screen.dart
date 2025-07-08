@@ -379,19 +379,20 @@ class _AccountScreenState extends State<AccountScreen> {
                   },
                 ),
 
-              _buildAccountOption(
-                icon: Icons.calendar_month,
-                title: 'My Personal Schedules',
-                onTap: () {
-                  // Navigate to personal schedule screen
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PersonalScheduleScreen(),
-                    ),
-                  );
-                },
-              ),
+              if (_isValidUserTypeForFeatures())
+                _buildAccountOption(
+                  icon: Icons.calendar_month,
+                  title: 'My Personal Schedules',
+                  onTap: () {
+                    // Navigate to personal schedule screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PersonalScheduleScreen(),
+                      ),
+                    );
+                  },
+                ),
 
               _buildAccountOption(
                 icon: Icons.logout,

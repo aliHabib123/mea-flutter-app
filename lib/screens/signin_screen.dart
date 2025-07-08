@@ -648,7 +648,7 @@ class _SignInScreenState extends State<SignInScreen>
               child: TextFormField(
                 controller: _otpController,
                 focusNode: _otpFocusNode,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.number, // Number keyboard for OTP
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Verification Code', Icons.lock),
               ),
@@ -662,7 +662,7 @@ class _SignInScreenState extends State<SignInScreen>
                 focusNode: _newPasswordFocusNode,
                 obscureText: true,
                 keyboardType:
-                    TextInputType.text, // Explicitly set keyboard type
+                    TextInputType.visiblePassword, // Show full keyboard for passwords
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('New Password', Icons.lock),
               ),
@@ -677,7 +677,7 @@ class _SignInScreenState extends State<SignInScreen>
                 focusNode: _confirmPasswordFocusNode,
                 obscureText: true,
                 keyboardType:
-                    TextInputType.text, // Explicitly set keyboard type
+                    TextInputType.visiblePassword, // Show full keyboard for passwords
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Confirm Password', Icons.lock),
               ),

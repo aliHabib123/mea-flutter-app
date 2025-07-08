@@ -35,7 +35,7 @@ const String kMeaRequestFormUrl =
     'https://acrobat.adobe.com/id/urn:aaid:sc:AP:334288aa-fc7c-41eb-a5d6-cc66ad72389a';
 
 const String kMutualUrl =
-    'https://acrobat.adobe.com/id/urn:aaid:sc:AP:334288aa-fc7c-41eb-a5d6-cc66ad72389a';
+    'https://acrobat.adobe.com/id/urn:aaid:sc:AP:602a518b-4a2b-4e93-8e00-ac187d566c24';
 
 // Add more arrays or constants below as needed, e.g.:
 // const List<String> genderOptions = ['Male', 'Female', 'Other'];
