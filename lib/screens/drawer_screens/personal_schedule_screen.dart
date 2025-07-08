@@ -23,10 +23,16 @@ class PersonalScheduleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MEAScreenWrapper(
       title: 'PERSONAL SCHEDULE',
-      selectedIndex: 0,
-      onBottomNavItemTapped: (index) {},
+      selectedIndex:
+          -1, // Use -1 to indicate no tab is selected, allowing the shell screen to control navigation
+      onBottomNavItemTapped: (index) {
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialTabIndex': index},
+        );
+      },
       child: getContent(sharedPdf: sharedPdf),
-      // Optionally, you can pass user and onSearch if needed
     );
   }
 }
@@ -71,13 +77,17 @@ class PersonalScheduleContent extends StatefulWidget {
   const PersonalScheduleContent({Key? key, this.sharedPdf}) : super(key: key);
 
   @override
-  State<PersonalScheduleContent> createState() => _PersonalScheduleContentState();
+  State<PersonalScheduleContent> createState() =>
+      _PersonalScheduleContentState();
 }
 
 class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   String _getDisplayNameFromFilename(String fileName) {
     // Remove extension
-    String nameWithoutExt = fileName.replaceAll(RegExp(r'\.pdf', caseSensitive: false), '');
+    String nameWithoutExt = fileName.replaceAll(
+      RegExp(r'\.pdf', caseSensitive: false),
+      '',
+    );
     // Find last underscore
     int lastUnderscore = nameWithoutExt.lastIndexOf('_');
     if (lastUnderscore > 0) {
@@ -174,7 +184,10 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
   }
 
   Future<void> _pickPdf() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
     if (result != null && result.files.single.path != null) {
       setState(() {
         _selectedPdf = File(result.files.single.path!);
@@ -369,25 +382,28 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
         ),
 
         // Schedule PDF filename display
-
         Card(
           margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           child: ListTile(
             leading: Icon(Icons.picture_as_pdf, color: AppTheme.meaRed),
             title: Text(
-              _getDisplayNameFromFilename(_schedules[_currentIndex].imageUrl.split('/').last),
+              _getDisplayNameFromFilename(
+                _schedules[_currentIndex].imageUrl.split('/').last,
+              ),
               style: GoogleFonts.poppins(fontSize: 16),
             ),
             subtitle: Text('Tap to view PDF'),
             onTap: () async {
               final deleted = await Navigator.of(context).push<bool>(
                 MaterialPageRoute(
-                  builder: (_) => PdfViewerScreen(
-                    filePath: _schedules[_currentIndex].imageUrl,
-                    title: _schedules[_currentIndex].title ?? 'Schedule PDF',
-                    isNetwork: true,
-                    scheduleId: _schedules[_currentIndex].id,
-                  ),
+                  builder:
+                      (_) => PdfViewerScreen(
+                        filePath: _schedules[_currentIndex].imageUrl,
+                        title:
+                            _schedules[_currentIndex].title ?? 'Schedule PDF',
+                        isNetwork: true,
+                        scheduleId: _schedules[_currentIndex].id,
+                      ),
                 ),
               );
               if (deleted == true) {
@@ -438,26 +454,33 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                   child: GestureDetector(
                     onTap: _pickPdf,
                     child: Container(
-  height: 50,
-  decoration: BoxDecoration(
-    color: Colors.grey[200],
-    border: Border.all(color: Colors.grey),
-    borderRadius: BorderRadius.circular(0),
-  ),
-  child: _selectedPdf != null
-      ? Center(
-          child: Text(
-            _selectedPdf!.path.split('/').last,
-            style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
-          ),
-        )
-      : Center(
-          child: Text(
-            'Choose PDF',
-            style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
-          ),
-        ),
-),
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[200],
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(0),
+                      ),
+                      child:
+                          _selectedPdf != null
+                              ? Center(
+                                child: Text(
+                                  _selectedPdf!.path.split('/').last,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              )
+                              : Center(
+                                child: Text(
+                                  'Choose PDF',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -474,15 +497,18 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
                           borderRadius: BorderRadius.all(Radius.circular(4)),
                         ),
                       ),
-                      child: _isUploading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(
-                              'SUBMIT SCHEDULE',
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.normal,
+                      child:
+                          _isUploading
+                              ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                              : Text(
+                                'SUBMIT SCHEDULE',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.normal,
+                                ),
                               ),
-                            ),
                     ),
                   ),
                 ),
@@ -610,8 +636,6 @@ class _PersonalScheduleContentState extends State<PersonalScheduleContent> {
             // ),
             // const SizedBox(height: 24),
             // --- End notes field ---
-
-
           ],
         ),
       ),

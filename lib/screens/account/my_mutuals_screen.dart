@@ -64,6 +64,9 @@ class _MyMutualsScreenState extends State<MyMutualsScreen> {
             imageUrl: item['image'],
             thumbnailUrl: item['thumbnail_url'],
             phone: item['phone'],
+            // Parse hours and minutes from API response
+            hours: item['hours'] != null ? int.tryParse(item['hours'].toString()) : null,
+            minutes: item['minutes'] != null ? int.tryParse(item['minutes'].toString()) : null,
           ),
         )
         .toList();
@@ -207,6 +210,8 @@ class MutualItem {
   final String? imageUrl;
   final String? thumbnailUrl;
   final String? phone;
+  final int? hours;
+  final int? minutes;
 
   MutualItem({
     required this.mutualId,
@@ -220,5 +225,7 @@ class MutualItem {
     this.imageUrl,
     this.thumbnailUrl,
     this.phone,
+    this.hours,
+    this.minutes,
   });
 }

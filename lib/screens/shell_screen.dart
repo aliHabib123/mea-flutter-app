@@ -275,7 +275,7 @@ class _ShellScreenState extends State<ShellScreen>
       case '/personal-schedule':
         return 'PERSONAL SCHEDULE';
       case '/mutual':
-        return 'MUTUAL';
+        return 'MUTUAL PLATFORM';
       case '/request-form':
         return 'REQUEST FORM';
       case '/voting':
@@ -472,7 +472,7 @@ class _ShellScreenState extends State<ShellScreen>
                         case 'PERSONAL SCHEDULE':
                           _navigateTo('/personal-schedule');
                           break;
-                        case 'MUTUAL':
+                        case 'MUTUAL PLATFORM':
                           _navigateTo('/mutual');
                           break;
                         case 'REQUEST FORM':

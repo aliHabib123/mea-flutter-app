@@ -9,6 +9,7 @@ import 'package:mea_mobile/screens/account/my_mutuals_screen.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
+import 'package:mea_mobile/widgets/duration_selector.dart';
 
 class EditMutualScreen extends StatefulWidget {
   final MutualItem mutual;
@@ -31,6 +32,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
   late TimeOfDay? _flightTime;
   late TextEditingController _flightNumberController;
   late TextEditingController _descriptionController;
+  late Duration _duration; // New duration field
   File? _imageFile;
   bool _isLoading = false;
   bool _canEdit = true;
@@ -48,6 +50,12 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
     );
     _descriptionController = TextEditingController(
       text: widget.mutual.description,
+    );
+    
+    // Initialize duration
+    _duration = Duration(
+      hours: widget.mutual.hours ?? 0,
+      minutes: widget.mutual.minutes ?? 0,
     );
 
     // Parse flight date
@@ -67,22 +75,9 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
       _flightDate = null;
     }
 
-    // Parse flight time
-    if (widget.mutual.time.isNotEmpty) {
-      final timeComponents = widget.mutual.time.split(':');
-      if (timeComponents.length == 2) {
-        try {
-          final hour = int.parse(timeComponents[0]);
-          final minute = int.parse(timeComponents[1]);
-          _flightTime = TimeOfDay(hour: hour, minute: minute);
-        } catch (e) {
-          debugPrint('Error parsing time: $e');
-          _flightTime = null;
-        }
-      }
-    } else {
-      _flightTime = null;
-    }
+    // Flight time UI has been removed, but keeping a default value for the API
+    // Set default time to midnight (00:00)
+    _flightTime = const TimeOfDay(hour: 0, minute: 0);
 
     // Check if the flight date and time have passed
     _checkIfCanEdit();
@@ -124,9 +119,7 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
   }
 
   Future<void> _updateMutual() async {
-    if (!_formKey.currentState!.validate() ||
-        _flightDate == null ||
-        _flightTime == null) {
+    if (!_formKey.currentState!.validate() || _flightDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all required fields.')),
       );
@@ -137,15 +130,22 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
     try {
       final apiService = ApiService();
 
+      // Only send date, flight time removed
       final dateStr = DateFormat('yyyy-MM-dd').format(_flightDate!);
-      final timeStr =
-          '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}';
+      // Set a default value for time since the field is hidden but API might still require it
+      const timeStr = '00:00';
+      
+      // Extract hours and minutes from duration
+      final durationHours = _duration.inHours;
+      final durationMinutes = _duration.inMinutes % 60;
 
       final fields = {
         'flight_date': dateStr,
         'flight_time': timeStr,
         'flight_number': _flightNumberController.text.trim(),
         'description': _descriptionController.text.trim(),
+        'hours': durationHours.toString(),
+        'minutes': durationMinutes.toString(),
       };
 
       Map<String, Uint8List>? files;
@@ -348,57 +348,22 @@ class _EditMutualScreenState extends State<EditMutualScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Flight Time
+                    // Flight Time field removed
+                    const SizedBox(height: 0),
+                    
+                    // Duration
                     Text(
-                      'Flight Time *',
+                      'Duration',
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 6),
-                    InkWell(
-                      onTap:
-                          _canEdit
-                              ? () async {
-                                final picked = await showTimePicker(
-                                  context: context,
-                                  initialTime: _flightTime ?? TimeOfDay.now(),
-                                );
-                                if (picked != null) {
-                                  setState(() => _flightTime = picked);
-                                  _checkIfCanEdit();
-                                }
-                              }
-                              : null,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _flightTime != null
-                                  ? '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}'
-                                  : 'Select Time',
-                              style: TextStyle(
-                                color:
-                                    _flightTime != null
-                                        ? Colors.black
-                                        : Colors.grey,
-                              ),
-                            ),
-                            Icon(
-                              Icons.access_time,
-                              color:
-                                  _canEdit ? Colors.grey : Colors.grey.shade300,
-                            ),
-                          ],
-                        ),
-                      ),
+                    DurationSelector(
+                      initialDuration: _duration,
+                      onChanged: (duration) {
+                        setState(() {
+                          _duration = duration;
+                        });
+                      },
                     ),
                     const SizedBox(height: 16),
 

@@ -155,11 +155,18 @@ class MEADrawer extends StatelessWidget {
         'access_key': 'personal-schedule',
       },
       {
-        'title': 'MUTUAL',
+        'title': 'MUTUAL PLATFORM',
         'icon': 'mutual.png',
         'size': 40.0,
         'route': '/mutual',
         'access_key': 'mutual',
+      },
+      {
+        'title': 'MUTUAL',
+        'icon': 'mutual-new.png',
+        'size': 40.0,
+        'route': '/mutual-external', // Add a route for consistency
+        'access_key': 'mutual-external',
       },
       {
         'title': 'REQUEST FORM',
@@ -310,6 +317,17 @@ class MEADrawer extends StatelessWidget {
         // Log which menu item was clicked for debugging
         debugPrint('Drawer item clicked: ${item['title']}');
 
+        // This block is no longer needed as we handle each external link with a specific case
+        // if (item['is_external_link'] == true && item['url'] != null) {
+        //   final url = Uri.parse(item['url']);
+        //   if (await canLaunchUrl(url)) {
+        //     await launchUrl(url, mode: LaunchMode.externalApplication);
+        //   } else {
+        //     debugPrint('Could not launch ${item['url']}');
+        //   }
+        //   return;
+        // }
+        
         // Special case: Open MEA request form in browser
         if (item['access_key'] == 'request-form') {
           final url = Uri.parse(kMeaRequestFormUrl);
@@ -317,6 +335,17 @@ class MEADrawer extends StatelessWidget {
             await launchUrl(url, mode: LaunchMode.externalApplication);
           } else {
             debugPrint('Could not launch $kMeaRequestFormUrl');
+          }
+          return;
+        }
+        
+        // Special case: Open MEA mutual external link in browser
+        if (item['access_key'] == 'mutual-external') {
+          final url = Uri.parse(kMutualUrl);
+          if (await canLaunchUrl(url)) {
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+          } else {
+            debugPrint('Could not launch $kMutualUrl');
           }
           return;
         }

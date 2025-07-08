@@ -12,6 +12,7 @@ import 'package:shimmer/shimmer.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
+import 'package:mea_mobile/widgets/duration_selector.dart';
 
 class MutualScreen extends StatelessWidget {
   const MutualScreen({super.key});
@@ -27,7 +28,7 @@ class MutualScreen extends StatelessWidget {
     return Stack(
       children: [
         MEAScreenWrapper(
-          title: 'MUTUAL',
+          title: 'MUTUAL PLATFORM',
           selectedIndex: -1, // Use -1 to indicate this is a drawer screen
           onBottomNavItemTapped: (index) {
             // Navigate to the appropriate screen based on the index
@@ -79,11 +80,14 @@ class CreateMutualScreen extends StatefulWidget {
 class _CreateMutualScreenState extends State<CreateMutualScreen> {
   final _formKey = GlobalKey<FormState>();
   DateTime? _flightDate;
-  TimeOfDay? _flightTime;
+  // Flight time field hidden from UI but kept in state as null
+  // to maintain compatibility with API that might expect it
+  // TimeOfDay? _flightTime;
   final _flightNumberController = TextEditingController();
   final _descriptionController = TextEditingController();
   File? _imageFile;
   bool _isLoading = false;
+  Duration _duration = Duration(hours: 1); // Default 1 hour duration
 
   String? _selectedPositionId;
 
@@ -101,9 +105,7 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() ||
-        _flightDate == null ||
-        _flightTime == null) {
+    if (!_formKey.currentState!.validate() || _flightDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all required fields.')),
       );
@@ -117,10 +119,12 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
 
       final dateStr =
           "${_flightDate!.year.toString().padLeft(4, '0')}-${_flightDate!.month.toString().padLeft(2, '0')}-${_flightDate!.day.toString().padLeft(2, '0')}";
-      final timeStr =
-          _flightTime != null
-              ? '${_flightTime!.hour.toString().padLeft(2, '0')}:${_flightTime!.minute.toString().padLeft(2, '0')}'
-              : '';
+      // Set a default value for time since the field is hidden but API might still require it
+      const timeStr = '00:00';
+      
+      // Extract hours and minutes from duration
+      final durationHours = _duration.inHours;
+      final durationMinutes = _duration.inMinutes % 60;
 
       final fields = {
         'user_position_id': _selectedPositionId,
@@ -128,6 +132,8 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
         'flight_time': timeStr,
         'flight_number': _flightNumberController.text.trim(),
         'description': _descriptionController.text.trim(),
+        'hours': durationHours.toString(),
+        'minutes': durationMinutes.toString(),
       };
       Map<String, Uint8List>? files;
       if (_imageFile != null) {
@@ -256,39 +262,22 @@ class _CreateMutualScreenState extends State<CreateMutualScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                // Flight Time
+                // Flight Time field removed
+                const SizedBox(height: 0),
+                
+                // Duration
                 Text(
-                  'Flight Time *',
+                  'Duration',
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 6),
-                InkWell(
-                  onTap: () async {
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.now(),
-                    );
-                    if (picked != null) setState(() => _flightTime = picked);
+                DurationSelector(
+                  initialDuration: _duration,
+                  onChanged: (duration) {
+                    setState(() {
+                      _duration = duration;
+                    });
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade400),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      _flightTime == null
-                          ? 'Select time'
-                          : _flightTime!.format(context),
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ),
                 ),
                 const SizedBox(height: 18),
                 // Flight Number
@@ -395,6 +384,8 @@ class MutualItem {
   final String description;
   final String? imageUrl;
   final String? phone;
+  final int? hours;
+  final int? minutes;
 
   MutualItem({
     required this.name,
@@ -407,6 +398,8 @@ class MutualItem {
     required this.description,
     this.imageUrl,
     this.phone,
+    this.hours,
+    this.minutes,
   });
 }
 
@@ -458,6 +451,8 @@ class _MutualContentState extends State<MutualContent> {
             description: item['description'] ?? '',
             imageUrl: item['image'],
             phone: item['phone'],
+            hours: item['hours'] != null ? int.tryParse(item['hours'].toString()) : null,
+            minutes: item['minutes'] != null ? int.tryParse(item['minutes'].toString()) : null,
           ),
         )
         .toList();
@@ -564,6 +559,22 @@ class _MutualContentState extends State<MutualContent> {
     );
     return position['display'] ?? '';
   }
+  
+  String _formatDuration(int? hours, int? minutes) {
+    if (hours == null && minutes == null) {
+      return 'Not specified';
+    }
+    
+    List<String> parts = [];
+    if (hours != null && hours > 0) {
+      parts.add('${hours} ${hours == 1 ? 'hour' : 'hours'}');
+    }
+    if (minutes != null && minutes > 0) {
+      parts.add('${minutes} ${minutes == 1 ? 'minute' : 'minutes'}');
+    }
+    
+    return parts.isEmpty ? 'Not specified' : parts.join(' ');
+  }
 
   Widget _buildMutualCard(int index, MutualItem item) {
     return Container(
@@ -615,12 +626,16 @@ class _MutualContentState extends State<MutualContent> {
                 _buildInfoRow('DATE', item.date),
                 const SizedBox(height: 8),
 
-                // Time row
-                _buildInfoRow('TIME', item.time),
-                const SizedBox(height: 8),
+                // Time row removed
+                // _buildInfoRow('TIME', item.time),
+                // const SizedBox(height: 8),
 
                 // Flight No row
                 _buildInfoRow('FLIGHT NO.', item.flightNo),
+                const SizedBox(height: 8),
+                
+                // Duration row
+                _buildInfoRow('DURATION', _formatDuration(item.hours, item.minutes)),
                 const SizedBox(height: 8),
 
                 // Description row
