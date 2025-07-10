@@ -1319,10 +1319,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               'PROFILE UPDATE: Starting profile refresh process',
                                             );
 
-                                            // Call the /auth/me API to get the latest user data
+                                            // Use refreshToken to get the latest user data
+                                            await _authService.refreshToken();
                                             final refreshedUser =
-                                                await _authService
-                                                    .getUserProfile();
+                                                await _authService.getCurrentUser();
+                                                
+                                            // Handle possible null user
+                                            if (refreshedUser == null) {
+                                              throw Exception('Failed to refresh user data');
+                                            }
+                                                
                                             debugPrint(
                                               'PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}',
                                             );
@@ -1354,7 +1360,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               if (_signatureChanged &&
                                                   _hasSignature) {
                                                 _signatureUrl =
-                                                    refreshedUser.signatureUrl;
+                                                    refreshedUser.signatureUrl; // Safe because we checked for null user
                                                 _signatureChanged =
                                                     false; // Reset the change flag
                                               }

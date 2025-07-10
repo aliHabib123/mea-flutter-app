@@ -140,7 +140,7 @@ class _HomeContentState extends State<HomeContent> {
           BlueInfoBanner(type: BannerType.loyalty),
 
           // Bottom spacing for navigation bar
-          const SizedBox(height: 90),
+          const SizedBox(height: 75),
         ],
       ),
     );
