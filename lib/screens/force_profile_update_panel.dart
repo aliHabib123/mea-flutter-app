@@ -1,9 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:signature/signature.dart';
 import 'package:dio/dio.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
@@ -43,13 +41,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
   String? _selectedUserType;
   String? _selectedUserPosition;
   File? _profilePictureFile;
-  Uint8List? _signatureImage;
   bool _isLoading = false;
-  final SignatureController _signatureController = SignatureController(
-    penStrokeWidth: 2,
-    penColor: Colors.black,
-    exportBackgroundColor: Colors.white,
-  );
 
   @override
   void initState() {
@@ -77,7 +69,6 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     _staffNumberController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
-    _signatureController.dispose();
     super.dispose();
   }
 
@@ -89,95 +80,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
     }
   }
 
-  Future<void> _pickSignature() async {
-    _signatureController.clear();
-    await showDialog(
-      context: context,
-      builder:
-          (context) => Dialog(
-            insetPadding:
-                EdgeInsets.zero, // Remove all padding for edge-to-edge
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero, // Remove rounded corners
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    'Draw Signature',
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Container(
-                  height: 500, // Increased height from 200 to 300
-                  width: MediaQuery.of(context).size.width, // Full width
-                  color: Colors.grey[200],
-                  child: Signature(
-                    controller: _signatureController,
-                    backgroundColor: Colors.grey[200]!,
-                    width: MediaQuery.of(context).size.width, // Full width
-                    height: 500, // Increased height from 200 to 300
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: 8,
-                    bottom: 8,
-                    left: 16,
-                    right: 16,
-                  ),
-                  child: OverflowBar(
-                    spacing: 12,
-                    alignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor:
-                              AppTheme.meaRed, // Red for Cancel button
-                        ),
-                        child: const Text('Cancel'),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        onPressed: () async {
-                          if (_signatureController.isNotEmpty) {
-                            final signature =
-                                await _signatureController.toPngBytes();
-                            if (!mounted) return;
-                            setState(() => _signatureImage = signature);
-                            Navigator.pop(context);
-                          } else {
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please draw your signature.'),
-                              ),
-                            );
-                          }
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor:
-                              AppTheme.meaGreen, // MEA green for Save button
-                        ),
-                        child: const Text('Save'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-    );
-  }
+  // Signature functionality removed
 
   bool get _isSpecialTitle =>
       _selectedUserType == 'cabin-crew' ||
@@ -216,7 +119,6 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
           _passwordController.text.length >= 6,
       'confirmPassword': _confirmPasswordController.text.isNotEmpty,
       'profile_picture': !isSpecialTitle || _profilePictureFile != null,
-      'signature': !isSpecialTitle || _signatureImage != null,
     };
     setState(() {
       for (final entry in fieldChecks.entries) {
@@ -246,11 +148,6 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
         if (_profilePictureFile != null)
           'profile_picture': await MultipartFile.fromFile(
             _profilePictureFile!.path,
-          ),
-        if (_signatureImage != null)
-          'signature': MultipartFile.fromBytes(
-            _signatureImage!,
-            filename: 'signature.png',
           ),
       });
 
@@ -566,47 +463,7 @@ class _ForceProfileUpdatePanelState extends State<ForceProfileUpdatePanel> {
                             ),
                           ),
                         ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          ElevatedButton(
-                            onPressed: _pickSignature,
-                            child: Text(
-                              _signatureImage != null
-                                  ? 'Change Signature'
-                                  : 'Add Signature',
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          if (_signatureImage != null)
-                            Container(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: Colors.grey.shade400,
-                                  width: 1,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Image.memory(
-                                _signatureImage!,
-                                width: 80,
-                                height: 40,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (_isSpecialTitle && _hasError['signature'] == true)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2, left: 4),
-                          child: Text(
-                            'Signature is required.',
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
+                      // Signature UI elements removed
                       const SizedBox(height: 50),
                       ElevatedButton(
                         onPressed: _submit,

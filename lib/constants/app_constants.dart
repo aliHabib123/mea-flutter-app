@@ -23,9 +23,9 @@ const List<Map<String, String>> pilotTitleOptions = [
 ];
 
 const List<Map<String, String>> userPositionOptions = [
-  {'display': 'Y/C', 'value': 'y/c', 'id': '1'},
-  {'display': 'J/C', 'value': 'j/c', 'id': '2'},
-  {'display': 'EG', 'value': 'eg', 'id': '3'},
+  {'display': 'E', 'value': 'e', 'id': '1'},
+  {'display': 'F/G', 'value': 'f/g', 'id': '2'},
+  {'display': 'G2', 'value': 'g2', 'id': '3'},
   {'display': 'CCS', 'value': 'ccs', 'id': '4'},
   {'display': 'ILM', 'value': 'ilm', 'id': '5'},
 ];
@@ -35,7 +35,7 @@ const String kMeaRequestFormUrl =
     'https://acrobat.adobe.com/id/urn:aaid:sc:AP:334288aa-fc7c-41eb-a5d6-cc66ad72389a';
 
 const String kMutualUrl =
-    'https://acrobat.adobe.com/id/urn:aaid:sc:AP:602a518b-4a2b-4e93-8e00-ac187d566c24';
+    'https://acrobat.adobe.com/id/urn:aaid:sc:AP:027906cc-0820-4211-a649-4bb4f66bc143';
 
 // Add more arrays or constants below as needed, e.g.:
 // const List<String> genderOptions = ['Male', 'Female', 'Other'];
