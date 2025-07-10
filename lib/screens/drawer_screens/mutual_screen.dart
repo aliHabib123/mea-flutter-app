@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-// import '../../constants/app_constants.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
-import 'package:another_flushbar/flushbar.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:mea_mobile/services/auth/auth_service.dart';
-import 'package:mea_mobile/services/api/api_service.dart';
-import 'package:mea_mobile/constants/app_constants.dart';
-import 'package:shimmer/shimmer.dart';
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mea_mobile/widgets/duration_selector.dart';
+import 'package:another_flushbar/flushbar.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:mea_mobile/constants/app_constants.dart';
+import 'package:shimmer/shimmer.dart';
 
 class MutualScreen extends StatelessWidget {
   const MutualScreen({super.key});
@@ -414,23 +413,22 @@ class _MutualContentState extends State<MutualContent> {
   Future<List<MutualItem>> _fetchMutuals() async {
     final authService = AuthService();
     final user = await authService.getCurrentUser();
-    final userPosition = user?.userPosition ?? '';
-    debugPrint('User position: $userPosition');
-    List<String> userPositionsToSend;
-    if (userPosition == 'ccs' || userPosition == 'ilm') {
-      userPositionsToSend = ['ccs', 'ilm'];
-    } else if (userPosition.isNotEmpty) {
-      userPositionsToSend = [userPosition];
-    } else {
-      userPositionsToSend = [];
+    
+    // Use either userPositionId or userTypeId, with userPositionId taking precedence
+    String userPositionId = '';
+    if (user?.userPositionId != null) {
+      userPositionId = user!.userPositionId.toString();
+      debugPrint('Using user_position_id: $userPositionId');
+    } else if (user?.userTypeId != null) {
+      userPositionId = user!.userTypeId.toString();
+      debugPrint('Falling back to user_type_id: $userPositionId');
     }
-
+    
     final apiService = ApiService();
     final response = await apiService.get(
       '/api/mutuals',
       queryParams: {
-        // 'user_type[]': userType.isNotEmpty ? [userType] : [],
-        'user_position[]': userPositionsToSend,
+        'user_position_id': userPositionId,
       },
     );
 

@@ -16,6 +16,7 @@ class UserModel {
   final String userTypeString; // For backward compatibility
   final UserTypeModel? userType; // New field for the user_type object
   final String? userPosition; // User position (Y/C, J/C, etc.)
+  final int? userPositionId; // User position ID
   final List<String>? roles; // Optional roles list
   final List<String>? permissions; // Optional permissions list
   final List<String> canAccess; // List of routes the user can access
@@ -37,6 +38,7 @@ class UserModel {
     required this.userTypeString,
     this.userType,
     this.userPosition,
+    this.userPositionId,
     this.roles, // Now optional
     this.permissions, // Now optional
     required this.canAccess,
@@ -107,6 +109,7 @@ class UserModel {
       userType: userTypeObj,
       // Handle user_position as either a string or an object with a name property
       userPosition: json['user_position'] is Map ? json['user_position']['name'] : json['user_position'],
+      userPositionId: json['user_position_id'],
       roles: roles,
       permissions: permissions,
       canAccess: canAccess,
@@ -132,6 +135,7 @@ class UserModel {
       'user_type_string': userTypeString,
       'user_type': userType?.toJson(),
       'user_position': userPosition,
+      'user_position_id': userPositionId,
       'roles': roles,
       'permissions': permissions,
       'can_access': canAccess,
@@ -154,6 +158,7 @@ class UserModel {
     String? userTypeString,
     UserTypeModel? userType,
     String? userPosition,
+    int? userPositionId,
     List<String>? roles,
     List<String>? permissions,
     List<String>? canAccess,
@@ -172,6 +177,7 @@ class UserModel {
       userTypeString: userTypeString ?? this.userTypeString,
       userType: userType ?? this.userType,
       userPosition: userPosition ?? this.userPosition,
+      userPositionId: userPositionId ?? this.userPositionId,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
       canAccess: canAccess ?? this.canAccess,
