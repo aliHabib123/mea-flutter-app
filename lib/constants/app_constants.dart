@@ -44,7 +44,6 @@ const String kMutualUrl =
 const List<Map<String, String>> genderOptions = [
   {'display': 'Male', 'value': 'male'},
   {'display': 'Female', 'value': 'female'},
-  {'display': 'Other', 'value': 'other'},
 ];
 const List<Map<String, String>> bloodTypesOptions = [
   {'display': 'A+', 'value': 'A+'},
