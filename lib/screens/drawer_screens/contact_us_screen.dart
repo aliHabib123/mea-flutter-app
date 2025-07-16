@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/services/contact/contact_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/flushbar_utils.dart';
 import 'package:mea_mobile/widgets/keyboard_actions_text_field.dart';
@@ -478,7 +479,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
             BlueInfoBanner(type: BannerType.loyalty),
 
             // Bottom spacing
-            const SizedBox(height: 90),
+            SizedBox(height: UIHelper.calculateBottomPadding(context)),
           ],
         ),
       ),

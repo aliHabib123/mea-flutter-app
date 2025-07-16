@@ -3,6 +3,7 @@ import 'package:mea_mobile/models/service_category_model.dart';
 import 'package:mea_mobile/screens/service_details_screen.dart';
 import 'package:mea_mobile/services/services/services_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
 
@@ -97,9 +98,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ),
           // Loyalty banner at the bottom
           Padding(
-            padding: const EdgeInsets.only(top: 16.0, bottom: 90.0),
+            padding: const EdgeInsets.only(top: 16.0),
             child: BlueInfoBanner(type: BannerType.loyalty),
           ),
+          SizedBox(height: UIHelper.calculateBottomPadding(context)),
         ],
       ),
     );

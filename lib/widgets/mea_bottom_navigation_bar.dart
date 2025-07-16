@@ -175,233 +175,238 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
     // );
     // Create a taller container to ensure the overflow area is included in the touch area
     // The extendBody: true flag must be set on the Scaffold that uses this widget
-    return SizedBox(
-      height: 125, // Increased height to include the overflowed button
-      child: Stack(
-        clipBehavior: Clip.none, // Allow overflow
-        children: [
-          // Bottom part with white background (actual navigation bar)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              height: 75, // Navigation bar height
-              decoration: BoxDecoration(
-                color:
-                    AppTheme.meaGrey, // More transparent to see content behind
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(25),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              // Main navigation items
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 16.0,
-                  right: 16.0,
-                  top: 8.0,
+    return SafeArea(
+      // Set bottom to true to ensure the navigation bar appears above system navigation buttons
+      bottom: true,
+      child: SizedBox(
+        height: 75, // Increased height to include the overflowed button
+        child: Stack(
+          clipBehavior: Clip.none, // Allow overflow
+          children: [
+            // Bottom part with white background (actual navigation bar)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                height: 75, // Navigation bar height
+                decoration: BoxDecoration(
+                  color:
+                      AppTheme
+                          .meaGrey, // More transparent to see content behind
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(25),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
                 ),
-                child: Column(
-                  children: [
-                    // Main navigation row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        // Home
-                        Expanded(
-                          flex: 4,
-                          child: GestureDetector(
-                            onTap: () {
-                              // Always call onItemTapped, even if already selected
-                              widget.onItemTapped(0);
-                            },
-                            // Make sure the gesture detector is always responsive
-                            behavior: HitTestBehavior.opaque,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                AppIcons.bottomBarHome(
-                                  color:
-                                      widget.selectedIndex == 0
-                                          ? Theme.of(
-                                            context,
-                                          ).colorScheme.primary
-                                          : Colors.black,
-                                  isActive: widget.selectedIndex == 0,
-                                ),
-                                const SizedBox(height: 0),
-                                Text(
-                                  'HOME',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.normal,
+                // Main navigation items
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: 16.0,
+                    right: 16.0,
+                    top: 8.0,
+                  ),
+                  child: Column(
+                    children: [
+                      // Main navigation row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // Home
+                          Expanded(
+                            flex: 4,
+                            child: GestureDetector(
+                              onTap: () {
+                                // Always call onItemTapped, even if already selected
+                                widget.onItemTapped(0);
+                              },
+                              // Make sure the gesture detector is always responsive
+                              behavior: HitTestBehavior.opaque,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AppIcons.bottomBarHome(
                                     color:
                                         widget.selectedIndex == 0
                                             ? Theme.of(
                                               context,
                                             ).colorScheme.primary
                                             : Colors.black,
+                                    isActive: widget.selectedIndex == 0,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 0),
+                                  Text(
+                                    'HOME',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      color:
+                                          widget.selectedIndex == 0
+                                              ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                              : Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        // Explore
-                        Expanded(
-                          flex: 4,
-                          child: GestureDetector(
-                            onTap: () {
-                              widget.onItemTapped(1);
-                            },
-                            // Make sure the gesture detector is always responsive
-                            behavior: HitTestBehavior.opaque,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                AppIcons.bottomBarExplore(
-                                  color: AppTheme.meaRed,
-                                  isActive: widget.selectedIndex == 1,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'EXPLORE',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.normal,
-                                    color:
-                                        widget.selectedIndex == 1
-                                            ? AppTheme.meaRed
-                                            : Colors.black,
+                          // Explore
+                          Expanded(
+                            flex: 4,
+                            child: GestureDetector(
+                              onTap: () {
+                                widget.onItemTapped(1);
+                              },
+                              // Make sure the gesture detector is always responsive
+                              behavior: HitTestBehavior.opaque,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AppIcons.bottomBarExplore(
+                                    color: AppTheme.meaRed,
+                                    isActive: widget.selectedIndex == 1,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'EXPLORE',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      color:
+                                          widget.selectedIndex == 1
+                                              ? AppTheme.meaRed
+                                              : Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        // Empty space for the center button
-                        Expanded(flex: 5, child: Container()),
-                        // Services
-                        Expanded(
-                          flex: 4,
-                          child: GestureDetector(
-                            onTap: () {
-                              widget.onItemTapped(3);
-                            },
-                            // Make sure the gesture detector is always responsive
-                            behavior: HitTestBehavior.opaque,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                AppIcons.bottomBarServices(
-                                  color:
-                                      widget.selectedIndex == 3
-                                          ? Theme.of(
-                                            context,
-                                          ).colorScheme.primary
-                                          : Colors.black,
-                                  isActive: widget.selectedIndex == 3,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'SERVICES',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.normal,
+                          // Empty space for the center button
+                          Expanded(flex: 5, child: Container()),
+                          // Services
+                          Expanded(
+                            flex: 4,
+                            child: GestureDetector(
+                              onTap: () {
+                                widget.onItemTapped(3);
+                              },
+                              // Make sure the gesture detector is always responsive
+                              behavior: HitTestBehavior.opaque,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AppIcons.bottomBarServices(
                                     color:
                                         widget.selectedIndex == 3
                                             ? Theme.of(
                                               context,
                                             ).colorScheme.primary
                                             : Colors.black,
+                                    isActive: widget.selectedIndex == 3,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'SERVICES',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      color:
+                                          widget.selectedIndex == 3
+                                              ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                              : Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        // Account
-                        Expanded(
-                          flex: 4,
-                          child: GestureDetector(
-                            onTap: () {
-                              widget.onItemTapped(4);
-                            },
-                            // Make sure the gesture detector is always responsive
-                            behavior: HitTestBehavior.opaque,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildProfileIcon(),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'ACCOUNT',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.normal,
-                                    color:
-                                        widget.selectedIndex == 4
-                                            ? Theme.of(
-                                              context,
-                                            ).colorScheme.primary
-                                            : Colors.black,
+                          // Account
+                          Expanded(
+                            flex: 4,
+                            child: GestureDetector(
+                              onTap: () {
+                                widget.onItemTapped(4);
+                              },
+                              // Make sure the gesture detector is always responsive
+                              behavior: HitTestBehavior.opaque,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _buildProfileIcon(),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'ACCOUNT',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      color:
+                                          widget.selectedIndex == 4
+                                              ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                              : Colors.black,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    // Small spacer at bottom
-                    const SizedBox(height: 4),
-                  ],
+                        ],
+                      ),
+                      // Small spacer at bottom
+                      const SizedBox(height: 4),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // Center button (Offers) - Make it fully clickable while maintaining overflow
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 30, // Position at the top of our taller container
-            child: Center(
-              child: Material(
-                color: Colors.transparent, // Important for touch events
-                child: InkWell(
-                  // Using InkWell instead of GestureDetector for better touch response
-                  borderRadius: BorderRadius.circular(
-                    45,
-                  ), // Match the circle radius
-                  splashColor: Colors.transparent, // No splash effect
-                  highlightColor: Colors.transparent, // No highlight effect
-                  onTap: () {
-                    widget.onItemTapped(2);
-                  },
-                  child: Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: AppTheme.meaRed,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: AppIcons.bottomBarOffers(
-                        color: AppTheme.meaYellow,
-                        size: 35,
-                        isActive: widget.selectedIndex == 2,
+            // Center button (Offers) - Make it fully clickable while maintaining overflow
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -25, // Position at the top of our taller container
+              child: Center(
+                child: Material(
+                  color: Colors.transparent, // Important for touch events
+                  child: InkWell(
+                    // Using InkWell instead of GestureDetector for better touch response
+                    borderRadius: BorderRadius.circular(
+                      45,
+                    ), // Match the circle radius
+                    splashColor: Colors.transparent, // No splash effect
+                    highlightColor: Colors.transparent, // No highlight effect
+                    onTap: () {
+                      widget.onItemTapped(2);
+                    },
+                    child: Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: AppTheme.meaRed,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: AppIcons.bottomBarOffers(
+                          color: AppTheme.meaYellow,
+                          size: 35,
+                          isActive: widget.selectedIndex == 2,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

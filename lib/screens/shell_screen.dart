@@ -106,7 +106,7 @@ class _ShellScreenState extends State<ShellScreen>
     debugPrint(
       'DEBUG: Bottom nav item tapped with index: $index, current selectedIndex: $_selectedIndex',
     );
-    
+
     // Always navigate using _navigateTo to ensure consistent route handling
     // This prevents "Screen not found" errors by maintaining a consistent navigation pattern
     switch (index) {
@@ -126,7 +126,7 @@ class _ShellScreenState extends State<ShellScreen>
         _navigateTo('/account');
         break;
     }
-    
+
     // Close drawer if open for any tab selection
     if (_isMenuOpen) {
       setState(() {

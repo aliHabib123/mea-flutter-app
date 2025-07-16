@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 import 'package:mea_mobile/widgets/blue_info_banner.dart';
 import 'package:mea_mobile/widgets/full_width_banner.dart';
 import 'package:mea_mobile/widgets/mea_screen_wrapper.dart';
@@ -167,7 +168,7 @@ class _AboutUsContentState extends State<AboutUsContent> {
                 // Social Media Banner
                 const BlueInfoBanner(type: BannerType.social),
 
-                const SizedBox(height: 74),
+                SizedBox(height: UIHelper.calculateBottomPadding(context)),
               ],
             ),
           ),

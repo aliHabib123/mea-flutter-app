@@ -9,6 +9,7 @@ import 'package:mea_mobile/widgets/full_width_banner.dart';
 
 import 'dart:developer' as developer;
 import 'package:shimmer/shimmer.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 
 /// A screen that displays crew sales box information
 class CrewSalesBoxScreen extends StatelessWidget {
@@ -261,7 +262,7 @@ class _CrewSalesBoxContentState extends State<CrewSalesBoxContent> {
           const BlueInfoBanner(type: BannerType.loyalty),
 
           // Bottom padding to avoid overlap with navigation bar
-          const SizedBox(height: 90),
+          SizedBox(height: UIHelper.calculateBottomPadding(context)),
         ],
       ),
     );

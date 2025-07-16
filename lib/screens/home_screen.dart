@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 
 import 'package:mea_mobile/models/offer_model.dart';
 import 'package:mea_mobile/screens/offer_details_screen.dart';
@@ -96,7 +97,9 @@ class _HomeContentState extends State<HomeContent> {
     }
   }
 
-  @override
+  // Removed local _calculateBottomPadding method
+  // Now using the shared UIHelper.calculateBottomPadding method
+
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
@@ -139,8 +142,8 @@ class _HomeContentState extends State<HomeContent> {
           // Loyalty Points Banner
           BlueInfoBanner(type: BannerType.loyalty),
 
-          // Bottom spacing for navigation bar
-          const SizedBox(height: 75),
+          // Bottom spacing for navigation bar - only add minimal padding if needed
+          SizedBox(height: UIHelper.calculateBottomPadding(context)),
         ],
       ),
     );

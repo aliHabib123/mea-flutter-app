@@ -4,6 +4,7 @@ import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/screens/media_details_screen.dart';
 import 'package:mea_mobile/services/media/media_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 
 class MediaScreen extends StatelessWidget {
   const MediaScreen({super.key});
@@ -192,6 +193,7 @@ class _MediaScreenContentState extends State<MediaScreenContent> {
                     : _buildMediaList(),
           ),
         ),
+        SizedBox(height: UIHelper.calculateBottomPadding(context)),
       ],
     );
   }

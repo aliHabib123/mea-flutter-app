@@ -8,6 +8,7 @@ import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:signature/signature.dart';
 import 'package:shimmer/shimmer.dart';
@@ -112,68 +113,80 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         // Set dropdown values
         _selectedBloodType = _user?.bloodType;
         _selectedGender = _user?.gender;
-        
+
         // Debug print for user type
-        debugPrint('User type from API: ${_user?.userType?.name ?? _user?.userTypeString}');
-        
+        debugPrint(
+          'User type from API: ${_user?.userType?.name ?? _user?.userTypeString}',
+        );
+
         // Set user type and ensure it matches one of the available options
         if (_user?.userType?.name != null || _user?.userTypeString != null) {
           _selectedUserType = _user?.userType?.name ?? _user?.userTypeString;
-          
+
           // Check if the type exists in our options
-          final typeExists = userTypeOptions.any((option) => 
-            option['value'] == _selectedUserType);
-            
+          final typeExists = userTypeOptions.any(
+            (option) => option['value'] == _selectedUserType,
+          );
+
           debugPrint('User type exists in options: $typeExists');
-          
+
           if (!typeExists && _selectedUserType != null) {
             // If not found, try to find a case-insensitive match
             bool foundMatch = false;
             for (final option in userTypeOptions) {
-              if (option['value']!.toLowerCase() == _selectedUserType!.toLowerCase()) {
+              if (option['value']!.toLowerCase() ==
+                  _selectedUserType!.toLowerCase()) {
                 _selectedUserType = option['value'];
-                debugPrint('Found case-insensitive match for user type: ${option['value']}');
+                debugPrint(
+                  'Found case-insensitive match for user type: ${option['value']}',
+                );
                 foundMatch = true;
                 break;
               }
             }
-            
+
             // If still no match, set to null to avoid dropdown errors
             if (!foundMatch) {
-              debugPrint('No match found for user type: $_selectedUserType, setting to null');
+              debugPrint(
+                'No match found for user type: $_selectedUserType, setting to null',
+              );
               _selectedUserType = null;
             }
           }
         }
-        
+
         // Debug print for user position
         debugPrint('User position from API: ${_user?.userPosition}');
-        
+
         // Set user position and ensure it matches one of the available options
         if (_user?.userPosition != null) {
           _selectedUserPosition = _user!.userPosition;
-          
+
           // Check if the position exists in our options
-          final positionExists = userPositionOptions.any((option) => 
-            option['value'] == _selectedUserPosition);
-            
+          final positionExists = userPositionOptions.any(
+            (option) => option['value'] == _selectedUserPosition,
+          );
+
           debugPrint('Position exists in options: $positionExists');
-          
+
           if (!positionExists) {
             // If not found, try to find a case-insensitive match
             bool foundMatch = false;
             for (final option in userPositionOptions) {
-              if (option['value']!.toLowerCase() == _selectedUserPosition!.toLowerCase()) {
+              if (option['value']!.toLowerCase() ==
+                  _selectedUserPosition!.toLowerCase()) {
                 _selectedUserPosition = option['value'];
                 debugPrint('Found case-insensitive match: ${option['value']}');
                 foundMatch = true;
                 break;
               }
             }
-            
+
             // If still no match, set to null to avoid dropdown errors
             if (!foundMatch) {
-              debugPrint('No match found for user position: $_selectedUserPosition, setting to null');
+              debugPrint(
+                'No match found for user position: $_selectedUserPosition, setting to null',
+              );
               _selectedUserPosition = null;
             }
           }
@@ -762,7 +775,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         _buildSectionHeader('Personal Information'),
 
                         // Staff Number (only for non-regular users) & Full Name field
-                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
+                        if (_user?.userTypeString != 'regular' &&
+                            _user?.userType?.name != 'regular')
                           Row(
                             children: [
                               Expanded(
@@ -827,124 +841,133 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
 
                         // User Type dropdown - Only show if user is not 'regular' type
-                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withAlpha(30),
-                            borderRadius: BorderRadius.zero,
-                            border:
-                                _hasError['userType'] == true
-                                    ? Border.all(color: Colors.red, width: 1.0)
-                                    : Border.all(
-                                      color: Colors.grey.withAlpha(80),
-                                      width: 1.0,
-                                    ),
-                          ),
-                          child: DropdownButtonFormField<String>(
-                            value: _selectedUserType,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: 'Title',
-                              labelStyle: GoogleFonts.poppins(
-                                color: Colors.black54,
-                                fontSize: 14,
-                              ),
-                              border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
-                              errorStyle: const TextStyle(height: 0),
+                        if (_user?.userTypeString != 'regular' &&
+                            _user?.userType?.name != 'regular')
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withAlpha(30),
+                              borderRadius: BorderRadius.zero,
+                              border:
+                                  _hasError['userType'] == true
+                                      ? Border.all(
+                                        color: Colors.red,
+                                        width: 1.0,
+                                      )
+                                      : Border.all(
+                                        color: Colors.grey.withAlpha(80),
+                                        width: 1.0,
+                                      ),
                             ),
-                            items: userTypeOptions.map((option) {
-                              return DropdownMenuItem<String>(
-                                value: option['value'],
-                                child: Text(
-                                  option['display']!,
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.black87,
-                                    fontSize: 14,
-                                  ),
+                            child: DropdownButtonFormField<String>(
+                              value: _selectedUserType,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Title',
+                                labelStyle: GoogleFonts.poppins(
+                                  color: Colors.black54,
+                                  fontSize: 14,
                                 ),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedUserType = value;
-                                _hasError['userType'] = false;
-                              });
-                            },
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                errorStyle: const TextStyle(height: 0),
+                              ),
+                              items:
+                                  userTypeOptions.map((option) {
+                                    return DropdownMenuItem<String>(
+                                      value: option['value'],
+                                      child: Text(
+                                        option['display']!,
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black87,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                              onChanged: (value) {
                                 setState(() {
-                                  _hasError['userType'] = true;
+                                  _selectedUserType = value;
+                                  _hasError['userType'] = false;
                                 });
-                                return '';
-                              }
-                              setState(() {
-                                _hasError['userType'] = false;
-                              });
-                              return null;
-                            },
+                              },
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  setState(() {
+                                    _hasError['userType'] = true;
+                                  });
+                                  return '';
+                                }
+                                setState(() {
+                                  _hasError['userType'] = false;
+                                });
+                                return null;
+                              },
+                            ),
                           ),
-                        ),
 
                         // User Position dropdown - Only show if user is not 'regular' type
-                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular')
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.withAlpha(30),
-                            borderRadius: BorderRadius.zero,
-                            border:
-                                _hasError['userPosition'] == true
-                                    ? Border.all(color: Colors.red, width: 1.0)
-                                    : Border.all(
-                                      color: Colors.grey.withAlpha(80),
-                                      width: 1.0,
-                                    ),
-                          ),
-                          child: DropdownButtonFormField<String>(
-                            value: _selectedUserPosition,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: 'Position',
-                              labelStyle: GoogleFonts.poppins(
-                                color: Colors.black54,
-                                fontSize: 14,
-                              ),
-                              border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
-                              errorStyle: const TextStyle(height: 0),
-                            ),
-                            items:
-                                userPositionOptions.map((option) {
-                                  return DropdownMenuItem<String>(
-                                    value: option['value'],
-                                    child: Text(
-                                      option['display']!,
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.black87,
-                                        fontSize: 14,
+                        if (_user?.userTypeString != 'regular' &&
+                            _user?.userType?.name != 'regular')
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withAlpha(30),
+                              borderRadius: BorderRadius.zero,
+                              border:
+                                  _hasError['userPosition'] == true
+                                      ? Border.all(
+                                        color: Colors.red,
+                                        width: 1.0,
+                                      )
+                                      : Border.all(
+                                        color: Colors.grey.withAlpha(80),
+                                        width: 1.0,
                                       ),
-                                    ),
-                                  );
-                                }).toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedUserPosition = value;
-                                _hasError['userPosition'] = false;
-                              });
-                            },
-                            validator: (value) {
-                              return null; // Not required
-                            },
+                            ),
+                            child: DropdownButtonFormField<String>(
+                              value: _selectedUserPosition,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Position',
+                                labelStyle: GoogleFonts.poppins(
+                                  color: Colors.black54,
+                                  fontSize: 14,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                errorStyle: const TextStyle(height: 0),
+                              ),
+                              items:
+                                  userPositionOptions.map((option) {
+                                    return DropdownMenuItem<String>(
+                                      value: option['value'],
+                                      child: Text(
+                                        option['display']!,
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black87,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  _selectedUserPosition = value;
+                                  _hasError['userPosition'] = false;
+                                });
+                              },
+                              validator: (value) {
+                                return null; // Not required
+                              },
+                            ),
                           ),
-                        ),
 
                         // Gender & Blood Type fields removed
                         // These fields are kept in the state but removed from the UI
@@ -1086,7 +1109,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
 
                         // Signature Section - Only show if user is not 'regular' type
-                        if (_user?.userTypeString != 'regular' && _user?.userType?.name != 'regular') ...[  
+                        if (_user?.userTypeString != 'regular' &&
+                            _user?.userType?.name != 'regular') ...[
                           _buildSectionHeader('Signature'),
 
                           Container(
@@ -1097,102 +1121,103 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             child: Column(
                               children: [
-                              if (_hasSignature && _signatureImage != null)
-                                // Show saved signature
-                                Container(
-                                  width: double.infinity,
-                                  height: 200,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Image.memory(
-                                    _signatureImage!,
-                                    fit: BoxFit.contain,
-                                  ),
-                                )
-                              else if (_signatureUrl != null &&
-                                  !_signatureChanged)
-                                // Show signature from URL only if it hasn't been changed/cleared
-                                Container(
-                                  width: double.infinity,
-                                  height: 200,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Image.network(
-                                    _signatureUrl!,
-                                    fit: BoxFit.contain,
-                                    loadingBuilder: (
-                                      context,
-                                      child,
-                                      loadingProgress,
-                                    ) {
-                                      if (loadingProgress == null) return child;
-                                      return Center(
-                                        child: CircularProgressIndicator(
-                                          value:
-                                              loadingProgress
-                                                          .expectedTotalBytes !=
-                                                      null
-                                                  ? loadingProgress
-                                                          .cumulativeBytesLoaded /
-                                                      loadingProgress
-                                                          .expectedTotalBytes!
-                                                  : null,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                )
-                              else
-                                // Signature pad
-                                Container(
-                                  width: double.infinity,
-                                  height: 200,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Signature(
-                                    controller: _signatureController,
-                                    backgroundColor: Colors.white,
-                                  ),
-                                ),
-
-                              // Signature actions
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    TextButton.icon(
-                                      onPressed: _clearSignature,
-                                      icon: const Icon(Icons.clear),
-                                      label: Text('Clear'),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: Colors.red,
-                                      ),
+                                if (_hasSignature && _signatureImage != null)
+                                  // Show saved signature
+                                  Container(
+                                    width: double.infinity,
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
-                                    if (!_hasSignature &&
-                                        (_signatureUrl == null ||
-                                            _signatureChanged))
+                                    child: Image.memory(
+                                      _signatureImage!,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  )
+                                else if (_signatureUrl != null &&
+                                    !_signatureChanged)
+                                  // Show signature from URL only if it hasn't been changed/cleared
+                                  Container(
+                                    width: double.infinity,
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Image.network(
+                                      _signatureUrl!,
+                                      fit: BoxFit.contain,
+                                      loadingBuilder: (
+                                        context,
+                                        child,
+                                        loadingProgress,
+                                      ) {
+                                        if (loadingProgress == null)
+                                          return child;
+                                        return Center(
+                                          child: CircularProgressIndicator(
+                                            value:
+                                                loadingProgress
+                                                            .expectedTotalBytes !=
+                                                        null
+                                                    ? loadingProgress
+                                                            .cumulativeBytesLoaded /
+                                                        loadingProgress
+                                                            .expectedTotalBytes!
+                                                    : null,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  )
+                                else
+                                  // Signature pad
+                                  Container(
+                                    width: double.infinity,
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Signature(
+                                      controller: _signatureController,
+                                      backgroundColor: Colors.white,
+                                    ),
+                                  ),
+
+                                // Signature actions
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
                                       TextButton.icon(
-                                        onPressed: _saveSignature,
-                                        icon: const Icon(Icons.check),
-                                        label: Text('Save'),
+                                        onPressed: _clearSignature,
+                                        icon: const Icon(Icons.clear),
+                                        label: Text('Clear'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: Colors.green,
+                                          foregroundColor: Colors.red,
                                         ),
                                       ),
-                                  ],
+                                      if (!_hasSignature &&
+                                          (_signatureUrl == null ||
+                                              _signatureChanged))
+                                        TextButton.icon(
+                                          onPressed: _saveSignature,
+                                          icon: const Icon(Icons.check),
+                                          label: Text('Save'),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Colors.green,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
                         ],
 
                         const SizedBox(height: 24),
@@ -1270,9 +1295,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                 email: _emailController.text,
                                                 mobile: _mobileController.text,
                                                 staffNumber:
-                                                    _user?.userTypeString != 'regular' && _user?.userType?.name != 'regular' ? 
-                                                    _staffNumberController.text.isEmpty ? null : _staffNumberController.text : 
-                                                    null,
+                                                    _user?.userTypeString !=
+                                                                'regular' &&
+                                                            _user
+                                                                    ?.userType
+                                                                    ?.name !=
+                                                                'regular'
+                                                        ? _staffNumberController
+                                                                .text
+                                                                .isEmpty
+                                                            ? null
+                                                            : _staffNumberController
+                                                                .text
+                                                        : null,
                                                 address:
                                                     _addressController.text,
                                                 gender: _selectedGender,
@@ -1322,13 +1357,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             // Use refreshToken to get the latest user data
                                             await _authService.refreshToken();
                                             final refreshedUser =
-                                                await _authService.getCurrentUser();
-                                                
+                                                await _authService
+                                                    .getCurrentUser();
+
                                             // Handle possible null user
                                             if (refreshedUser == null) {
-                                              throw Exception('Failed to refresh user data');
+                                              throw Exception(
+                                                'Failed to refresh user data',
+                                              );
                                             }
-                                                
+
                                             debugPrint(
                                               'PROFILE UPDATE: Profile refreshed from server: ${refreshedUser.name}',
                                             );
@@ -1360,7 +1398,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                               if (_signatureChanged &&
                                                   _hasSignature) {
                                                 _signatureUrl =
-                                                    refreshedUser.signatureUrl; // Safe because we checked for null user
+                                                    refreshedUser
+                                                        .signatureUrl; // Safe because we checked for null user
                                                 _signatureChanged =
                                                     false; // Reset the change flag
                                               }
@@ -1713,7 +1752,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        SizedBox(height: 32),
+                        SizedBox(height: 90),
                       ],
                     ),
                   ),

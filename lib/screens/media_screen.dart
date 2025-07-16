@@ -5,6 +5,7 @@ import 'package:mea_mobile/models/media_model.dart';
 import 'package:mea_mobile/screens/media_details_screen.dart';
 import 'package:mea_mobile/services/media/media_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
+import 'package:mea_mobile/util/ui_helper.dart';
 
 class MediaScreen extends StatefulWidget {
   const MediaScreen({super.key});
@@ -118,9 +119,9 @@ class _MediaScreenState extends State<MediaScreen> {
       });
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load more media: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to load more media: $e')));
     }
   }
 
@@ -173,16 +174,24 @@ class _MediaScreenState extends State<MediaScreen> {
 
         // Content area
         Expanded(
-          child: RefreshIndicator(
-            onRefresh: _loadMediaItems,
-            child:
-                _isLoading
-                    ? _buildLoadingState()
-                    : _hasError
-                    ? _buildErrorState()
-                    : _mediaItems.isEmpty
-                    ? _buildEmptyState()
-                    : _buildMediaList(),
+          child: Column(
+            children: [
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _loadMediaItems,
+                  child:
+                      _isLoading
+                          ? _buildLoadingState()
+                          : _hasError
+                          ? _buildErrorState()
+                          : _mediaItems.isEmpty
+                          ? _buildEmptyState()
+                          : _buildMediaList(),
+                ),
+              ),
+              // Bottom padding inside the Expanded container
+              const SizedBox(height: 200),
+            ],
           ),
         ),
       ],
@@ -216,9 +225,15 @@ class _MediaScreenState extends State<MediaScreen> {
   }
 
   Widget _buildMediaList() {
+    // Add additional padding at the bottom to prevent content from being hidden behind the navigation bar
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.only(
+        left: 16,
+        top: 16,
+        right: 16,
+        bottom: UIHelper.calculateBottomPadding(context),
+      ),
       itemCount: _mediaItems.length + (_hasMoreData ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == _mediaItems.length) {
