@@ -85,36 +85,85 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
     int index,
     DateTime start,
     DateTime end,
-    int days,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Holiday $index:',
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-              fontSize: 14,
+    int days, {
+    required int leaveId,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey.shade200, width: 1.0),
+        ),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            // Main content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // First row with Holiday number and days together
+                  Row(
+                    children: [
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Holiday $index: ',
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                                fontSize: 14,
+                              ),
+                            ),
+                            TextSpan(
+                              text: '($days DAYS)',
+                              style: GoogleFonts.poppins(
+                                color: AppTheme.meaRed,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  // Second row with date range
+                  Text(
+                    '${_formatDate(start)} - ${_formatDate(end)}',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.black87,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${_formatDate(start)} - ${_formatDate(end)}',
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.normal,
-              color: Colors.black87,
-              fontSize: 14,
+            // Delete button
+            SizedBox(
+              width: 40,
+              child: Center(
+                child: IconButton(
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: AppTheme.meaRed,
+                    size: 22,
+                  ),
+                  onPressed: () => _showDeleteConfirmation(context, leaveId),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  splashRadius: 20,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '($days DAYS)',
-            style: GoogleFonts.poppins(color: AppTheme.meaRed, fontSize: 14),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -130,10 +179,7 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
     if (_selectedRange == null) return;
 
     // Show initial message before any async operations
-    showSuccessFlushbar(
-      context,
-      'Submitting leave request...',
-    );
+    showSuccessFlushbar(context, 'Submitting leave request...');
 
     try {
       // Prepare data for API call
@@ -155,10 +201,7 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
       }
 
       // Create service
-      final service = AnnualLeavesService(
-        apiKey: apiKey,
-        jwtToken: jwtToken,
-      );
+      final service = AnnualLeavesService(apiKey: apiKey, jwtToken: jwtToken);
 
       // Second async operation - submit leave request
       final response = await service.submitAnnualLeave(
@@ -179,6 +222,8 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
 
         // Third async operation - fetch updated leaves
         await _fetchAnnualLeaves();
+      } else if (response['success'] == false) {
+        _showError(response['message']);
       } else if (response['errors'] != null) {
         final errors = response['errors'] as Map<String, dynamic>;
         final errorMsg = errors.values
@@ -204,6 +249,99 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
   void _showError(String message) {
     if (!mounted) return;
     showErrorFlushbar(context, message);
+  }
+
+  // Show confirmation dialog before deleting annual leave
+  void _showDeleteConfirmation(BuildContext context, int leaveId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(
+            'Delete Annual Leave',
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to delete this annual leave request?',
+            style: GoogleFonts.poppins(fontSize: 16),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text(
+                'CANCEL',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[700],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(); // Close the dialog
+              },
+            ),
+            TextButton(
+              child: Text(
+                'DELETE',
+                style: GoogleFonts.poppins(
+                  color: AppTheme.meaRed,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(); // Close the dialog
+                _deleteAnnualLeave(leaveId); // Execute delete operation
+              },
+            ),
+          ],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          backgroundColor: Colors.white,
+          elevation: 5,
+        );
+      },
+    );
+  }
+
+  // Delete annual leave request
+  Future<void> _deleteAnnualLeave(int leaveId) async {
+    _showSuccess('Processing deletion request...');
+
+    try {
+      final apiKey = ApiConstants.apiKey;
+      final jwtToken = await AuthService().getToken();
+
+      if (!mounted) return;
+
+      // Handle null token case
+      if (jwtToken == null) {
+        _showError('You must be logged in.');
+        return;
+      }
+
+      // Create service
+      final service = AnnualLeavesService(apiKey: apiKey, jwtToken: jwtToken);
+
+      // Send delete request
+      final response = await service.deleteAnnualLeave(leaveId);
+
+      if (!mounted) return;
+
+      // Handle response
+      if (response['success'] == true) {
+        _showSuccess('Annual leave deleted successfully');
+
+        // Refresh annual leaves list
+        await _fetchAnnualLeaves();
+      } else {
+        _showError(response['message'] ?? 'Failed to delete annual leave');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showError('Error: $e');
+    }
   }
 
   Future<void> _pickDateRange() async {
@@ -365,12 +503,14 @@ class _AnnualLeavesContentState extends State<_AnnualLeavesContent> {
                         final start = DateTime.parse(leave['start_date']);
                         final end = DateTime.parse(leave['end_date']);
                         final days = leave['number_of_days'] ?? 0;
+                        final leaveId = leave['id'] as int;
                         return _buildHolidayRow(
                           context,
                           idx + 1,
                           start,
                           end,
                           days,
+                          leaveId: leaveId,
                         );
                       } else if (idx == _leaves.length) {
                         return Padding(

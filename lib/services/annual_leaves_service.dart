@@ -29,4 +29,9 @@ class AnnualLeavesService {
     );
     return response as Map<String, dynamic>;
   }
+  
+  Future<Map<String, dynamic>> deleteAnnualLeave(int id) async {
+    final response = await _apiService.delete('/api/annual-leaves/$id');
+    return response as Map<String, dynamic>;
+  }
 }

@@ -170,14 +170,19 @@ class _MEABottomNavigationBarState extends State<MEABottomNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
-    // print(
-    //   'DEBUG: Building MEABottomNavigationBar with selectedIndex: ${widget.selectedIndex}',
-    // );
+    // Check if we're on iOS
+    final isiOS = Theme.of(context).platform == TargetPlatform.iOS;
+    
+    // Debug info for troubleshooting
+    debugPrint('MEABottomNavigationBar - Platform is iOS: $isiOS');
+    debugPrint('MEABottomNavigationBar - Bottom padding: ${MediaQuery.of(context).padding.bottom}');
+    
     // Create a taller container to ensure the overflow area is included in the touch area
     // The extendBody: true flag must be set on the Scaffold that uses this widget
     return SafeArea(
-      // Set bottom to true to ensure the navigation bar appears above system navigation buttons
-      bottom: true,
+      // Only add bottom padding on Android to ensure the navigation bar appears above system buttons
+      // On iOS, we don't want this extra padding
+      bottom: !isiOS,
       child: SizedBox(
         height: 75, // Increased height to include the overflowed button
         child: Stack(
