@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/api/api_service.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:uuid/uuid.dart';
 
 /// Service for handling authentication
 class AuthService {
@@ -374,15 +376,57 @@ class AuthService {
     }
   }
 
+  /// Get FCM token for push notifications
+  Future<String?> getFcmToken() async {
+    try {
+      return await FirebaseMessaging.instance.getToken();
+    } catch (e) {
+      debugPrint('Error getting FCM token: $e');
+      return null;
+    }
+  }
+
+  /// Get device unique ID
+  Future<String> getDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? deviceId = prefs.getString('device_id');
+    
+    // If no device ID exists, generate a new one and store it
+    if (deviceId == null) {
+      deviceId = const Uuid().v4();
+      await prefs.setString('device_id', deviceId);
+      debugPrint('Generated new device ID: $deviceId');
+    }
+    
+    return deviceId;
+  }
+
   /// Login a user with login and password
   Future<UserModel> login({
     required String email,
     required String password,
+    String? fcmToken,
+    String? deviceId,
   }) async {
     try {
+      // Get FCM token if not provided
+      final fcmTokenToUse = fcmToken ?? await getFcmToken();
+      
+      // Get device ID if not provided
+      final uniqueDeviceId = deviceId ?? await getDeviceId();
+      
       // Prepare login data
-      final data = {'login': email, 'password': password};
+      final data = {
+        'login': email, 
+        'password': password,
+        // Include FCM token and device info if available
+        if (fcmTokenToUse != null) 'fcm_token': fcmTokenToUse,
+        'device_type': Platform.isIOS ? 'ios' : 'android',
+        'device_id': uniqueDeviceId,
+      };
 
+      debugPrint('Sending login request with FCM token: ${fcmTokenToUse != null}');
+      
       // Make login request
       final response = await _apiService.post(ApiConstants.login, data: data);
 
@@ -431,14 +475,37 @@ class AuthService {
   }
 
   /// Logout the current user
-  Future<void> logout() async {
+  Future<void> logout({bool sendDeviceInfo = true}) async {
     try {
       // Call logout API if token exists
       final token = await getToken();
       if (token != null) {
         try {
+          Map<String, dynamic>? data;
+          
+          // Include device info if requested
+          if (sendDeviceInfo) {
+            // Try to get device ID first (more reliable for tracking specific devices)
+            final deviceId = await getDeviceId();
+            
+            if (deviceId.isNotEmpty) {
+              data = {'device_id': deviceId};
+              debugPrint('Sending device_id with logout request: $deviceId');
+            } else {
+              // Fall back to FCM token if device ID is not available
+              final fcmToken = await getFcmToken();
+              if (fcmToken != null) {
+                data = {'fcm_token': fcmToken};
+                debugPrint('Sending fcm_token with logout request: $fcmToken');
+              }
+            }
+          }
+          
           // Call the logout endpoint to invalidate the token on the server
-          final response = await _apiService.post(ApiConstants.logout);
+          final response = await _apiService.post(
+            ApiConstants.logout, 
+            data: data,
+          );
           debugPrint('Logout successful: ${response['message']}');
         } catch (e) {
           debugPrint('Logout API error: $e');
