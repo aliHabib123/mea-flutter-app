@@ -1,12 +1,16 @@
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/services/syndicate/syndicate_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
-import 'package:mea_mobile/widgets/loading_dialog.dart';
+import 'package:mea_mobile/theme/app_theme.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
+import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/success_message.dart';
+import 'package:signature/signature.dart';
+import 'package:path_provider/path_provider.dart';
 
 class SyndicateRegistrationScreen extends StatefulWidget {
   const SyndicateRegistrationScreen({super.key});
@@ -49,6 +53,17 @@ class _SyndicateRegistrationScreenState
   Map<String, bool> _hasError = {};
   Map<String, List<String>>? _validationErrors;
 
+  // Signature controller
+  final SignatureController _signatureController = SignatureController(
+    penStrokeWidth: 3,
+    penColor: Colors.black,
+    exportBackgroundColor: Colors.white,
+  );
+
+  // Signature data
+  Uint8List? _signatureImage;
+  bool _hasSignature = false;
+
   @override
   void dispose() {
     _employmentNumberController.dispose();
@@ -66,7 +81,145 @@ class _SyndicateRegistrationScreenState
     _syndicateMembershipNumberController.dispose();
     _dateOfMembershipController.dispose();
     _scrollController.dispose();
+    _signatureController.dispose();
     super.dispose();
+  }
+  
+  // Clear the signature
+  void _clearSignature() {
+    setState(() {
+      _signatureController.clear();
+      _signatureImage = null;
+      _hasSignature = false;
+    });
+  }
+  
+  // Show signature dialog
+  Future<void> _showSignatureDialog() async {
+    // Reset signature state
+    _clearSignature();
+    
+    // Show dialog with signature pad
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          insetPadding: EdgeInsets.zero, // Remove default dialog margins
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          backgroundColor: Colors.white,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final screenWidth = MediaQuery.of(context).size.width;
+              final dialogWidth = screenWidth * 0.98; // 98% of screen width
+              final maxDialogWidth = 600.0;
+              return Container(
+                width: screenWidth < 700 ? dialogWidth : maxDialogWidth,
+                padding: const EdgeInsets.only(top: 16, bottom: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'YOUR SIGNATURE',
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Please sign in the box below.',
+                      style: GoogleFonts.poppins(fontSize: 12),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 300,
+                      width: double.infinity, // This will fill the dialog
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.zero,
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.zero,
+                        child: Signature(
+                          controller: _signatureController,
+                          backgroundColor: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => _signatureController.clear(),
+                      icon: const Icon(Icons.clear, color: Colors.red),
+                      label: const Text(
+                        'CLEAR',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: Text(
+                            'CANCEL',
+                            style: GoogleFonts.poppins(
+                              color: Colors.grey[700],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (_signatureController.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please provide a signature'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
+                            Navigator.of(context).pop(true);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.meaRed,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(
+                            'SAVE SIGNATURE',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+    
+    // If user confirmed with a signature, process it
+    if (result == true) {
+      // Process the signature after dialog is closed
+      final signature = await _signatureController.toPngBytes();
+      
+      // Check if still mounted after async operation
+      if (!mounted) return;
+      
+      setState(() {
+        _signatureImage = signature;
+        _hasSignature = true;
+        _hasError['signature'] = false;
+      });
+      
+      debugPrint('Signature saved: ${_signatureImage?.length} bytes');
+    }
   }
 
   Future<void> _selectDate(
@@ -135,6 +288,12 @@ class _SyndicateRegistrationScreenState
 
     if (_selectedMaritalStatus == null) {
       _hasError['marital_status'] = true;
+      isValid = false;
+    }
+    
+    // Validate signature
+    if (!_hasSignature || _signatureImage == null) {
+      _hasError['signature'] = true;
       isValid = false;
     }
 
@@ -216,20 +375,34 @@ class _SyndicateRegistrationScreenState
         requestBody['spouse_name'] = _spouseNameController.text;
       }
 
-      // Add syndicate membership number and date if provided
+      // Add syndicate membership fields if provided
       if (_syndicateMembershipNumberController.text.isNotEmpty) {
         requestBody['syndicate_membership_number'] =
             _syndicateMembershipNumberController.text;
       }
+
       if (_dateOfMembershipController.text.isNotEmpty) {
         requestBody['date_of_membership'] = _dateOfMembershipController.text;
       }
 
-      // Use the syndicate service to make the API request
+      // Use the syndicate service to make the API request with multipart form for signature
       try {
         final syndicateService = SyndicateService();
-        await syndicateService.registerSyndicate(requestBody);
-
+        
+        // If we have a signature, create a temp file and submit as multipart
+        if (_hasSignature && _signatureImage != null) {
+          // Create temp file for signature
+          final tempDir = await getTemporaryDirectory();
+          final signatureFile = File('${tempDir.path}/signature.png');
+          await signatureFile.writeAsBytes(_signatureImage!);
+          
+          // Submit with signature file
+          await syndicateService.registerSyndicateWithSignature(requestBody, signatureFile);
+        } else {
+          // Submit without signature
+          await syndicateService.registerSyndicate(requestBody);
+        }
+        
         // Check if widget is still mounted before proceeding
         if (!mounted) return;
 
@@ -1171,6 +1344,94 @@ class _SyndicateRegistrationScreenState
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 24),
+                            
+                            // Signature Section
+                            _buildSectionHeader('Signature'),
+                            
+                            // Signature field
+                            Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.withAlpha(30),
+                                borderRadius: BorderRadius.zero,
+                                border: _hasError['signature'] == true
+                                  ? Border.all(color: Colors.red, width: 1.0)
+                                  : Border.all(color: Colors.grey.withAlpha(80), width: 1.0),
+                              ),
+                              child: InkWell(
+                                onTap: _showSignatureDialog,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Your Signature *',
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black54,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          Icon(
+                                            _hasSignature ? Icons.check_circle : Icons.edit,
+                                            color: _hasSignature ? Colors.green : Colors.grey,
+                                            size: 24,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      if (_hasSignature)
+                                        Container(
+                                          height: 100,
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey.shade300),
+                                          ),
+                                          child: _signatureImage != null
+                                            ? Image.memory(_signatureImage!)
+                                            : const Center(child: Text('Signature captured')),
+                                        )
+                                      else
+                                        Container(
+                                          height: 60,
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey.shade300),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              'Tap here to sign',
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.grey,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      if (_hasError['signature'] == true)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 8),
+                                          child: Text(
+                                            'Signature is required',
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.red,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               ),
