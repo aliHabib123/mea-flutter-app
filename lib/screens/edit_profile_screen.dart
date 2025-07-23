@@ -8,10 +8,11 @@ import 'package:mea_mobile/constants/app_constants.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/theme/app_theme.dart';
-import 'package:mea_mobile/util/ui_helper.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 import 'package:signature/signature.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:mea_mobile/testing/fcm_token_tester.dart';
+import 'package:flutter/foundation.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -72,6 +73,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     _loadUserProfile();
   }
+
+  // Test FCM token refresh (available in debug mode only)
+  // Widget _buildFcmTestButton() {
+  //   if (!kDebugMode) {
+  //     return const SizedBox.shrink();
+  //   }
+
+  //   return Padding(
+  //     padding: const EdgeInsets.only(top: 16.0),
+  //     child: ElevatedButton.icon(
+  //       onPressed: () => FcmTokenTester.showTestDialog(context),
+  //       icon: const Icon(Icons.settings_remote),
+  //       label: Text(
+  //         'Test FCM Token Refresh',
+  //         style: GoogleFonts.poppins(fontSize: 14),
+  //       ),
+  //       style: ElevatedButton.styleFrom(
+  //         foregroundColor: Colors.white,
+  //         backgroundColor: Colors.blue,
+  //         minimumSize: const Size(200, 45),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   void dispose() {
@@ -1750,8 +1775,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ),
                           ),
-                        ),
 
+                          // FCM token test button
+                        ),
+                        // _buildFcmTestButton(),
                         SizedBox(height: 90),
                       ],
                     ),

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive/hive.dart';
 import 'package:mea_mobile/models/notification_model.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -95,8 +96,25 @@ class NotificationService {
     // Set up token refresh listener
     _messaging.onTokenRefresh.listen((token) {
       debugPrint('FCM Token refreshed in NotificationService: $token');
-      // Here you would typically send this token to your server
+      // Update the token on the backend
+      _updateTokenOnBackend(token);
     });
+  }
+  
+  /// Update the FCM token on the backend when it changes
+  Future<void> _updateTokenOnBackend(String token) async {
+    try {
+      final authService = AuthService();
+      final result = await authService.updateFcmToken(token);
+      
+      if (result) {
+        debugPrint('Successfully updated FCM token on backend');
+      } else {
+        debugPrint('Failed to update FCM token on backend - user may not be logged in');
+      }
+    } catch (e) {
+      debugPrint('Error during FCM token update: $e');
+    }
   }
 
   Future<void> _initLocalNotifications() async {

@@ -49,11 +49,46 @@ class AuthService {
     _apiService.setAuthToken(token);
   }
 
-  /// Clear authentication token
+  /// Clear token from local storage and API service
   Future<void> _clearToken() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     _apiService.clearAuthToken();
+  }
+
+  /// Update FCM token on the backend server
+  /// Returns true if update was successful, false otherwise
+  Future<bool> updateFcmToken(String fcmToken) async {
+    try {
+      // Check if user is logged in before updating token
+      final isUserLoggedIn = await isLoggedIn();
+      if (!isUserLoggedIn) {
+        debugPrint('Cannot update FCM token: User not logged in');
+        return false;
+      }
+      
+      // Get device ID
+      final deviceId = await getDeviceId();
+      
+      // Prepare request data
+      final data = {
+        'fcm_token': fcmToken,
+        'device_type': Platform.isIOS ? 'ios' : 'android',
+        'device_id': deviceId,
+      };
+      
+      // Make API call to update token
+      await _apiService.post(
+        '/api/auth/update-fcm-token', 
+        data: data,
+      );
+      
+      debugPrint('FCM token updated successfully on backend');
+      return true;
+    } catch (e) {
+      debugPrint('Error updating FCM token: $e');
+      return false;
+    }
   }
 
   /// Save user data
