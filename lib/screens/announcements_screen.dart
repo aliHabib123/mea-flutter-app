@@ -226,7 +226,16 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
   Widget _buildNotificationItem(NotificationModel notification) {
     return GestureDetector(
       onTap: () {
-        // Commented out individual notification marking as per requirement
+        // Check if this notification has mutual_id in its payload
+        if (notification.hasMutualId()) {
+          debugPrint('Tapped notification with mutual_id: ${notification.getMutualId()}');
+          
+          // Navigate to the mutual screen using NavigationService
+          // This matches the behavior in the notification system
+          Navigator.pushNamed(context, '/mutual');
+        }
+        
+        // Individual notification marking is commented out as per requirement
         // We now mark all as read when leaving the screen instead
         /*
         setState(() {

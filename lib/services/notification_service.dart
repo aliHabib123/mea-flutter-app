@@ -427,6 +427,7 @@ class NotificationService {
         body: notification.body ?? '',
         receivedAt: DateTime.now(),
         isRead: false,
+        payload: message.data, // Save the notification payload data
       );
 
       // Debug log before saving
@@ -533,7 +534,10 @@ class NotificationService {
     }
 
     // Get all notifications from Hive
-    final notifications = _box.values.toList().reversed.toList();
+    final notifications = _box.values.toList();
+    
+    // Sort notifications by receivedAt date (newest first)
+    notifications.sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
 
     // Debug log the notifications
     debugPrint('Hive box status: isOpen=${_box.isOpen}, length=${_box.length}');

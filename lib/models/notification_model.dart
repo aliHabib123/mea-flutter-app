@@ -18,6 +18,9 @@ class NotificationModel extends HiveObject {
 
   @HiveField(4)
   bool isRead;
+  
+  @HiveField(5)
+  final Map<String, dynamic>? payload;
 
   NotificationModel({
     required this.id,
@@ -25,5 +28,19 @@ class NotificationModel extends HiveObject {
     required this.body,
     required this.receivedAt,
     this.isRead = false,
+    this.payload,
   });
+  
+  // Helper method to check if notification has mutual_id
+  bool hasMutualId() {
+    return payload != null && payload!.containsKey('mutual_id') && payload!['mutual_id'] != null;
+  }
+  
+  // Helper method to get mutual_id from payload
+  String? getMutualId() {
+    if (hasMutualId()) {
+      return payload!['mutual_id'];
+    }
+    return null;
+  }
 }
