@@ -127,8 +127,8 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
     //   'AnnouncementsScreen: Disposing and marking all notifications as read',
     // );
 
-    // Mark all notifications as read when leaving the screen
-    _notificationService.markAllAsRead();
+    // No longer mark all as read automatically when leaving the screen
+    // We now handle read status for individual notifications when tapped
 
     WidgetsBinding.instance.removeObserver(this);
     _notificationSubscription?.cancel();
@@ -165,6 +165,41 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
             autoPlayInterval: const Duration(seconds: 4),
             autoPlayAnimationDuration: const Duration(milliseconds: 1000),
           ),
+          
+          // Toolbar with Mark All as Read button
+          if (_notifications.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Notifications',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _notificationService.markAllAsRead();
+                        // Reload to refresh UI with updated read status
+                        _loadNotifications();
+                      });
+                    },
+                    child: Text(
+                      'Mark All as Read',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.meaRed,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           // Expanded with a SingleChildScrollView to handle overflow
           Expanded(
             child: SingleChildScrollView(
@@ -226,6 +261,15 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
   Widget _buildNotificationItem(NotificationModel notification) {
     return GestureDetector(
       onTap: () {
+        // Mark this specific notification as read when tapped
+        setState(() {
+          if (!notification.isRead) {
+            notification.isRead = true;
+            notification.save();
+            // No need to reset the counter as it's already reset on screen open
+          }
+        });
+        
         // Check if this notification has mutual_id in its payload
         if (notification.hasMutualId()) {
           debugPrint('Tapped notification with mutual_id: ${notification.getMutualId()}');
@@ -234,17 +278,6 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
           // This matches the behavior in the notification system
           Navigator.pushNamed(context, '/mutual');
         }
-        
-        // Individual notification marking is commented out as per requirement
-        // We now mark all as read when leaving the screen instead
-        /*
-        setState(() {
-          if (!notification.isRead) {
-            notification.isRead = true;
-            notification.save();
-          }
-        });
-        */
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -258,9 +291,28 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                margin: const EdgeInsets.only(right: 16, top: 2),
-                child: Icon(Icons.campaign, color: AppTheme.meaRed, size: 50),
+              Stack(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(right: 16, top: 2),
+                    child: Icon(Icons.campaign, color: AppTheme.meaRed, size: 50),
+                  ),
+                  // Show an indicator dot for unread notifications
+                  if (!notification.isRead)
+                    Positioned(
+                      top: 0,
+                      right: 14,
+                      child: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
               ),
               Expanded(
                 child: Column(
@@ -282,7 +334,8 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
                       notification.body,
                       style: GoogleFonts.poppins(
                         fontSize: 14,
-                        color: Colors.black54,
+                        fontWeight: notification.isRead ? FontWeight.normal : FontWeight.w600,
+                        color: notification.isRead ? Colors.black54 : Colors.black87,
                       ),
                     ),
                     const SizedBox(height: 8),

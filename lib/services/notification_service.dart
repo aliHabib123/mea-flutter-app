@@ -389,12 +389,26 @@ class NotificationService {
     // Note: We're ignoring the specific mutualId parameter since we've simplified the flow
     // to always navigate to the general Mutuals screen rather than specific mutual details
     debugPrint('Navigating to general mutuals screen using NavigationService');
-    
-    // Set the flag to navigate to mutual screen
     shouldNavigateToMutualScreen = true;
     
-    // Add a short delay to ensure we're on the main thread when navigation occurs
-    // This ensures navigation works regardless of where the notification was tapped
+    // Find and mark any notifications with this mutual_id as read
+    if (_box.isOpen) {
+      for (var key in _box.keys) {
+        final notification = _box.get(key);
+        if (notification != null && 
+            notification.payload != null && 
+            notification.payload!['mutual_id'] == mutualId && 
+            !notification.isRead) {
+          // Mark as read
+          notification.isRead = true;
+          notification.save();
+          debugPrint('Marked notification with mutual_id: $mutualId as read');
+        }
+      }
+      // Update the unread count after marking read
+      _updateUnreadCount();
+    }
+    
     Future.delayed(Duration.zero, () {
       try {
         // Use the NavigationService to navigate to the mutual screen
