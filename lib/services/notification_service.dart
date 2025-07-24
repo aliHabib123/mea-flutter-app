@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive/hive.dart';
+import 'package:mea_mobile/services/navigation_service.dart';
 import 'package:mea_mobile/models/notification_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 
@@ -151,8 +152,11 @@ class NotificationService {
     await _localNotifications.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        //print('Local notification tapped: ${response.payload}');
-        // Handle notification tap
+        debugPrint('Local notification tapped: ${response.payload}');
+        // Handle notification tap with deep linking
+        if (response.payload != null) {
+          _handleNotificationPayload(response.payload!);
+        }
       },
     );
 
@@ -195,9 +199,9 @@ class NotificationService {
 
         // Save notification to Hive
         _saveNotification(message);
-
-        // We're not showing foreground notifications as per user preference
-        // _showForegroundNotification(message);
+        
+        // Show foreground notification with proper payload for deep linking
+        _showForegroundNotification(message);
       },
       onError: (error) {
         debugPrint('ERROR in FirebaseMessaging.onMessage: $error');
@@ -219,6 +223,18 @@ class NotificationService {
 
         // Use the same saving logic as foreground to ensure consistency
         _saveNotification(message);
+        
+        // Handle deep linking based on notification data
+        if (message.data.containsKey('mutual_id')) {
+          final mutualId = message.data['mutual_id'];
+          debugPrint('Background notification with mutual_id: $mutualId - Navigating to mutual screen');
+          _navigateToMutualScreen(mutualId);
+        } else if (message.data.containsKey('type') && message.data['type'] == 'new_mutual') {
+          if (message.data.containsKey('mutual_id')) {
+            final mutualId = message.data['mutual_id'];
+            _navigateToMutualScreen(mutualId);
+          }
+        }
       },
       onError: (error) {
         debugPrint('ERROR in FirebaseMessaging.onMessageOpenedApp: $error');
@@ -236,9 +252,26 @@ class NotificationService {
         debugPrint('Notification Title: ${initialMessage.notification?.title}');
         debugPrint('Notification Body: ${initialMessage.notification?.body}');
         debugPrint('Data: ${initialMessage.data}');
-
-        // Use the same saving logic as foreground to ensure consistency
+        
+        // Save the initial message notification
         _saveNotification(initialMessage);
+        
+        // Handle deep linking for app opened from terminated state
+        if (initialMessage.data.containsKey('mutual_id')) {
+          final mutualId = initialMessage.data['mutual_id'];
+          debugPrint('Initial message with mutual_id: $mutualId - Navigating to mutual screen');
+          // Add slight delay to ensure app is ready for navigation
+          Future.delayed(Duration(milliseconds: 500), () {
+            _navigateToMutualScreen(mutualId);
+          });
+        } else if (initialMessage.data.containsKey('type') && initialMessage.data['type'] == 'new_mutual') {
+          if (initialMessage.data.containsKey('mutual_id')) {
+            final mutualId = initialMessage.data['mutual_id'];
+            Future.delayed(Duration(milliseconds: 500), () {
+              _navigateToMutualScreen(mutualId);
+            });
+          }
+        }
       } else {
         debugPrint('No initial message found');
       }
@@ -248,48 +281,131 @@ class NotificationService {
   }
 
   // Show a foreground notification using flutter_local_notifications
-  // Future<void> _showForegroundNotification(RemoteMessage message) async {
-  //   final notification = message.notification;
-  //   final android = message.notification?.android;
+  Future<void> _showForegroundNotification(RemoteMessage message) async {
+    final notification = message.notification;
+    final android = message.notification?.android;
 
-  //   if (notification != null && android != null) {
-  //     print('Showing Android foreground notification: ${notification.title}');
+    // Create payload string for deep linking
+    String? payload = _createPayloadFromMessage(message);
 
-  //     await _localNotifications.show(
-  //       notification.hashCode,
-  //       notification.title,
-  //       notification.body,
-  //       NotificationDetails(
-  //         android: AndroidNotificationDetails(
-  //           _channelId,
-  //           _channelName,
-  //           channelDescription: _channelDescription,
-  //           icon: android.smallIcon ?? '@mipmap/ic_launcher',
-  //           // Use a default color since android.color is a String? and we need a Color?
-  //           importance: Importance.max,
-  //           priority: Priority.high,
-  //         ),
-  //       ),
-  //       payload: message.data.toString(),
-  //     );
-  //   } else if (notification != null) {
-  //     print('Showing iOS foreground notification: ${notification.title}');
+    if (notification != null && android != null) {
+      debugPrint('Showing Android foreground notification: ${notification.title}');
 
-  //     await _localNotifications.show(
-  //       notification.hashCode,
-  //       notification.title,
-  //       notification.body,
-  //       const NotificationDetails(
-  //         iOS: DarwinNotificationDetails(
-  //           presentAlert: true,
-  //           presentBadge: true,
-  //           presentSound: true,
-  //         ),
-  //       ),
-  //       payload: message.data.toString(),
-  //     );
-  //   }
-  // }
+      await _localNotifications.show(
+        notification.hashCode,
+        notification.title,
+        notification.body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            _channelName,
+            channelDescription: _channelDescription,
+            icon: android.smallIcon ?? '@mipmap/ic_launcher',
+            importance: Importance.max,
+            priority: Priority.high,
+          ),
+        ),
+        payload: payload,
+      );
+    } else if (notification != null) {
+      debugPrint('Showing iOS foreground notification: ${notification.title}');
+
+      await _localNotifications.show(
+        notification.hashCode,
+        notification.title,
+        notification.body,
+        const NotificationDetails(
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        payload: payload,
+      );
+    }
+  }
+
+  // Create a structured payload string from the message data
+  String? _createPayloadFromMessage(RemoteMessage message) {
+    if (message.data.isEmpty) {
+      return null;
+    }
+
+    // Create a simple JSON string from the data
+    return message.data.toString();
+  }
+
+  // Handle the notification payload for deep linking
+  void _handleNotificationPayload(String payload) {
+    debugPrint('Handling notification payload: $payload');
+    
+    try {
+      // Extract data from the payload string
+      // The payload is in format {key: value, key2: value2}
+      final Map<String, String> data = {};
+      final cleanPayload = payload.replaceAll('{', '').replaceAll('}', '');
+      final pairs = cleanPayload.split(', ');
+      
+      for (var pair in pairs) {
+        final keyValue = pair.split(': ');
+        if (keyValue.length == 2) {
+          data[keyValue[0]] = keyValue[1];
+        }
+      }
+      
+      debugPrint('Parsed notification data: $data');
+
+      // Handle deep linking based on notification type
+      if (data.containsKey('mutual_id')) {
+        final mutualId = data['mutual_id'];
+        debugPrint('Deep linking to mutual with ID: $mutualId');
+        _navigateToMutualScreen(mutualId!);
+      } else if (data.containsKey('type')) {
+        final type = data['type'];
+        debugPrint('Notification type: $type');
+        
+        // Handle other notification types as needed
+        switch (type) {
+          case 'new_mutual':
+            if (data.containsKey('mutual_id')) {
+              final mutualId = data['mutual_id'];
+              _navigateToMutualScreen(mutualId!);
+            }
+            break;
+          // Add more cases as needed for different notification types
+        }
+      }
+    } catch (e) {
+      debugPrint('Error parsing notification payload: $e');
+    }
+  }
+  
+  // Static flag to indicate whether to navigate to mutual screen
+  static bool shouldNavigateToMutualScreen = false;
+  
+  // Navigate to general mutuals screen (not specific mutual detail)
+  void _navigateToMutualScreen(String mutualId) {
+    // Note: We're ignoring the specific mutualId parameter since we've simplified the flow
+    // to always navigate to the general Mutuals screen rather than specific mutual details
+    debugPrint('Navigating to general mutuals screen using NavigationService');
+    
+    // Set the flag to navigate to mutual screen
+    shouldNavigateToMutualScreen = true;
+    
+    // Add a short delay to ensure we're on the main thread when navigation occurs
+    // This ensures navigation works regardless of where the notification was tapped
+    Future.delayed(Duration.zero, () {
+      try {
+        // Use the NavigationService to navigate to the mutual screen
+        // This works even if the app is already open on a different screen
+        debugPrint('Actually navigating to /mutual route now');
+        NavigationService.navigateTo('/mutual');
+      } catch (e) {
+        debugPrint('Error navigating to mutual screen: $e');
+      }
+    });
+  }
 
   Future<void> _saveNotification(RemoteMessage message) async {
     debugPrint('========== SAVING NOTIFICATION TO HIVE ==========');
