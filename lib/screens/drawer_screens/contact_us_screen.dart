@@ -216,7 +216,7 @@ class _ContactUsContentState extends State<ContactUsContent> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'ibfas@mea.com.lb',
+                          'lbfas@mea.com.lb',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             color: Colors.black87,
