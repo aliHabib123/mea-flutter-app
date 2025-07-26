@@ -25,7 +25,6 @@ class _FeaturedOffersState extends State<FeaturedOffers>
   bool _hasError = false;
   String _errorMessage = '';
   List<OfferModel> _offers = [];
-  int _currentPage = 0;
   PageController? _pageController;
   Timer? _autoScrollTimer;
 
@@ -216,18 +215,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
         else
           _buildOffersCarousel(),
 
-        // Indicator dots
-        if (!_isLoading && !_hasError && _offers.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _offers.length,
-                (index) => _buildIndicator(index == _currentPage),
-              ),
-            ),
-          ),
+        // Pagination dots removed as requested
       ],
     );
   }
@@ -440,9 +428,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
           itemCount: _offers.length,
           controller: _pageController,
           onPageChanged: (index) {
-            setState(() {
-              _currentPage = index;
-            });
+            // Page change handler kept for potential future use
           },
           padEnds: false, // Disable padding to ensure items start from the left
           clipBehavior: Clip.none, // Allow items to overflow container
@@ -746,17 +732,5 @@ class _FeaturedOffersState extends State<FeaturedOffers>
     );
   }
 
-  Widget _buildIndicator(bool isActive) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: 8, // Fixed width for all indicators
-      height: 8,
-      decoration: BoxDecoration(
-        color: isActive ? AppTheme.meaRed : Colors.grey[300],
-        // When using BoxShape.circle, we should not use borderRadius
-        shape: BoxShape.circle,
-      ),
-    );
-  }
+  // _buildIndicator method removed as pagination dots were removed
 }
