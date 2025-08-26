@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/poll/poll_model.dart';
@@ -339,11 +340,18 @@ class _VotingScreenContentState extends State<VotingScreenContent> {
       if (userIdentifier == null) {
         throw Exception('User ID not found. Please log in again.');
       }
+      
+      // Include signature in the API call if it exists
       success = await _pollsService.submitVote(
         pollId,
         optionId,
         userIdentifier,
+        signature: _signatureImage,
       );
+      
+      if (kDebugMode) {
+        print('Vote submitted with signature: ${_signatureImage != null ? '${_signatureImage!.length} bytes' : 'no signature'}');
+      }
     } catch (e) {
       errorMessage = e.toString();
     } finally {

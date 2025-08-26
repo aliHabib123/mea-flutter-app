@@ -270,13 +270,21 @@ class _AnnouncementsContentState extends State<AnnouncementsContent>
           }
         });
         
-        // Check if this notification has mutual_id in its payload
+        // Handle different types of notifications based on payload
         if (notification.hasMutualId()) {
           debugPrint('Tapped notification with mutual_id: ${notification.getMutualId()}');
-          
-          // Navigate to the mutual screen using NavigationService
-          // This matches the behavior in the notification system
+          // Navigate to the mutual screen
           Navigator.pushNamed(context, '/mutual');
+        } else if (notification.payload != null && notification.payload!.containsKey('offer_id')) {
+          final offerId = notification.payload!['offer_id'];
+          debugPrint('Tapped notification with offer_id: $offerId');
+          // Use the public navigation method from notification service
+          _notificationService.navigateToOfferScreen(offerId);
+        } else if (notification.payload != null && notification.payload!.containsKey('service_id')) {
+          final serviceId = notification.payload!['service_id'];
+          debugPrint('Tapped notification with service_id: $serviceId');
+          // Use the public navigation method from notification service
+          _notificationService.navigateToServiceScreen(serviceId);
         }
       },
       child: Padding(

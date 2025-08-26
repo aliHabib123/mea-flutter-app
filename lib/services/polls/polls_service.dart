@@ -62,21 +62,48 @@ class PollsService {
   }
 
   /// Submit a vote for a poll option using ApiService
-  Future<bool> submitVote(int pollId, int optionId, String userIdentifier) async {
+  /// 
+  /// @param pollId - The ID of the poll
+  /// @param optionId - The ID of the selected option
+  /// @param userIdentifier - Unique identifier for the user
+  /// @param signature - Optional byte data of the user's signature image
+  Future<bool> submitVote(int pollId, int optionId, String userIdentifier, {Uint8List? signature}) async {
     final apiService = ApiService();
     try {
-      final response = await apiService.post(
-        '/api/polls/$pollId/vote',
-        data: {
-          'poll_option_id': optionId,
-          'user_identifier': userIdentifier,
-        },
-      );
-      if (response is Map && response['success'] == true) {
-        return true;
+      // If signature is provided, use multipart request
+      if (signature != null) {
+        final response = await apiService.postMultipart(
+          '/api/polls/$pollId/vote',
+          fields: {
+            'poll_option_id': optionId.toString(),
+            'user_identifier': userIdentifier,
+          },
+          files: {
+            'signature': signature,
+          },
+        );
+        if (response is Map && response['success'] == true) {
+          return true;
+        }
+        return false;
+      } else {
+        // If no signature, use regular POST
+        final response = await apiService.post(
+          '/api/polls/$pollId/vote',
+          data: {
+            'poll_option_id': optionId,
+            'user_identifier': userIdentifier,
+          },
+        );
+        if (response is Map && response['success'] == true) {
+          return true;
+        }
+        return false;
       }
-      return false;
     } catch (e) {
+      if (kDebugMode) {
+        print('Error submitting vote: $e');
+      }
       rethrow;
     }
   }

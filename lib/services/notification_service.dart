@@ -3,8 +3,14 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive/hive.dart';
+import 'package:mea_mobile/models/offer_model.dart';
+import 'package:mea_mobile/models/service_model.dart';
+import 'package:mea_mobile/screens/offer_details_screen.dart';
+import 'package:mea_mobile/screens/service_detail_screen.dart';
+import 'package:mea_mobile/services/api/api_service.dart';
 import 'package:mea_mobile/services/navigation_service.dart';
 import 'package:mea_mobile/models/notification_model.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
@@ -229,10 +235,38 @@ class NotificationService {
           final mutualId = message.data['mutual_id'];
           debugPrint('Background notification with mutual_id: $mutualId - Navigating to mutual screen');
           _navigateToMutualScreen(mutualId);
-        } else if (message.data.containsKey('type') && message.data['type'] == 'new_mutual') {
-          if (message.data.containsKey('mutual_id')) {
-            final mutualId = message.data['mutual_id'];
-            _navigateToMutualScreen(mutualId);
+        } else if (message.data.containsKey('offer_id')) {
+          final offerId = message.data['offer_id'];
+          debugPrint('Background notification with offer_id: $offerId - Navigating to offer details');
+          _navigateToOfferScreen(offerId);
+        } else if (message.data.containsKey('service_id')) {
+          final serviceId = message.data['service_id'];
+          debugPrint('Background notification with service_id: $serviceId - Navigating to service details');
+          _navigateToServiceScreen(serviceId);
+        } else if (message.data.containsKey('type')) {
+          final type = message.data['type'];
+          debugPrint('Background notification with type: $type');
+          
+          // Handle different notification types
+          switch (type) {
+            case 'new_mutual':
+              if (message.data.containsKey('mutual_id')) {
+                final mutualId = message.data['mutual_id'];
+                _navigateToMutualScreen(mutualId);
+              }
+              break;
+            case 'new_offer':
+              if (message.data.containsKey('offer_id')) {
+                final offerId = message.data['offer_id'];
+                _navigateToOfferScreen(offerId);
+              }
+              break;
+            case 'new_service':
+              if (message.data.containsKey('service_id')) {
+                final serviceId = message.data['service_id'];
+                _navigateToServiceScreen(serviceId);
+              }
+              break;
           }
         }
       },
@@ -264,12 +298,48 @@ class NotificationService {
           Future.delayed(Duration(milliseconds: 500), () {
             _navigateToMutualScreen(mutualId);
           });
-        } else if (initialMessage.data.containsKey('type') && initialMessage.data['type'] == 'new_mutual') {
-          if (initialMessage.data.containsKey('mutual_id')) {
-            final mutualId = initialMessage.data['mutual_id'];
-            Future.delayed(Duration(milliseconds: 500), () {
-              _navigateToMutualScreen(mutualId);
-            });
+        } else if (initialMessage.data.containsKey('offer_id')) {
+          final offerId = initialMessage.data['offer_id'];
+          debugPrint('Initial message with offer_id: $offerId - Navigating to offer details');
+          Future.delayed(Duration(milliseconds: 500), () {
+            _navigateToOfferScreen(offerId);
+          });
+        } else if (initialMessage.data.containsKey('service_id')) {
+          final serviceId = initialMessage.data['service_id'];
+          debugPrint('Initial message with service_id: $serviceId - Navigating to service details');
+          Future.delayed(Duration(milliseconds: 500), () {
+            _navigateToServiceScreen(serviceId);
+          });
+        } else if (initialMessage.data.containsKey('type')) {
+          final type = initialMessage.data['type'];
+          debugPrint('Initial message with type: $type');
+          
+          // Handle different notification types
+          switch (type) {
+            case 'new_mutual':
+              if (initialMessage.data.containsKey('mutual_id')) {
+                final mutualId = initialMessage.data['mutual_id'];
+                Future.delayed(Duration(milliseconds: 500), () {
+                  _navigateToMutualScreen(mutualId);
+                });
+              }
+              break;
+            case 'new_offer':
+              if (initialMessage.data.containsKey('offer_id')) {
+                final offerId = initialMessage.data['offer_id'];
+                Future.delayed(Duration(milliseconds: 500), () {
+                  _navigateToOfferScreen(offerId);
+                });
+              }
+              break;
+            case 'new_service':
+              if (initialMessage.data.containsKey('service_id')) {
+                final serviceId = initialMessage.data['service_id'];
+                Future.delayed(Duration(milliseconds: 500), () {
+                  _navigateToServiceScreen(serviceId);
+                });
+              }
+              break;
           }
         }
       } else {
@@ -361,6 +431,14 @@ class NotificationService {
         final mutualId = data['mutual_id'];
         debugPrint('Deep linking to mutual with ID: $mutualId');
         _navigateToMutualScreen(mutualId!);
+      } else if (data.containsKey('offer_id')) {
+        final offerId = data['offer_id'];
+        debugPrint('Deep linking to offer with ID: $offerId');
+        _navigateToOfferScreen(offerId!);
+      } else if (data.containsKey('service_id')) {
+        final serviceId = data['service_id'];
+        debugPrint('Deep linking to service with ID: $serviceId');
+        _navigateToServiceScreen(serviceId!);
       } else if (data.containsKey('type')) {
         final type = data['type'];
         debugPrint('Notification type: $type');
@@ -371,6 +449,18 @@ class NotificationService {
             if (data.containsKey('mutual_id')) {
               final mutualId = data['mutual_id'];
               _navigateToMutualScreen(mutualId!);
+            }
+            break;
+          case 'new_offer':
+            if (data.containsKey('offer_id')) {
+              final offerId = data['offer_id'];
+              _navigateToOfferScreen(offerId!);
+            }
+            break;
+          case 'new_service':
+            if (data.containsKey('service_id')) {
+              final serviceId = data['service_id'];
+              _navigateToServiceScreen(serviceId!);
             }
             break;
           // Add more cases as needed for different notification types
@@ -417,6 +507,116 @@ class NotificationService {
         NavigationService.navigateTo('/mutual');
       } catch (e) {
         debugPrint('Error navigating to mutual screen: $e');
+      }
+    });
+  }
+  
+  // Public method to navigate to offer details screen
+  void navigateToOfferScreen(String offerId) {
+    _navigateToOfferScreen(offerId);
+  }
+  
+  // Private implementation to navigate to offer details screen
+  void _navigateToOfferScreen(String offerId) {
+    debugPrint('Navigating to offer details screen for offer ID: $offerId');
+    
+    // Find and mark any notifications with this offer_id as read
+    if (_box.isOpen) {
+      for (var key in _box.keys) {
+        final notification = _box.get(key);
+        if (notification != null && 
+            notification.payload != null && 
+            notification.payload!['offer_id'] == offerId && 
+            !notification.isRead) {
+          // Mark as read
+          notification.isRead = true;
+          notification.save();
+          debugPrint('Marked notification with offer_id: $offerId as read');
+        }
+      }
+      // Update the unread count after marking read
+      _updateUnreadCount();
+    }
+    
+    Future.delayed(Duration.zero, () {
+      try {
+        // Use the app's API service to fetch the offer details
+        final apiService = ApiService();
+        apiService.get('/api/offers/$offerId').then((response) {
+          // API service returns the parsed JSON body
+          if (response != null && response['success'] == true && response['data'] != null) {
+            final offerData = response['data'];
+            final offerModel = OfferModel.fromJson(offerData);
+            
+            // Navigate to offer details screen with the fetched offer model
+            Navigator.of(NavigationService.navigatorKey.currentContext!).push(
+              MaterialPageRoute(
+                builder: (context) => OfferDetailsScreen(offer: offerModel),
+              ),
+            );
+          } else {
+            debugPrint('Failed to parse offer data from response');
+          }
+        }).catchError((error) {
+          debugPrint('Error fetching offer data: $error');
+        });
+      } catch (e) {
+        debugPrint('Error navigating to offer details screen: $e');
+      }
+    });
+  }
+  
+  // Public method to navigate to service details screen
+  void navigateToServiceScreen(String serviceId) {
+    _navigateToServiceScreen(serviceId);
+  }
+  
+  // Private implementation to navigate to service details screen
+  void _navigateToServiceScreen(String serviceId) {
+    debugPrint('Navigating to service details screen for service ID: $serviceId');
+    
+    // Find and mark any notifications with this service_id as read
+    if (_box.isOpen) {
+      for (var key in _box.keys) {
+        final notification = _box.get(key);
+        if (notification != null && 
+            notification.payload != null && 
+            notification.payload!['service_id'] == serviceId && 
+            !notification.isRead) {
+          // Mark as read
+          notification.isRead = true;
+          notification.save();
+          debugPrint('Marked notification with service_id: $serviceId as read');
+        }
+      }
+      // Update the unread count after marking read
+      _updateUnreadCount();
+    }
+    
+    Future.delayed(Duration.zero, () {
+      try {
+        // Use the app's API service to fetch the service details
+        final apiService = ApiService();
+        apiService.get('/api/services/$serviceId').then((response) {
+          // API service returns the parsed JSON body
+          if (response != null && response['success'] == true && response['data'] != null) {
+            final serviceData = response['data'];
+            final serviceModel = ServiceModel.fromJson(serviceData);
+            
+            // Navigate to service details screen with the fetched service model
+            Navigator.of(NavigationService.navigatorKey.currentContext!).push(
+              MaterialPageRoute(
+                builder: (context) => ServiceDetailScreen(service: serviceModel),
+              ),
+            );
+          } else {
+            debugPrint('Failed to parse service data from response');
+          }
+        }).catchError((error) {
+          debugPrint('Error fetching service data: $error');
+        });
+      } catch (e) {
+        debugPrint('Error navigating to service details screen: $e');
       }
     });
   }
