@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mea_mobile/services/logging/shipbook_service.dart';
 
 /// Centralized API service for handling all HTTP requests
 class ApiService {
@@ -139,20 +140,42 @@ class ApiService {
     String endpoint, {
     Map<String, dynamic>? queryParams,
   }) async {
+    // Log the request
+    ShipBookService.logRequest(endpoint, queryParams, method: 'GET');
+    
     try {
       final response = await _dio.get(endpoint, queryParameters: queryParams);
+      // Log the success response
+      ShipBookService.logResponse(endpoint, response.data, statusCode: response.statusCode);
       return _handleResponse(response);
     } on DioException catch (e) {
+      // Log the error response
+      if (e.response != null) {
+        ShipBookService.logResponse(endpoint, e.response?.data, statusCode: e.response?.statusCode);
+      } else {
+        ShipBookService.logError(endpoint, e.message ?? 'Unknown error', stackTrace: e.stackTrace);
+      }
       throw _handleDioError(e);
     }
   }
 
   /// POST request
   Future<dynamic> post(String endpoint, {dynamic data}) async {
+    // Log the request
+    ShipBookService.logRequest(endpoint, data is Map<String, dynamic> ? data : {'data': 'non-map data'}, method: 'POST');
+    
     try {
       final response = await _dio.post(endpoint, data: data);
+      // Log the success response
+      ShipBookService.logResponse(endpoint, response.data, statusCode: response.statusCode);
       return _handleResponse(response);
     } on DioException catch (e) {
+      // Log the error response
+      if (e.response != null) {
+        ShipBookService.logResponse(endpoint, e.response?.data, statusCode: e.response?.statusCode);
+      } else {
+        ShipBookService.logError(endpoint, e.message ?? 'Unknown error', stackTrace: e.stackTrace);
+      }
       throw _handleDioError(e);
     }
   }
@@ -163,6 +186,13 @@ class ApiService {
     required Map<String, dynamic> fields,
     Map<String, Uint8List>? files,
   }) async {
+    // Log the request (only log fields, not binary file data)
+    Map<String, dynamic> logFields = {...fields};
+    if (files != null) {
+      logFields['files'] = files.keys.map((key) => '$key (${files[key]?.length} bytes)').toList();
+    }
+    ShipBookService.logRequest(endpoint, logFields, method: 'POST_MULTIPART');
+    
     try {
       // Create form data
       final formData = FormData();
@@ -198,29 +228,59 @@ class ApiService {
         data: formData,
         options: Options(headers: {'Content-Type': 'multipart/form-data'}),
       );
-
+      
+      // Log the success response
+      ShipBookService.logResponse(endpoint, response.data, statusCode: response.statusCode);
       return _handleResponse(response);
     } on DioException catch (e) {
+      // Log the error response
+      if (e.response != null) {
+        ShipBookService.logResponse(endpoint, e.response?.data, statusCode: e.response?.statusCode);
+      } else {
+        ShipBookService.logError(endpoint, e.message ?? 'Unknown error', stackTrace: e.stackTrace);
+      }
       throw _handleDioError(e);
     }
   }
 
   /// PUT request
   Future<dynamic> put(String endpoint, {dynamic data}) async {
+    // Log the request
+    ShipBookService.logRequest(endpoint, data is Map<String, dynamic> ? data : {'data': 'non-map data'}, method: 'PUT');
+    
     try {
       final response = await _dio.put(endpoint, data: data);
+      // Log the success response
+      ShipBookService.logResponse(endpoint, response.data, statusCode: response.statusCode);
       return _handleResponse(response);
     } on DioException catch (e) {
+      // Log the error response
+      if (e.response != null) {
+        ShipBookService.logResponse(endpoint, e.response?.data, statusCode: e.response?.statusCode);
+      } else {
+        ShipBookService.logError(endpoint, e.message ?? 'Unknown error', stackTrace: e.stackTrace);
+      }
       throw _handleDioError(e);
     }
   }
 
   /// DELETE request
   Future<dynamic> delete(String endpoint, {dynamic data}) async {
+    // Log the request
+    ShipBookService.logRequest(endpoint, data is Map<String, dynamic> ? data : {'data': 'non-map data'}, method: 'DELETE');
+    
     try {
       final response = await _dio.delete(endpoint, data: data);
+      // Log the success response
+      ShipBookService.logResponse(endpoint, response.data, statusCode: response.statusCode);
       return _handleResponse(response);
     } on DioException catch (e) {
+      // Log the error response
+      if (e.response != null) {
+        ShipBookService.logResponse(endpoint, e.response?.data, statusCode: e.response?.statusCode);
+      } else {
+        ShipBookService.logError(endpoint, e.message ?? 'Unknown error', stackTrace: e.stackTrace);
+      }
       throw _handleDioError(e);
     }
   }

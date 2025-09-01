@@ -11,6 +11,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mea_mobile/models/notification_model.dart';
 import 'package:mea_mobile/services/notification_service.dart';
+import 'package:mea_mobile/services/logging/shipbook_service.dart';
 import 'firebase_options.dart';
 
 // Define a top-level function to handle background messages
@@ -129,9 +130,13 @@ class _AppLifecycleObserver extends WidgetsBindingObserver {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Initialize ShipBook logging
+  await ShipBookService().initialize();
+
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
-    // Optionally, log or report the error
+    // Log error to ShipBook
+    ShipBookService.getLogger('FlutterError').e(details.exception.toString(), details.stack);
   };
 
   try {
@@ -140,6 +145,7 @@ void main() async {
     );
   } catch (e) {
     // If Firebase is already initialized, this will catch the error
+    ShipBookService.getLogger('Firebase').w('Firebase initialization error: $e');
   }
 
   try {
