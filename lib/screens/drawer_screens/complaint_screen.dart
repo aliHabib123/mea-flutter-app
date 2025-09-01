@@ -115,7 +115,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
       }
     } else if (_selectedTitle == null) {
       // Show error for title dropdown without async gap
-      _showError('Please select a complaint title');
+      _showError('Please select a title');
       setState(() {}); // Trigger rebuild to show error
     }
   }
