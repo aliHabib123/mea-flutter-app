@@ -283,7 +283,7 @@ class _ShellScreenState extends State<ShellScreen>
       case '/transport-complaint':
         return 'TRANSPORT COMPLAINT';
       case '/complaint':
-        return 'COMPLAINT';
+        return 'CANDIDATE REQUEST';
       case '/insurance':
         return 'INSURANCE';
       case '/events-reservation':

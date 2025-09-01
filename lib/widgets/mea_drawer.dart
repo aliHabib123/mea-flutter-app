@@ -190,7 +190,7 @@ class MEADrawer extends StatelessWidget {
         'access_key': 'transport-complaint',
       },
       {
-        'title': 'COMPLAINT',
+        'title': 'CANDIDATE REQUEST',
         'icon': 'complaint.png',
         'size': 40.0,
         'route': '/complaint',

@@ -18,7 +18,7 @@ class ComplaintScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MEAScreenWrapper(
-      title: 'COMPLAINT',
+      title: 'CANDIDATE REQUEST',
       selectedIndex: 0,
       onBottomNavItemTapped: (index) {},
       child: getContent(),
@@ -313,15 +313,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
-                      'Do you have\na complaint?',
-                      style: GoogleFonts.poppins(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
-                    ),
+                    // Removed 'Do you have a complaint?' text
                   ],
                 ),
               ),
@@ -457,7 +449,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                       focusNode: _complaintFocusNode,
                       style: GoogleFonts.poppins(fontSize: 14),
                       decoration: InputDecoration(
-                        labelText: 'Complaint',
+                        labelText: 'Form',
                         labelStyle: GoogleFonts.poppins(fontSize: 14),
                         border: const OutlineInputBorder(
                           borderRadius: BorderRadius.zero,
@@ -474,7 +466,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                       keyboardType: TextInputType.multiline,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter your complaint';
+                          return 'Please complete this form';
                         }
                         return null;
                       },
@@ -496,7 +488,7 @@ class _ComplaintContentState extends State<ComplaintContent> {
                           borderRadius: BorderRadius.zero,
                         ),
                       ),
-                      child: const Text('SUBMIT COMPLAINT'),
+                      child: const Text('SUBMIT FORM'),
                     ),
                     const SizedBox(height: 140),
                   ],
