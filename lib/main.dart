@@ -136,7 +136,7 @@ void main() async {
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
     // Log error to ShipBook
-    ShipBookService.getLogger('FlutterError').e(details.exception.toString(), details.stack);
+    ShipBookService.getLogger('FlutterError').e(details.exception.toString());
   };
 
   try {

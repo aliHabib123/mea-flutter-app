@@ -20,6 +20,7 @@ class AppLifecycleManager extends StatefulWidget {
 class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsBindingObserver {
   final AuthService _authService = AuthService();
   AppLifecycleState? _lastLifecycleState;
+  DateTime _lastAuthCheckTime = DateTime.now();
 
   @override
   void initState() {
@@ -40,11 +41,19 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
     developer.log('App lifecycle state changed to: $state');
     
     // If previous state was inactive/paused and new state is resumed,
-    // the app is coming from background
+    // the app is coming from background - BUT only if enough time has passed
     if ((_lastLifecycleState == AppLifecycleState.inactive || 
          _lastLifecycleState == AppLifecycleState.paused) && 
         state == AppLifecycleState.resumed) {
-      _runResumeLogic();
+      // Only run resume logic if app was in background for a significant time
+      // This prevents interference with normal app usage
+      final now = DateTime.now();
+      final timeSinceLastCheck = now.difference(_lastAuthCheckTime);
+      if (timeSinceLastCheck.inMinutes > 5) { // Only check every 5 minutes
+        _runResumeLogic();
+      } else {
+        developer.log('Skipping resume logic - too soon since last check (${timeSinceLastCheck.inMinutes} minutes)');
+      }
     }
     
     _lastLifecycleState = state;
@@ -87,24 +96,17 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   /// Logic to run when app first starts
   Future<void> _runStartupLogic() async {
     developer.log('Running startup logic');
-    
-    // Skip authentication check if user is already logged out
-    // This means they're either on an auth screen or have explicitly logged out
-    if (await _isUserLoggedOut()) {
-      developer.log('User is already logged out, skipping auth check on startup');
-      return;
-    }
+    _lastAuthCheckTime = DateTime.now();
     
     try {
-      // Check if token is valid
-      final isTokenValid = await _authService.isTokenValid();
-      developer.log('Token validity on startup: $isTokenValid');
+      // Check if user is logged in
+      final isLoggedIn = await _authService.isLoggedIn();
       
-      if (isTokenValid) {
-        // If logged in, refresh token
-        final refreshResult = await _authService.refreshToken();
+      if (isLoggedIn) {
+        // Try to refresh the token
+        final refreshedUser = await _authService.refreshToken();
         
-        if (refreshResult == null) {
+        if (refreshedUser == null) {
           // Token refresh failed, clear user data and redirect to landing screen
           developer.log('Token refresh failed on startup, clearing user data and redirecting to landing');
           await _clearUserData();
@@ -112,8 +114,7 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
           return;
         }
         
-        developer.log('Token refreshed successfully on startup');
-        // Continue with normal app flow
+        developer.log('Startup logic completed successfully');
       } else {
         // Not logged in, redirect to landing screen
         developer.log('Not logged in on startup, redirecting to landing');
@@ -141,6 +142,7 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   /// Logic to run when app resumes from background
   Future<void> _runResumeLogic() async {
     developer.log('Running resume logic');
+    _lastAuthCheckTime = DateTime.now();
     
     // Skip authentication check if user is already logged out
     // This means they're either on an auth screen or have explicitly logged out

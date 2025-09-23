@@ -618,7 +618,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
                             width:
@@ -635,7 +635,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                               maxLines: 2,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Wrap(
                             alignment: WrapAlignment.start,
                             crossAxisAlignment: WrapCrossAlignment.center,

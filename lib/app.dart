@@ -19,7 +19,7 @@ import 'package:mea_mobile/theme/app_theme.dart';
 class App extends StatefulWidget {
   final GlobalKey<NavigatorState>? navigatorKey;
   final File? initialSharedPdf;
-  
+
   const App({super.key, this.navigatorKey, this.initialSharedPdf});
 
   @override
@@ -30,11 +30,11 @@ class _AppState extends State<App> {
   @override
   void initState() {
     super.initState();
-    
+
     // Check for app updates
     _checkForUpdates();
   }
-  
+
   /// Check for app updates using the AppUpdater
   Future<void> _checkForUpdates() async {
     try {
@@ -59,39 +59,52 @@ class _AppState extends State<App> {
           title: AppConfig.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.theme,
-          initialRoute: widget.initialSharedPdf != null
-              ? '/shell'
-              : '/auth-check',
+          initialRoute:
+              widget.initialSharedPdf != null ? '/shell' : '/auth-check',
           routes: {
             '/vendor-auth-check': (context) => const VendorAuthCheckScreen(),
             '/vendor-home': (context) => const VendorHomeScreen(),
             '/auth-check': (context) => const AuthCheckScreen(),
-            '/': (context) => LandingScreen(
-                  initialSharedPdf: widget.initialSharedPdf,
-                ),
+            '/':
+                (context) =>
+                    LandingScreen(initialSharedPdf: widget.initialSharedPdf),
             '/signin': (context) => const SignInScreen(),
             '/signup': (context) => const SignUpTypeScreen(),
             '/signup/cabin-crew': (context) => const CabinCrewSignUpScreen(),
             // Main app shell with persistent navigation
             '/home': (context) => const ShellScreen(initialRoute: '/home'),
-            
+
             // All these routes now use the ShellScreen with different initial routes
-            '/personal-schedule': (context) => const ShellScreen(initialRoute: '/personal-schedule'),
+            '/personal-schedule':
+                (context) =>
+                    const ShellScreen(initialRoute: '/personal-schedule'),
             '/mutual': (context) => const ShellScreen(initialRoute: '/mutual'),
-            '/request-form': (context) => const ShellScreen(initialRoute: '/request-form'),
+            '/request-form':
+                (context) => const ShellScreen(initialRoute: '/request-form'),
             '/voting': (context) => const ShellScreen(initialRoute: '/voting'),
-            '/transport-complaint': (context) => const ShellScreen(initialRoute: '/transport-complaint'),
-            '/complaint': (context) => const ShellScreen(initialRoute: '/complaint'),
-            '/insurance': (context) => const ShellScreen(initialRoute: '/insurance'),
-            '/events-reservation': (context) => const ShellScreen(initialRoute: '/events-reservation'),
+            '/transport-complaint':
+                (context) =>
+                    const ShellScreen(initialRoute: '/transport-complaint'),
+            '/complaint':
+                (context) => const ShellScreen(initialRoute: '/complaint'),
+            '/insurance':
+                (context) => const ShellScreen(initialRoute: '/insurance'),
+            '/events-reservation':
+                (context) =>
+                    const ShellScreen(initialRoute: '/events-reservation'),
             '/media': (context) => const ShellScreen(initialRoute: '/media'),
-            '/annual-leaves': (context) => const ShellScreen(initialRoute: '/annual-leaves'),
-            '/about-us': (context) => const ShellScreen(initialRoute: '/about-us'),
-            '/contact-us': (context) => const ShellScreen(initialRoute: '/contact-us'),
-            '/my-sales-box': (context) => const ShellScreen(initialRoute: '/my-sales-box'),
+            '/annual-leaves':
+                (context) => const ShellScreen(initialRoute: '/annual-leaves'),
+            '/about-us':
+                (context) => const ShellScreen(initialRoute: '/about-us'),
+            '/contact-us':
+                (context) => const ShellScreen(initialRoute: '/contact-us'),
+            '/my-sales-box':
+                (context) => const ShellScreen(initialRoute: '/my-sales-box'),
+            //'/account': (context) => const ShellScreen(initialRoute: '/home'), // Account is handled via bottom nav
             '/edit-profile': (context) => const EditProfileScreen(),
             '/shell': (context) => const ShellScreen(initialRoute: '/shell'),
-      },
+          },
         ),
       ),
     );

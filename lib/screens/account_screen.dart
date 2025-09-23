@@ -189,7 +189,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _buildProfilePicture() {
-    const String heroTag = 'profile_picture_hero';
+    const String heroTag = 'account_profile_picture_hero';
     final double size = 80.0;
     return GestureDetector(
       onTap: () {

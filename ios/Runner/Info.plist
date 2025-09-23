@@ -51,6 +51,8 @@
 	<string>This app needs camera access to scan QR codes for user verification</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to your photo library to upload documents and profile pictures</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to securely access your MEA account</string>
 	
 	<!-- Document sharing configuration for receive_sharing_intent -->
 	<key>CFBundleDocumentTypes</key>

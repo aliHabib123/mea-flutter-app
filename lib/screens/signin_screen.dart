@@ -7,6 +7,7 @@ import 'package:mea_mobile/screens/force_profile_update_panel.dart';
 import 'package:mea_mobile/services/auth/auth_service.dart';
 import 'package:mea_mobile/services/auth/password_reset_service.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
+import 'package:mea_mobile/services/biometric_service.dart';
 import 'package:mea_mobile/widgets/loading_dialog.dart';
 import 'package:mea_mobile/widgets/error_message.dart';
 
@@ -33,6 +34,7 @@ class _SignInScreenState extends State<SignInScreen>
   final _passwordController = TextEditingController();
   final _authService = AuthService();
   final _passwordResetService = PasswordResetService();
+  final _biometricService = BiometricService();
 
   // Password reset controllers
   final _resetEmailController = TextEditingController();
@@ -67,6 +69,13 @@ class _SignInScreenState extends State<SignInScreen>
   String? _errorMessage;
   bool _isKeyboardVisible = false;
 
+  // Biometric and credential saving state
+  bool _saveCredentials = false;
+  bool _useBiometrics = false;
+  bool _biometricSupported = false;
+  bool _credentialsLoaded = false;
+  String? _biometricType;
+
   // Login method
   Future<void> _login() async {
     // Reset error message
@@ -89,6 +98,12 @@ class _SignInScreenState extends State<SignInScreen>
 
       // After login, get the current user and check profile completeness
       final user = await _authService.getCurrentUser();
+      
+      // Save credentials if the user opted to save them
+      if (user != null) {
+        await _saveCredentialsAfterLogin(user.id.toString());
+      }
+      
       bool needsProfileUpdate = false;
       if (user != null) {
         // Check for missing/invalid fields
@@ -186,6 +201,9 @@ class _SignInScreenState extends State<SignInScreen>
     // Add listeners to focus nodes
     _emailFocusNode.addListener(_onFocusChange);
     _passwordFocusNode.addListener(_onFocusChange);
+
+    // Initialize biometric authentication
+    _initializeBiometrics();
   }
 
   void _onFocusChange() {
@@ -500,6 +518,111 @@ class _SignInScreenState extends State<SignInScreen>
         _resetErrorMessage = 'An unexpected error occurred. Please try again.';
         _isResetting = false;
       });
+    }
+  }
+
+  // Initialize biometric authentication features
+  Future<void> _initializeBiometrics() async {
+    try {
+      // Check biometric support
+      final isSupported = await _biometricService.hasBiometricSupport;
+      final biometricType = await _biometricService.getBiometricDescription();
+      
+      if (mounted) {
+        setState(() {
+          _biometricSupported = isSupported;
+          _biometricType = biometricType;
+        });
+      }
+
+      // Load saved credentials if available
+      await _loadSavedCredentials();
+
+      // Check if biometric authentication is enabled
+      if (isSupported) {
+        final biometricEnabled = await _biometricService.isBiometricEnabled;
+        if (mounted) {
+          setState(() {
+            _useBiometrics = biometricEnabled;
+          });
+        }
+
+        // Try biometric authentication if credentials are saved and biometric is enabled
+        if (biometricEnabled && _credentialsLoaded) {
+          await _authenticateWithBiometrics();
+        }
+      }
+    } catch (e) {
+      debugPrint('Error initializing biometrics: $e');
+    }
+  }
+
+  // Load saved credentials from secure storage
+  Future<void> _loadSavedCredentials() async {
+    try {
+      final credentials = await _biometricService.getSavedCredentials();
+      if (credentials != null && mounted) {
+        setState(() {
+          _emailController.text = credentials.username;
+          _passwordController.text = credentials.password;
+          _saveCredentials = true;
+          _credentialsLoaded = credentials.username.isNotEmpty;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading saved credentials: $e');
+    }
+  }
+
+  // Authenticate using biometrics
+  Future<void> _authenticateWithBiometrics() async {
+    try {
+      final result = await _biometricService.authenticateWithBiometrics();
+      
+      if (result == BiometricAuthResult.success) {
+        // Biometric authentication successful, proceed with login
+        await _login();
+      } else if (result == BiometricAuthResult.failed) {
+        // Show error but don't block manual login
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Biometric authentication failed. Please use your password.'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Biometric authentication error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Biometric authentication unavailable. Please use your password.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    }
+  }
+
+  // Save credentials after successful login
+  Future<void> _saveCredentialsAfterLogin(String userId) async {
+    if (_saveCredentials) {
+      try {
+        await _biometricService.saveCredentials(
+          username: _emailController.text.trim(),
+          password: _passwordController.text,
+          userId: userId,
+        );
+        
+        // Enable biometric authentication if user opted for it
+        if (_useBiometrics && _biometricSupported) {
+          await _biometricService.setBiometricEnabled(_useBiometrics);
+        }
+      } catch (e) {
+        debugPrint('Error saving credentials: $e');
+      }
     }
   }
 
@@ -1119,7 +1242,127 @@ class _SignInScreenState extends State<SignInScreen>
                                               ),
                                             ),
 
+                                            // Biometric login button (only if biometric is enabled and credentials are saved)
+                                            if (_biometricSupported && _credentialsLoaded && _useBiometrics)
+                                              Column(
+                                                children: [
+                                                  const SizedBox(height: 12),
+                                                  
+                                                  // OR separator
+                                                  Row(
+                                                    children: [
+                                                      const Expanded(child: Divider(color: Colors.white54)),
+                                                      Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                        child: Text(
+                                                          'OR',
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 12,
+                                                            color: Colors.white54,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const Expanded(child: Divider(color: Colors.white54)),
+                                                    ],
+                                                  ),
+                                                  
+                                                  const SizedBox(height: 12),
+                                                  
+                                                  // Biometric login button
+                                                  SizedBox(
+                                                    width: double.infinity,
+                                                    height: 50,
+                                                    child: OutlinedButton.icon(
+                                                      onPressed: _authenticateWithBiometrics,
+                                                      icon: const Icon(Icons.fingerprint, color: Colors.white),
+                                                      label: Text(
+                                                        'Sign in with $_biometricType',
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 16,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                      style: OutlinedButton.styleFrom(
+                                                        side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+
                                             const SizedBox(height: 16),
+
+                                            // Biometric and credential saving options
+                                            const SizedBox(height: 8),
+                                            
+                                            // Remember credentials checkbox
+                                            Row(
+                                              children: [
+                                                Transform.scale(
+                                                  scale: 0.9,
+                                                  child: Checkbox(
+                                                    value: _saveCredentials,
+                                                    onChanged: (value) {
+                                                      setState(() {
+                                                        _saveCredentials = value ?? false;
+                                                        // If user unchecks save credentials, also uncheck biometrics
+                                                        if (!_saveCredentials) {
+                                                          _useBiometrics = false;
+                                                        }
+                                                      });
+                                                    },
+                                                    activeColor: AppTheme.meaRed,
+                                                    checkColor: Colors.white,
+                                                    side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    'Remember my credentials',
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 12,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+
+                                            // Biometric authentication checkbox (only if supported)
+                                            if (_biometricSupported && _saveCredentials)
+                                              Row(
+                                                children: [
+                                                  Transform.scale(
+                                                    scale: 0.9,
+                                                    child: Checkbox(
+                                                      value: _useBiometrics,
+                                                      onChanged: (value) {
+                                                        setState(() {
+                                                          _useBiometrics = value ?? false;
+                                                        });
+                                                      },
+                                                      activeColor: AppTheme.meaRed,
+                                                      checkColor: Colors.white,
+                                                      side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                    ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Text(
+                                                      'Use $_biometricType for future logins',
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 12,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+
+                                            const SizedBox(height: 8),
 
                                             // Forgot Password
                                             Align(
