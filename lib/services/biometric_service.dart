@@ -205,6 +205,11 @@ class BiometricService {
     }
   }
 
+  /// Alias for clearCredentials for consistency
+  Future<void> clearSavedCredentials() async {
+    await clearCredentials();
+  }
+
   /// Enable or disable biometric authentication
   Future<bool> setBiometricEnabled(bool enabled) async {
     try {

@@ -568,6 +568,15 @@ class _SignInScreenState extends State<SignInScreen>
           _saveCredentials = true;
           _credentialsLoaded = credentials.username.isNotEmpty;
         });
+      } else {
+        // No saved credentials found, ensure checkboxes are unchecked
+        if (mounted) {
+          setState(() {
+            _saveCredentials = false;
+            _useBiometrics = false;
+            _credentialsLoaded = false;
+          });
+        }
       }
     } catch (e) {
       debugPrint('Error loading saved credentials: $e');
@@ -1342,7 +1351,7 @@ class _SignInScreenState extends State<SignInScreen>
                                                   scale: 0.9,
                                                   child: Checkbox(
                                                     value: _saveCredentials,
-                                                    onChanged: (value) {
+                                                    onChanged: (value) async {
                                                       setState(() {
                                                         _saveCredentials =
                                                             value ?? false;
@@ -1352,6 +1361,37 @@ class _SignInScreenState extends State<SignInScreen>
                                                               false;
                                                         }
                                                       });
+
+                                                      // Immediately clear saved credentials when unchecked
+                                                      if (!_saveCredentials) {
+                                                        try {
+                                                          await _biometricService
+                                                              .clearSavedCredentials();
+                                                          await _biometricService
+                                                              .setBiometricEnabled(
+                                                                false,
+                                                              );
+
+                                                          // Clear form fields to show immediate feedback
+                                                          _emailController
+                                                              .clear();
+                                                          _passwordController
+                                                              .clear();
+
+                                                          setState(() {
+                                                            _credentialsLoaded =
+                                                                false;
+                                                          });
+
+                                                          debugPrint(
+                                                            'Cleared saved credentials and disabled biometric',
+                                                          );
+                                                        } catch (e) {
+                                                          debugPrint(
+                                                            'Error clearing credentials: $e',
+                                                          );
+                                                        }
+                                                      }
                                                     },
                                                     activeColor:
                                                         AppTheme.meaRed,
@@ -1383,11 +1423,28 @@ class _SignInScreenState extends State<SignInScreen>
                                                     scale: 0.9,
                                                     child: Checkbox(
                                                       value: _useBiometrics,
-                                                      onChanged: (value) {
+                                                      onChanged: (value) async {
                                                         setState(() {
                                                           _useBiometrics =
                                                               value ?? false;
                                                         });
+
+                                                        // Immediately disable biometric when unchecked
+                                                        if (!_useBiometrics) {
+                                                          try {
+                                                            await _biometricService
+                                                                .setBiometricEnabled(
+                                                                  false,
+                                                                );
+                                                            debugPrint(
+                                                              'Disabled biometric authentication',
+                                                            );
+                                                          } catch (e) {
+                                                            debugPrint(
+                                                              'Error disabling biometric: $e',
+                                                            );
+                                                          }
+                                                        }
                                                       },
                                                       activeColor:
                                                           AppTheme.meaRed,
