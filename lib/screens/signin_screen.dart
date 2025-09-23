@@ -98,12 +98,12 @@ class _SignInScreenState extends State<SignInScreen>
 
       // After login, get the current user and check profile completeness
       final user = await _authService.getCurrentUser();
-      
+
       // Save credentials if the user opted to save them
       if (user != null) {
         await _saveCredentialsAfterLogin(user.id.toString());
       }
-      
+
       bool needsProfileUpdate = false;
       if (user != null) {
         // Check for missing/invalid fields
@@ -527,7 +527,7 @@ class _SignInScreenState extends State<SignInScreen>
       // Check biometric support
       final isSupported = await _biometricService.hasBiometricSupport;
       final biometricType = await _biometricService.getBiometricDescription();
-      
+
       if (mounted) {
         setState(() {
           _biometricSupported = isSupported;
@@ -548,9 +548,9 @@ class _SignInScreenState extends State<SignInScreen>
         }
 
         // Try biometric authentication if credentials are saved and biometric is enabled
-        if (biometricEnabled && _credentialsLoaded) {
-          await _authenticateWithBiometrics();
-        }
+        // if (biometricEnabled && _credentialsLoaded) {
+        //   await _authenticateWithBiometrics();
+        // }
       }
     } catch (e) {
       debugPrint('Error initializing biometrics: $e');
@@ -578,7 +578,7 @@ class _SignInScreenState extends State<SignInScreen>
   Future<void> _authenticateWithBiometrics() async {
     try {
       final result = await _biometricService.authenticateWithBiometrics();
-      
+
       if (result == BiometricAuthResult.success) {
         // Biometric authentication successful, proceed with login
         await _login();
@@ -587,7 +587,9 @@ class _SignInScreenState extends State<SignInScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Biometric authentication failed. Please use your password.'),
+              content: Text(
+                'Biometric authentication failed. Please use your password.',
+              ),
               backgroundColor: Colors.orange,
             ),
           );
@@ -598,7 +600,9 @@ class _SignInScreenState extends State<SignInScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Biometric authentication unavailable. Please use your password.'),
+            content: Text(
+              'Biometric authentication unavailable. Please use your password.',
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -615,7 +619,7 @@ class _SignInScreenState extends State<SignInScreen>
           password: _passwordController.text,
           userId: userId,
         );
-        
+
         // Enable biometric authentication if user opted for it
         if (_useBiometrics && _biometricSupported) {
           await _biometricService.setBiometricEnabled(_useBiometrics);
@@ -785,7 +789,8 @@ class _SignInScreenState extends State<SignInScreen>
                 focusNode: _newPasswordFocusNode,
                 obscureText: true,
                 keyboardType:
-                    TextInputType.visiblePassword, // Show full keyboard for passwords
+                    TextInputType
+                        .visiblePassword, // Show full keyboard for passwords
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('New Password', Icons.lock),
               ),
@@ -800,7 +805,8 @@ class _SignInScreenState extends State<SignInScreen>
                 focusNode: _confirmPasswordFocusNode,
                 obscureText: true,
                 keyboardType:
-                    TextInputType.visiblePassword, // Show full keyboard for passwords
+                    TextInputType
+                        .visiblePassword, // Show full keyboard for passwords
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                 decoration: inputDecoration('Confirm Password', Icons.lock),
               ),
@@ -1243,50 +1249,80 @@ class _SignInScreenState extends State<SignInScreen>
                                             ),
 
                                             // Biometric login button (only if biometric is enabled and credentials are saved)
-                                            if (_biometricSupported && _credentialsLoaded && _useBiometrics)
+                                            if (_biometricSupported &&
+                                                _credentialsLoaded &&
+                                                _useBiometrics)
                                               Column(
                                                 children: [
                                                   const SizedBox(height: 12),
-                                                  
+
                                                   // OR separator
                                                   Row(
                                                     children: [
-                                                      const Expanded(child: Divider(color: Colors.white54)),
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                                                        child: Text(
-                                                          'OR',
-                                                          style: GoogleFonts.poppins(
-                                                            fontSize: 12,
-                                                            color: Colors.white54,
-                                                          ),
+                                                      const Expanded(
+                                                        child: Divider(
+                                                          color: Colors.white54,
                                                         ),
                                                       ),
-                                                      const Expanded(child: Divider(color: Colors.white54)),
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 16,
+                                                            ),
+                                                        child: Text(
+                                                          'OR',
+                                                          style:
+                                                              GoogleFonts.poppins(
+                                                                fontSize: 12,
+                                                                color:
+                                                                    Colors
+                                                                        .white54,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      const Expanded(
+                                                        child: Divider(
+                                                          color: Colors.white54,
+                                                        ),
+                                                      ),
                                                     ],
                                                   ),
-                                                  
+
                                                   const SizedBox(height: 12),
-                                                  
+
                                                   // Biometric login button
                                                   SizedBox(
                                                     width: double.infinity,
                                                     height: 50,
                                                     child: OutlinedButton.icon(
-                                                      onPressed: _authenticateWithBiometrics,
-                                                      icon: const Icon(Icons.fingerprint, color: Colors.white),
+                                                      onPressed:
+                                                          _authenticateWithBiometrics,
+                                                      icon: const Icon(
+                                                        Icons.fingerprint,
+                                                        color: Colors.white,
+                                                      ),
                                                       label: Text(
                                                         'Sign in with $_biometricType',
-                                                        style: GoogleFonts.poppins(
-                                                          fontSize: 16,
-                                                          fontWeight: FontWeight.w500,
-                                                          color: Colors.white,
-                                                        ),
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                              fontSize: 16,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
                                                       ),
                                                       style: OutlinedButton.styleFrom(
-                                                        side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                        side: const BorderSide(
+                                                          color: Colors.white70,
+                                                          width: 1.5,
+                                                        ),
                                                         shape: RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius.circular(8),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                8,
+                                                              ),
                                                         ),
                                                       ),
                                                     ),
@@ -1298,7 +1334,7 @@ class _SignInScreenState extends State<SignInScreen>
 
                                             // Biometric and credential saving options
                                             const SizedBox(height: 8),
-                                            
+
                                             // Remember credentials checkbox
                                             Row(
                                               children: [
@@ -1308,16 +1344,22 @@ class _SignInScreenState extends State<SignInScreen>
                                                     value: _saveCredentials,
                                                     onChanged: (value) {
                                                       setState(() {
-                                                        _saveCredentials = value ?? false;
+                                                        _saveCredentials =
+                                                            value ?? false;
                                                         // If user unchecks save credentials, also uncheck biometrics
                                                         if (!_saveCredentials) {
-                                                          _useBiometrics = false;
+                                                          _useBiometrics =
+                                                              false;
                                                         }
                                                       });
                                                     },
-                                                    activeColor: AppTheme.meaRed,
+                                                    activeColor:
+                                                        AppTheme.meaRed,
                                                     checkColor: Colors.white,
-                                                    side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                    side: const BorderSide(
+                                                      color: Colors.white70,
+                                                      width: 1.5,
+                                                    ),
                                                   ),
                                                 ),
                                                 Expanded(
@@ -1333,7 +1375,8 @@ class _SignInScreenState extends State<SignInScreen>
                                             ),
 
                                             // Biometric authentication checkbox (only if supported)
-                                            if (_biometricSupported && _saveCredentials)
+                                            if (_biometricSupported &&
+                                                _saveCredentials)
                                               Row(
                                                 children: [
                                                   Transform.scale(
@@ -1342,21 +1385,27 @@ class _SignInScreenState extends State<SignInScreen>
                                                       value: _useBiometrics,
                                                       onChanged: (value) {
                                                         setState(() {
-                                                          _useBiometrics = value ?? false;
+                                                          _useBiometrics =
+                                                              value ?? false;
                                                         });
                                                       },
-                                                      activeColor: AppTheme.meaRed,
+                                                      activeColor:
+                                                          AppTheme.meaRed,
                                                       checkColor: Colors.white,
-                                                      side: const BorderSide(color: Colors.white70, width: 1.5),
+                                                      side: const BorderSide(
+                                                        color: Colors.white70,
+                                                        width: 1.5,
+                                                      ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     child: Text(
                                                       'Use $_biometricType for future logins',
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 12,
-                                                        color: Colors.white,
-                                                      ),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                            fontSize: 12,
+                                                            color: Colors.white,
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
