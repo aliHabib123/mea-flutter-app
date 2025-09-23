@@ -671,7 +671,7 @@ class _FeaturedOffersState extends State<FeaturedOffers>
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize:
-                                      offer.subtitle!.isNotEmpty ? 20 : 24,
+                                      offer.subtitle!.isNotEmpty ? 18 : 22,
                                   fontWeight: FontWeight.bold,
                                   shadows: [
                                     Shadow(
