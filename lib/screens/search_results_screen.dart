@@ -38,7 +38,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     _performSearch();
     _loadUserData();
   }
-  
+
   Future<void> _loadUserData() async {
     try {
       final user = await _authService.getCurrentUser();
@@ -86,78 +86,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           arguments: {'initialTabIndex': index},
         );
       },
-      child: _isLoading
-          ? Center(
-              child: CircularProgressIndicator(color: AppTheme.meaRed),
-            )
-          : FutureBuilder<SearchResultModel>(
-              future: _searchResultsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppTheme.meaRed),
-                  );
-                }
+      child:
+          _isLoading
+              ? Center(child: CircularProgressIndicator(color: AppTheme.meaRed))
+              : FutureBuilder<SearchResultModel>(
+                future: _searchResultsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppTheme.meaRed),
+                    );
+                  }
 
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.search_off,
-                            color: AppTheme.meaRed,
-                            size: 64,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Search Error',
-                            style: GoogleFonts.poppins(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            snapshot.error.toString(),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: _performSearch,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.meaRed,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                            ),
-                            child: const Text(
-                              'Try Again',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                if (snapshot.hasData) {
-                  final results = snapshot.data!;
-
-                  // Check if no results found
-                  if (results.counts.total == 0) {
+                  if (snapshot.hasError) {
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
@@ -166,12 +107,12 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           children: [
                             const Icon(
                               Icons.search_off,
-                              color: Colors.grey,
+                              color: AppTheme.meaRed,
                               size: 64,
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No Results Found',
+                              'Search Error',
                               style: GoogleFonts.poppins(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
@@ -180,7 +121,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'We couldn\'t find any matches for "${widget.searchQuery}"',
+                              snapshot.error.toString(),
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 color: Colors.grey[600],
@@ -188,62 +129,120 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 24),
-                            Text(
-                              'Try using different keywords or check for typos',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.grey[600],
+                            ElevatedButton(
+                              onPressed: _performSearch,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.meaRed,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
                               ),
-                              textAlign: TextAlign.center,
+                              child: const Text(
+                                'Try Again',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
                     );
                   }
-                  
-                  // Show results with tabs
-                  return Column(
-                    children: [
-                      // Search info
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Text(
-                          'Found ${results.counts.total} results for "${widget.searchQuery}"',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.grey[600],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
 
-                      // Results count
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0,
-                          vertical: 8.0,
-                        ),
-                        child: Text(
-                          'Found ${results.counts.total} results',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.grey[700],
+                  if (snapshot.hasData) {
+                    final results = snapshot.data!;
+
+                    // Check if no results found
+                    if (results.counts.total == 0) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.search_off,
+                                color: Colors.grey,
+                                size: 64,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'No Results Found',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'We couldn\'t find any matches for "${widget.searchQuery}"',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.grey[600],
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 24),
+                              Text(
+                                'Try using different keywords or check for typos',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.grey[600],
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                      );
+                    }
 
-                      // Combined results list
-                      Expanded(child: _buildCombinedResultsList(results)),
-                    ],
-                  );
-                }
-                
-                // Default fallback
-                return const Center(child: Text('Something went wrong'));
-              },
-            ),
+                    // Show results with tabs
+                    return Column(
+                      children: [
+                        // Search info
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            'Found ${results.counts.total} results for "${widget.searchQuery}"',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+
+                        // Results count
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0,
+                            vertical: 8.0,
+                          ),
+                          child: Text(
+                            'Found ${results.counts.total} results',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                        ),
+
+                        // Combined results list
+                        Expanded(child: _buildCombinedResultsList(results)),
+                      ],
+                    );
+                  }
+
+                  // Default fallback
+                  return const Center(child: Text('Something went wrong'));
+                },
+              ),
     );
   }
 
@@ -355,22 +354,37 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               offer: OfferModel(
                 id: offer.id,
                 title: offer.title,
+                subtitle: offer.subtitle,
                 text: offer.text,
-                imageUrl: offer.image,
+                imageUrl: offer.imageUrl,
                 image: offer.image,
                 badgeText: offer.badgeText,
                 badgeTextColor: offer.badgeTextColor,
                 badgeBgColor: offer.badgeBgColor,
                 companyName: offer.companyName,
-                companyLogo: '',
-                companyLogoUrl: '',
-                companyPhone: '',
-                companyLocation: '',
-                isActive: true,
-                priority: 0,
-                createdAt: '',
-                updatedAt: '',
-                categories: [],
+                companyLogo: offer.companyLogo,
+                companyLogoUrl: offer.companyLogoUrl,
+                companyPhone: offer.companyPhone,
+                companyLocation: offer.companyLocation,
+                companyMapUrl: offer.companyMapUrl,
+                instagram: offer.instagram,
+                isActive: offer.isActive,
+                priority: offer.priority,
+                createdAt: offer.createdAt,
+                updatedAt: offer.updatedAt,
+                categories:
+                    offer.categories
+                        .map(
+                          (cat) => OfferCategory(
+                            id: cat.id,
+                            name: cat.name,
+                            isActive: cat.isActive,
+                            priority: cat.priority,
+                            createdAt: cat.createdAt,
+                            updatedAt: cat.updatedAt,
+                          ),
+                        )
+                        .toList(),
               ),
             ),
       ),
@@ -467,7 +481,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
-                  offer.image,
+                  offer.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

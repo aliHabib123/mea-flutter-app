@@ -94,34 +94,105 @@ class SearchResultsModel {
 class OfferSearchResultModel {
   final int id;
   final String title;
+  final String? subtitle;
   final String text;
   final String image;
+  final String imageUrl;
   final String companyName;
+  final String companyLogo;
+  final String companyLogoUrl;
+  final String companyPhone;
+  final String companyLocation;
+  final String? companyMapUrl;
+  final String? instagram;
   final String badgeText;
   final String badgeTextColor;
   final String badgeBgColor;
+  final bool isActive;
+  final int priority;
+  final String createdAt;
+  final String updatedAt;
+  final List<OfferCategorySearchResult> categories;
 
   OfferSearchResultModel({
     required this.id,
     required this.title,
+    this.subtitle,
     required this.text,
     required this.image,
+    required this.imageUrl,
     required this.companyName,
+    required this.companyLogo,
+    required this.companyLogoUrl,
+    required this.companyPhone,
+    required this.companyLocation,
+    this.companyMapUrl,
+    this.instagram,
     required this.badgeText,
     required this.badgeTextColor,
     required this.badgeBgColor,
+    required this.isActive,
+    required this.priority,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.categories,
   });
 
   factory OfferSearchResultModel.fromJson(Map<String, dynamic> json) {
     return OfferSearchResultModel(
       id: json['id'] ?? 0,
       title: json['title'] ?? '',
+      subtitle: json['subtitle'],
       text: json['text'] ?? '',
       image: json['image'] ?? '',
+      imageUrl: json['image_url'] ?? '',
       companyName: json['company_name'] ?? '',
+      companyLogo: json['company_logo'] ?? '',
+      companyLogoUrl: json['company_logo_url'] ?? '',
+      companyPhone: json['company_phone'] ?? '',
+      companyLocation: json['company_location'] ?? '',
+      companyMapUrl: json['company_map_url'],
+      instagram: json['instagram'],
       badgeText: json['badge_text'] ?? '',
       badgeTextColor: json['badge_text_color'] ?? '#000000',
       badgeBgColor: json['badge_bg_color'] ?? '#FFFFFF',
+      isActive: json['is_active'] ?? true,
+      priority: json['priority'] ?? 0,
+      createdAt: json['created_at'] ?? '',
+      updatedAt: json['updated_at'] ?? '',
+      categories:
+          (json['categories'] as List<dynamic>? ?? [])
+              .map((category) => OfferCategorySearchResult.fromJson(category))
+              .toList(),
+    );
+  }
+}
+
+class OfferCategorySearchResult {
+  final int id;
+  final String name;
+  final bool isActive;
+  final int priority;
+  final String createdAt;
+  final String updatedAt;
+
+  OfferCategorySearchResult({
+    required this.id,
+    required this.name,
+    required this.isActive,
+    required this.priority,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory OfferCategorySearchResult.fromJson(Map<String, dynamic> json) {
+    return OfferCategorySearchResult(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? '',
+      isActive: json['is_active'] ?? true,
+      priority: json['priority'] ?? 0,
+      createdAt: json['created_at'] ?? '',
+      updatedAt: json['updated_at'] ?? '',
     );
   }
 }
@@ -153,9 +224,10 @@ class MediaSearchResultModel {
       image: json['image'] ?? '',
       date: json['date'] ?? '',
       categoryId: json['category_id'] ?? 0,
-      category: json['category'] != null 
-          ? MediaCategoryInfo.fromJson(json['category']) 
-          : null,
+      category:
+          json['category'] != null
+              ? MediaCategoryInfo.fromJson(json['category'])
+              : null,
     );
   }
 }
@@ -165,11 +237,7 @@ class MediaCategoryInfo {
   final String name;
   final String slug;
 
-  MediaCategoryInfo({
-    required this.id,
-    required this.name,
-    required this.slug,
-  });
+  MediaCategoryInfo({required this.id, required this.name, required this.slug});
 
   factory MediaCategoryInfo.fromJson(Map<String, dynamic> json) {
     return MediaCategoryInfo(
@@ -207,10 +275,12 @@ class ReservationSearchResultModel {
       image: json['image'] ?? '',
       seatmapImage: json['seatmap_image'] ?? '',
       date: json['date'],
-      tables: json['tables'] != null
-          ? List<ReservationTableInfo>.from(
-              json['tables'].map((x) => ReservationTableInfo.fromJson(x)))
-          : [],
+      tables:
+          json['tables'] != null
+              ? List<ReservationTableInfo>.from(
+                json['tables'].map((x) => ReservationTableInfo.fromJson(x)),
+              )
+              : [],
     );
   }
 }
@@ -235,8 +305,14 @@ class ReservationTableInfo {
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
       capacity: json['capacity'] ?? 0,
-      positionX: json['position_x'] != null ? (json['position_x'] as num).toDouble() : null,
-      positionY: json['position_y'] != null ? (json['position_y'] as num).toDouble() : null,
+      positionX:
+          json['position_x'] != null
+              ? (json['position_x'] as num).toDouble()
+              : null,
+      positionY:
+          json['position_y'] != null
+              ? (json['position_y'] as num).toDouble()
+              : null,
     );
   }
 }
@@ -277,16 +353,16 @@ class SaleItemSearchResultModel {
       contactPhone: json['contact_phone'] ?? '',
       contactEmail: json['contact_email'] ?? '',
       location: json['location'] ?? '',
-      imageUrls: json['image_urls'] != null
-          ? List<String>.from(json['image_urls'])
-          : [],
+      imageUrls:
+          json['image_urls'] != null
+              ? List<String>.from(json['image_urls'])
+              : [],
       isSold: json['is_sold'] ?? false,
-      category: json['category'] != null
-          ? SaleCategoryInfo.fromJson(json['category'])
-          : null,
-      user: json['user'] != null
-          ? SaleUserInfo.fromJson(json['user'])
-          : null,
+      category:
+          json['category'] != null
+              ? SaleCategoryInfo.fromJson(json['category'])
+              : null,
+      user: json['user'] != null ? SaleUserInfo.fromJson(json['user']) : null,
     );
   }
 }
