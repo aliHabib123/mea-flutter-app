@@ -7,17 +7,15 @@ import 'package:mea_mobile/services/navigation_service.dart';
 /// custom logic when the app starts or resumes from background.
 class AppLifecycleManager extends StatefulWidget {
   final Widget child;
-  
-  const AppLifecycleManager({
-    super.key,
-    required this.child,
-  });
+
+  const AppLifecycleManager({super.key, required this.child});
 
   @override
   State<AppLifecycleManager> createState() => _AppLifecycleManagerState();
 }
 
-class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsBindingObserver {
+class _AppLifecycleManagerState extends State<AppLifecycleManager>
+    with WidgetsBindingObserver {
   final AuthService _authService = AuthService();
   AppLifecycleState? _lastLifecycleState;
   DateTime _lastAuthCheckTime = DateTime.now();
@@ -39,23 +37,26 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     developer.log('App lifecycle state changed to: $state');
-    
+
     // If previous state was inactive/paused and new state is resumed,
     // the app is coming from background - BUT only if enough time has passed
-    if ((_lastLifecycleState == AppLifecycleState.inactive || 
-         _lastLifecycleState == AppLifecycleState.paused) && 
+    if ((_lastLifecycleState == AppLifecycleState.inactive ||
+            _lastLifecycleState == AppLifecycleState.paused) &&
         state == AppLifecycleState.resumed) {
       // Only run resume logic if app was in background for a significant time
       // This prevents interference with normal app usage
       final now = DateTime.now();
       final timeSinceLastCheck = now.difference(_lastAuthCheckTime);
-      if (timeSinceLastCheck.inMinutes > 5) { // Only check every 5 minutes
+      if (timeSinceLastCheck.inMinutes > 5) {
+        // Only check every 5 minutes
         _runResumeLogic();
       } else {
-        developer.log('Skipping resume logic - too soon since last check (${timeSinceLastCheck.inMinutes} minutes)');
+        developer.log(
+          'Skipping resume logic - too soon since last check (${timeSinceLastCheck.inMinutes} minutes)',
+        );
       }
     }
-    
+
     _lastLifecycleState = state;
   }
 
@@ -97,23 +98,25 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   Future<void> _runStartupLogic() async {
     developer.log('Running startup logic');
     _lastAuthCheckTime = DateTime.now();
-    
+
     try {
       // Check if user is logged in
       final isLoggedIn = await _authService.isLoggedIn();
-      
+
       if (isLoggedIn) {
         // Try to refresh the token
         final refreshedUser = await _authService.refreshToken();
-        
+
         if (refreshedUser == null) {
           // Token refresh failed, clear user data and redirect to landing screen
-          developer.log('Token refresh failed on startup, clearing user data and redirecting to landing');
+          developer.log(
+            'Token refresh failed on startup, clearing user data and redirecting to landing',
+          );
           await _clearUserData();
           _navigateToLandingScreen();
           return;
         }
-        
+
         developer.log('Startup logic completed successfully');
       } else {
         // Not logged in, redirect to landing screen
@@ -126,7 +129,7 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
       _navigateToLandingScreen();
     }
   }
-  
+
   /// Check if the user is already logged out
   /// This is more reliable than checking routes, as it directly checks
   /// the authentication state
@@ -134,7 +137,7 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
     // Check if the user is already logged in
     // If they're not logged in, we don't need to redirect them
     final bool isLoggedIn = await _authService.isLoggedIn();
-    
+
     developer.log('User logged in status: $isLoggedIn');
     return !isLoggedIn;
   }
@@ -143,31 +146,35 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager> with WidgetsB
   Future<void> _runResumeLogic() async {
     developer.log('Running resume logic');
     _lastAuthCheckTime = DateTime.now();
-    
+
     // Skip authentication check if user is already logged out
     // This means they're either on an auth screen or have explicitly logged out
     if (await _isUserLoggedOut()) {
-      developer.log('User is already logged out, skipping auth check on resume');
+      developer.log(
+        'User is already logged out, skipping auth check on resume',
+      );
       return;
     }
-    
+
     try {
       // Check if token is valid
       final isTokenValid = await _authService.isTokenValid();
       developer.log('Token validity on resume: $isTokenValid');
-      
+
       if (isTokenValid) {
         // If logged in, refresh token
         final refreshResult = await _authService.refreshToken();
-        
+
         if (refreshResult == null) {
           // Token refresh failed, clear user data and redirect to landing screen
-          developer.log('Token refresh failed on resume, clearing user data and redirecting to landing');
+          developer.log(
+            'Token refresh failed on resume, clearing user data and redirecting to landing',
+          );
           await _clearUserData();
           _navigateToLandingScreen();
           return;
         }
-        
+
         developer.log('Token refreshed successfully on resume');
         // Stay on current screen since we're already logged in
       } else {

@@ -100,5 +100,7 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- WhatsApp package for url_launcher -->
+        <package android:name="com.whatsapp" />
     </queries>
 </manifest>

@@ -42,9 +42,10 @@ class MEADrawer extends StatelessWidget {
     ScaffoldMessengerState scaffoldMessenger,
   ) async {
     try {
-      final canLaunch = await canLaunchUrl(Uri.parse(url));
+      final uri = Uri.parse(url);
+      final canLaunch = await canLaunchUrl(uri);
       if (canLaunch) {
-        await launchUrl(Uri.parse(url));
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         // Show error message using the captured ScaffoldMessengerState
         scaffoldMessenger.showSnackBar(
@@ -65,7 +66,8 @@ class MEADrawer extends StatelessWidget {
     // Check if there are any notifications (read or unread)
     final hasNotifications = _notificationService.getNotifications().isNotEmpty;
     // If there are notifications, use grey; if none, use red
-    final Color announcementsButtonColor = hasNotifications ? Colors.grey : AppTheme.meaRed;
+    final Color announcementsButtonColor =
+        hasNotifications ? Colors.grey : AppTheme.meaRed;
     return Material(
       elevation: 16.0,
       child: Container(
@@ -327,7 +329,7 @@ class MEADrawer extends StatelessWidget {
         //   }
         //   return;
         // }
-        
+
         // Special case: Open MEA request form in browser
         if (item['access_key'] == 'request-form') {
           final url = Uri.parse(kMeaRequestFormUrl);
@@ -338,7 +340,7 @@ class MEADrawer extends StatelessWidget {
           }
           return;
         }
-        
+
         // Special case: Open MEA mutual external link in browser
         if (item['access_key'] == 'mutual-external') {
           final url = Uri.parse(kMutualUrl);
@@ -504,13 +506,13 @@ class MEADrawer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8.0),
                         ),
                       ),
-                    onPressed: () {
-                      // Launch WhatsApp group without using context after async gap
-                      _launchWhatsAppGroup(context);
-                    },
+                      onPressed: () {
+                        // Launch WhatsApp group without using context after async gap
+                        _launchWhatsAppGroup(context);
+                      },
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
