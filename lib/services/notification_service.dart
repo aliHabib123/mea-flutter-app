@@ -189,10 +189,17 @@ class NotificationService {
     debugPrint(
       '========== SETTING UP FIREBASE MESSAGING INTERCEPTORS ==========',
     );
-    debugPrint('FCM Token: ${await FirebaseMessaging.instance.getToken()}');
-    debugPrint(
-      'Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
-    );
+    // Diagnostics only. On iOS getToken() throws `apns-token-not-set` when the
+    // APNS token has not arrived yet (a startup race). This must NOT abort
+    // interceptor setup or app startup, so log best-effort and carry on.
+    try {
+      debugPrint('FCM Token: ${await FirebaseMessaging.instance.getToken()}');
+      debugPrint(
+        'Notification Settings: ${await FirebaseMessaging.instance.getNotificationSettings()}',
+      );
+    } catch (e) {
+      debugPrint('Skipping FCM token/settings log (APNS not ready yet): $e');
+    }
 
     // Foreground message handler - save to Hive but don't show foreground notification
     FirebaseMessaging.onMessage.listen(

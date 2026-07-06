@@ -317,6 +317,44 @@ class AuthService {
     return token != null;
   }
 
+  /// Ensure the current session is usable, refreshing it if necessary.
+  ///
+  /// Returns true when the user should stay logged in, false only when the
+  /// session cannot be recovered and the user must sign in again.
+  ///
+  /// Important: an *expired* access token is NOT the same as being logged out.
+  /// The backend `/api/auth/refresh` endpoint accepts an expired token and
+  /// issues a fresh one for as long as it is within the refresh window
+  /// (JWT_REFRESH_TTL on the server). So when the local token has expired we
+  /// must attempt a refresh before deciding the user is logged out. Treating
+  /// an expired token as "logged out" is what caused users to be kicked back
+  /// to the sign-in screen after leaving the app in the background for a while.
+  Future<bool> ensureValidSession() async {
+    final token = await getToken();
+    if (token == null || token.isEmpty) {
+      // No token at all: genuinely logged out.
+      return false;
+    }
+
+    // Token still valid locally: nothing to do, keep the user logged in.
+    if (await isTokenValid()) {
+      return true;
+    }
+
+    // Token expired locally: try to exchange it for a fresh one. Only if the
+    // refresh fails (token outside the refresh window, revoked, etc.) do we
+    // treat the user as logged out.
+    debugPrint('Access token expired locally, attempting refresh...');
+    final refreshed = await refreshToken();
+    final recovered = refreshed != null;
+    debugPrint(
+      recovered
+          ? 'Session recovered via token refresh'
+          : 'Token refresh failed, session cannot be recovered',
+    );
+    return recovered;
+  }
+
   /// Register a new cabin crew user
   Future<UserModel> registerCabinCrew({
     required String name,

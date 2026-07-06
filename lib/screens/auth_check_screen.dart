@@ -39,16 +39,19 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
         return; // Exit early
       }
       
-      // If not logged in as vendor, check regular user login
-      final isUserValid = await _authService.isTokenValid();
+      // If not logged in as vendor, check regular user login.
+      // ensureValidSession() will transparently refresh an expired-but-still
+      // refreshable token, so a user returning after a long time is only sent
+      // to the landing screen when their session truly cannot be recovered.
+      final isUserValid = await _authService.ensureValidSession();
 
       if (!mounted) return;
 
       if (isUserValid) {
-        // User token exists and is valid, go to home screen
+        // User session is valid (or was just refreshed), go to home screen
         Navigator.of(context).pushReplacementNamed('/home');
       } else {
-        // No valid tokens found, go to landing screen
+        // No recoverable session found, go to landing screen
         Navigator.of(context).pushReplacementNamed('/');
       }
     } catch (e) {

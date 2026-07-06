@@ -94,40 +94,17 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
     });
   }
 
-  /// Logic to run when app first starts
+  /// Logic to run when app first starts.
+  ///
+  /// Cold-start auth is owned by AuthCheckScreen (the initial route), which
+  /// validates and, if needed, refreshes the session. This method intentionally
+  /// does NOT validate/refresh/navigate: doing so here raced with AuthCheckScreen
+  /// and, because refreshing blacklists the previous token on the backend, the
+  /// second refresh could fail with a "blacklisted token" error and log the user
+  /// out. We only record the time so the resume throttle below works correctly.
   Future<void> _runStartupLogic() async {
     developer.log('Running startup logic');
     _lastAuthCheckTime = DateTime.now();
-
-    try {
-      // Check if user is logged in
-      final isLoggedIn = await _authService.isLoggedIn();
-
-      if (isLoggedIn) {
-        // Try to refresh the token
-        final refreshedUser = await _authService.refreshToken();
-
-        if (refreshedUser == null) {
-          // Token refresh failed, clear user data and redirect to landing screen
-          developer.log(
-            'Token refresh failed on startup, clearing user data and redirecting to landing',
-          );
-          await _clearUserData();
-          _navigateToLandingScreen();
-          return;
-        }
-
-        developer.log('Startup logic completed successfully');
-      } else {
-        // Not logged in, redirect to landing screen
-        developer.log('Not logged in on startup, redirecting to landing');
-        _navigateToLandingScreen();
-      }
-    } catch (e) {
-      developer.log('Error during startup logic: $e');
-      // On any error, redirect to landing screen
-      _navigateToLandingScreen();
-    }
   }
 
   /// Check if the user is already logged out
@@ -157,35 +134,27 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
     }
 
     try {
-      // Check if token is valid
-      final isTokenValid = await _authService.isTokenValid();
-      developer.log('Token validity on resume: $isTokenValid');
+      // Ensure the session is usable. This keeps a still-valid token as-is and
+      // transparently refreshes an expired-but-refreshable one, so returning to
+      // the app after a long time in the background no longer logs the user out
+      // unless their session genuinely cannot be recovered.
+      final sessionValid = await _authService.ensureValidSession();
+      developer.log('Session valid on resume: $sessionValid');
 
-      if (isTokenValid) {
-        // If logged in, refresh token
-        final refreshResult = await _authService.refreshToken();
-
-        if (refreshResult == null) {
-          // Token refresh failed, clear user data and redirect to landing screen
-          developer.log(
-            'Token refresh failed on resume, clearing user data and redirecting to landing',
-          );
-          await _clearUserData();
-          _navigateToLandingScreen();
-          return;
-        }
-
-        developer.log('Token refreshed successfully on resume');
-        // Stay on current screen since we're already logged in
-      } else {
-        // Not logged in, redirect to landing screen
-        developer.log('Not logged in on resume, redirecting to landing');
+      if (!sessionValid) {
+        // Session cannot be recovered: clear data and redirect to landing.
+        developer.log(
+          'Session could not be recovered on resume, clearing user data and redirecting to landing',
+        );
+        await _clearUserData();
         _navigateToLandingScreen();
       }
+      // Otherwise stay on the current screen; the user remains logged in.
     } catch (e) {
-      developer.log('Error during resume logic: $e');
-      // On any error, redirect to landing screen
-      _navigateToLandingScreen();
+      // Do NOT force a logout on an unexpected error (e.g. a transient network
+      // failure). Keep the user where they are; a real auth failure surfaces as
+      // a false result from ensureValidSession above, not as an exception.
+      developer.log('Error during resume logic (staying signed in): $e');
     }
   }
 

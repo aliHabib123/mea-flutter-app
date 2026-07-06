@@ -5,6 +5,8 @@ import 'package:mea_mobile/services/api/api_constants.dart';
 import 'package:mea_mobile/services/api/api_exception.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mea_mobile/services/logging/shipbook_service.dart';
+import 'package:mea_mobile/services/auth/auth_service.dart';
+import 'package:mea_mobile/services/navigation_service.dart';
 
 /// Centralized API service for handling all HTTP requests
 class ApiService {
@@ -13,6 +15,24 @@ class ApiService {
   // Singleton pattern
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
+
+  /// Shared future so that many requests 401-ing at once trigger only a single
+  /// refresh call instead of a stampede of them.
+  Future<bool>? _refreshInFlight;
+
+  /// Guards against navigating to the landing screen more than once while a
+  /// dead session drains its in-flight requests. Reset as soon as any request
+  /// succeeds again (i.e. the user is authenticated once more).
+  bool _sessionExpiredHandled = false;
+
+  /// Endpoints that must never trigger the 401 refresh/retry flow, to avoid
+  /// recursion (refresh) or acting on a token we are already tearing down
+  /// (logout). Login/register are implicitly excluded by the "no user token"
+  /// guard in [_onResponse] since no `auth_token` exists during those calls.
+  static const List<String> _authFlowPaths = [
+    '/api/auth/refresh',
+    '/api/auth/logout',
+  ];
 
   ApiService._internal() {
     _dio = Dio(
@@ -41,7 +61,7 @@ class ApiService {
           // Get token from SharedPreferences for each request
           final prefs = await SharedPreferences.getInstance();
           final token = prefs.getString('auth_token');
-          
+
           // If token exists, add it to the request headers
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
@@ -49,19 +69,106 @@ class ApiService {
           } else {
             debugPrint('No auth token available for request: ${options.uri}');
           }
-          
+
           return handler.next(options);
         },
-        onError: (DioException error, handler) {
-          // Handle 401 errors (unauthorized)
-          if (error.response?.statusCode == 401) {
-            debugPrint('Received 401 unauthorized error: ${error.requestOptions.uri}');
-            // You could implement token refresh logic here if needed
-          }
-          return handler.next(error);
-        },
+        // NOTE: 401 is handled in onResponse, NOT onError, because
+        // `validateStatus` below treats anything < 500 as a successful
+        // response. A 401 therefore never reaches onError.
+        onResponse: _onResponse,
       ),
     );
+  }
+
+  /// Global handling for `401 Unauthorized`.
+  ///
+  /// When an authenticated user request is rejected, we transparently try to
+  /// refresh the session once and replay the original request. Only if the
+  /// refresh genuinely fails do we tear down local auth and send the user to
+  /// the landing screen. This is the single place responsible for recovering
+  /// from a server-rejected token, so individual callers never have to.
+  Future<void> _onResponse(
+    Response response,
+    ResponseInterceptorHandler handler,
+  ) async {
+    final status = response.statusCode;
+
+    // Any successful call means the session is alive again: allow a future
+    // expiry to navigate to the landing screen once more.
+    if (status != null && status >= 200 && status < 300) {
+      _sessionExpiredHandled = false;
+      return handler.next(response);
+    }
+
+    if (status != 401 || !await _shouldAttemptRecovery(response.requestOptions)) {
+      return handler.next(response);
+    }
+
+    debugPrint('401 on ${response.requestOptions.uri}; attempting session recovery');
+    final recovered = await _refreshSessionOnce();
+
+    if (recovered) {
+      try {
+        // Replay the original request. The onRequest interceptor re-reads the
+        // freshly-saved token from SharedPreferences, so no manual header work
+        // is needed. `__retried__` prevents a retry loop.
+        final options = response.requestOptions;
+        options.extra['__retried__'] = true;
+        final retried = await _dio.fetch(options);
+        return handler.resolve(retried);
+      } catch (e) {
+        debugPrint('Retry after refresh failed: $e');
+        return handler.next(response);
+      }
+    }
+
+    // Session cannot be recovered: clear local auth and go to landing once.
+    if (!_sessionExpiredHandled) {
+      _sessionExpiredHandled = true;
+      await _handleSessionExpired();
+    }
+    return handler.next(response);
+  }
+
+  /// Whether a 401 for [options] represents a recoverable *user* session.
+  ///
+  /// Excludes: requests with no stored user token (logged out, or vendor mode
+  /// which uses a different token key), the refresh/logout endpoints, and any
+  /// request we have already retried once.
+  Future<bool> _shouldAttemptRecovery(RequestOptions options) async {
+    if (options.extra['__retried__'] == true) return false;
+    if (_authFlowPaths.any((p) => options.path.contains(p))) return false;
+
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    return token != null && token.isNotEmpty;
+  }
+
+  /// Refresh the session at most once even if several requests fail together.
+  Future<bool> _refreshSessionOnce() {
+    return _refreshInFlight ??=
+        AuthService().refreshToken().then((r) => r != null).whenComplete(() {
+          _refreshInFlight = null;
+        });
+  }
+
+  /// Local-only teardown for a session the server has already rejected, plus a
+  /// redirect to the landing screen. We do NOT call the server logout endpoint
+  /// here: the token is already dead, so there is nothing to invalidate.
+  Future<void> _handleSessionExpired() async {
+    debugPrint('Session expired and could not be refreshed; signing out.');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('auth_token');
+      await prefs.remove('user_data');
+      clearAuthToken();
+    } catch (e) {
+      debugPrint('Error clearing local auth on session expiry: $e');
+    }
+
+    // Navigate from outside the widget tree, clearing the back stack.
+    NavigationService.navigatorKey.currentState
+        ?.pushNamedAndRemoveUntil('/', (route) => false);
   }
 
   /// Set auth token for authenticated requests

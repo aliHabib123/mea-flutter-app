@@ -199,7 +199,13 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(NotificationModelAdapter());
   await Hive.openBox<NotificationModel>('notifications');
-  await NotificationService().init();
+  // Never let notification setup failures (e.g. APNS token not ready yet on
+  // iOS) prevent the app from launching. Startup must always reach runApp().
+  try {
+    await NotificationService().init();
+  } catch (e) {
+    debugPrint('NotificationService init failed (continuing startup): $e');
+  }
 
   WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
   await SystemChrome.setPreferredOrientations([
