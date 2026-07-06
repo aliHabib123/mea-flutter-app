@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mea_mobile/models/user_model.dart';
 import 'package:mea_mobile/constants/app_constants.dart';
-import 'package:mea_mobile/screens/account/my_sales_box_screen.dart';
 import 'package:mea_mobile/screens/announcements_screen.dart';
 import 'package:mea_mobile/services/notification_service.dart';
 // ShellScreen import removed as it's no longer used
@@ -444,12 +443,10 @@ class MEADrawer extends StatelessWidget {
                     onPressed: () {
                       Navigator.of(context).pop(); // Close the drawer
 
-                      // Navigate to the MySalesBoxScreen
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const MySalesBoxScreen(),
-                        ),
-                      );
+                      // Navigate to the MySalesBoxScreen using pushReplacementNamed
+                      Navigator.of(
+                        context,
+                      ).pushReplacementNamed('/my-sales-box');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.meaBlue,
@@ -476,43 +473,42 @@ class MEADrawer extends StatelessWidget {
 
               const SizedBox(width: 8.0), // Spacing between buttons
               // WhatsApp button
-              if (user?.staffNumber != null && user!.staffNumber!.isNotEmpty)
-                Expanded(
-                  flex: 3, // Larger flex compared to Cabin Crew button
-                  child: SizedBox(
-                    height: 48, // Fixed height for both buttons
-                    child: ElevatedButton.icon(
-                      icon: Image.asset(
-                        'assets/icons/whatsapp.png',
-                        width: 24,
-                        height: 24,
+              Expanded(
+                flex: 3, // Larger flex compared to Cabin Crew button
+                child: SizedBox(
+                  height: 48, // Fixed height for both buttons
+                  child: ElevatedButton.icon(
+                    icon: Image.asset(
+                      'assets/icons/whatsapp.png',
+                      width: 24,
+                      height: 24,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      'JOIN WHATSAPP',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
                         color: Colors.white,
                       ),
-                      label: Text(
-                        'JOIN WHATSAPP',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: FontWeight.normal,
-                          color: Colors.white,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF33A93E),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12.0,
-                          vertical: 12.0,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                      ),
-                      onPressed: () {
-                        // Launch WhatsApp group without using context after async gap
-                        _launchWhatsAppGroup(context);
-                      },
                     ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF33A93E),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 12.0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    onPressed: () {
+                      // Launch WhatsApp group without using context after async gap
+                      _launchWhatsAppGroup(context);
+                    },
                   ),
                 ),
+              ),
             ],
           ),
         ),

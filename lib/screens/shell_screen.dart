@@ -380,6 +380,11 @@ class _ShellScreenState extends State<ShellScreen>
   Widget build(BuildContext context) {
     final List<String> noBackNavigationRoutes = [
       '/home',
+      '/cabin-crew-sales',
+      '/offers',
+      '/services',
+      '/account',
+      '/my-sales-box',
       '/mutual',
       '/personal-schedule',
       '/voting',
